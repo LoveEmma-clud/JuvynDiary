@@ -24,6 +24,7 @@ const visibilitySelect = document.querySelector("#entry-visibility");
 function updateVisibilityControl(){visibilitySelect.querySelectorAll("option").forEach(option=>{if(option.value==="public")option.disabled=!currentUserId;});if(!currentUserId)visibilitySelect.value="private";}
 
 document.querySelector("#today-label").textContent = new Intl.DateTimeFormat("zh-CN",{dateStyle:"medium"}).format(new Date());
+document.querySelector("#guest-mode").addEventListener("click",()=>{document.querySelector("#account-state").textContent="游客模式";document.querySelector("#backend-notice").textContent="游客模式已开启。日记只保存在这台设备的浏览器中，不会同步到其他设备。";document.querySelector("#editor-title").scrollIntoView({behavior:"smooth",block:"start"});});
 
 function openDatabase(){
   return new Promise((resolve,reject)=>{
