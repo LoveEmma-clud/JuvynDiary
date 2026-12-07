@@ -223,13 +223,13 @@ language sql
 stable
 security definer
 set search_path = public, pg_temp
-as $
+as $$
   select d.id, d.title, d.body, d.tags, d.visibility,
          d.photo_path, d.created_at, d.updated_at
   from public.diary_entries d
   where auth.uid() is not null and d.user_id=auth.uid()
   order by d.created_at desc
-$;
+$$;
 revoke all on function public.get_my_diary_entries() from public, anon;
 grant execute on function public.get_my_diary_entries() to authenticated;
 
@@ -405,3 +405,51 @@ grant execute on function public.get_public_diary_like_counts(uuid[]) to anon, a
 
 
 -- Direct table reads remain disabled; use the public view or owner-only RPC.
+
+
+-- Minimal account security events: never store passwords, tokens, IPs, or diary content.
+create table if not exists public.account_security_events (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  event_type text not null check (event_type in ('login_success')),
+  occurred_at timestamptz not null default now()
+);
+create index if not exists account_security_events_time_idx on public.account_security_events(occurred_at desc);
+alter table public.account_security_events enable row level security;
+revoke all on public.account_security_events from anon, authenticated;
+
+create or replace function public.record_login_success()
+returns void language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  if auth.uid() is null then raise exception 'Authentication required'; end if;
+  insert into public.account_security_events(user_id,event_type) values(auth.uid(),'login_success');
+end;
+$$;
+revoke all on function public.record_login_success() from public, anon;
+grant execute on function public.record_login_success() to authenticated;
+
+create table if not exists public.admin_audit_log (
+  id bigint generated always as identity primary key,
+  admin_user_id uuid not null references auth.users(id) on delete cascade,
+  action text not null check (action in ('view_security_events')),
+  occurred_at timestamptz not null default now()
+);
+alter table public.admin_audit_log enable row level security;
+revoke all on public.admin_audit_log from anon, authenticated;
+
+create or replace function public.get_admin_security_events(p_limit integer default 100)
+returns table(user_code text,event_type text,occurred_at timestamptz)
+language plpgsql volatile security definer set search_path = public, pg_temp as $$
+begin
+  if not public.is_juvyndiary_owner() then raise exception 'Administrator access required'; end if;
+  insert into public.admin_audit_log(admin_user_id,action) values(auth.uid(),'view_security_events');
+  return query
+    select p.user_code,e.event_type,e.occurred_at
+    from public.account_security_events e
+    join public.user_profiles p on p.user_id=e.user_id
+    order by e.occurred_at desc
+    limit greatest(1,least(coalesce(p_limit,100),200));
+end;
+$$;
+revoke all on function public.get_admin_security_events(integer) from public, anon;
+grant execute on function public.get_admin_security_events(integer) to authenticated;
