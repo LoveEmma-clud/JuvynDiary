@@ -202,3 +202,22 @@ assert.match(app, /from\("user_notifications"\)/);
 assert.match(html, /data-tab-target="messages"/);
 assert.match(html, /id="mark-all-messages-read"/);
 assert.match(styles, /\.comment-highlight/);
+
+
+// Failed login events must be written only after Supabase Auth rejects credentials.
+const loginGateway = fs.readFileSync("supabase/functions/login-with-audit/index.ts", "utf8");
+assert.match(schema, /event_type in \('login_success','login_failure'\)/i);
+assert.match(schema, /create or replace function public\.record_failed_login\(p_email text\)/i);
+assert.match(schema, /if auth\.role\(\) <> 'service_role' then raise exception 'Service role required'/i);
+assert.match(schema, /grant execute on function public\.record_failed_login\(text\) to service_role/i);
+assert.match(schema, /recent_failures >= 10/i);
+assert.match(loginGateway, /auth\/v1\/token\?grant_type=password/);
+assert.match(loginGateway, /record_failed_login/);
+assert.match(loginGateway, /authResponse\.status !== 400 && authResponse\.status !== 401/);
+assert.match(loginGateway, /return json\(200, await authResponse\.json\(\)\)/);
+assert.doesNotMatch(loginGateway, /console\.(?:log|info|debug)\([^\n]*(?:password|email)/i);
+assert.match(authSource, /functions\.invoke\("login-with-audit"/);
+assert.match(authSource, /client\.auth\.setSession/);
+assert.ok(supabaseConfig.includes("[functions.login-with-audit]"));
+assert.ok(supabaseConfig.includes("verify_jwt = false"));
+assert.match(html, /登录成功\/失败事件和时间/);
