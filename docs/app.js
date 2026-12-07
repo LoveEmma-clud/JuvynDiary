@@ -159,10 +159,8 @@ async function refreshEntries(){
   const local=(await readAll()).filter(item=>(item.ownerId||null)===(currentUserId||null));
   entries=local;
   const client=window.JUVYN_SUPABASE_CLIENT;
-  if(client){
-    let remoteQuery=client.from("diary_entries").select("*");
-    if(!currentUserId) remoteQuery=remoteQuery.eq("visibility","public");
-    const {data:remote,error}=await remoteQuery.order("created_at",{ascending:false});
+  if(client&&currentUserId){
+    const {data:remote,error}=await client.rpc("get_my_diary_entries");
     if(!error&&remote){
       const cloud=[];
       for(const row of remote){
@@ -284,7 +282,7 @@ const squareCount=document.querySelector("#square-count");
 async function refreshSquare(){
   const client=window.JUVYN_SUPABASE_CLIENT;
   if(!client){squareList.replaceChildren();squareEmpty.hidden=false;squareEmpty.textContent="连接云端账号服务后即可浏览公开日记广场。";return;}
-  let feedQuery=client.from("diary_entries")
+  let feedQuery=client.from("public_diary_feed")
     .select("id,title,body,tags,created_at,photo_path")
     .eq("visibility","public").order("created_at",{ascending:false});
   const sharedEntryId=new URLSearchParams(location.search).get("entry");
