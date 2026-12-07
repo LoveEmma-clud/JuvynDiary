@@ -307,7 +307,8 @@
           const choice = button.dataset.entryChoice;
           if (choice === "guest") {
             enterMain("square");
-            document.body.dataset.guestMode = "true";\n            tabs.forEach(tab => { tab.hidden = tab.dataset.tabTarget !== "square"; });
+            document.body.dataset.guestMode = "true";
+            tabs.forEach(tab => { tab.hidden = tab.dataset.tabTarget !== "square"; });
             panels.forEach(panel => { panel.hidden = panel.dataset.tabPanel !== "square"; });
             guestExit.hidden = false;
             window.dispatchEvent(new CustomEvent("juvyn:guest-mode"));
