@@ -90,9 +90,8 @@ $$;
 
 
 -- Private Storage must stay private and enforce per-user object paths.
-do $
-declare
-  policy_record record;
+do $storage_check$
+begin
 begin
   if not exists (
     select 1 from storage.buckets
