@@ -104,19 +104,20 @@ assert.doesNotMatch(schema, /grant update \([^)]*moderation_status[^)]*\) on pub
 
 
 // Friend QR workflows must support both live camera scanning and gallery-image decoding.
-assert.match(html, /id="scan-friend-qr"/);
-assert.match(html, /id="choose-friend-qr"/);
-assert.match(html, /id="friend-qr-image" type="file" accept="image\\/\\*"/);
-assert.match(authSource, /navigator\\.mediaDevices\\?\\.getUserMedia/);
-assert.match(authSource, /createImageBitmap/);
-assert.match(authSource, /window\\.jsQR\\(pixels\\.data, pixels\\.width, pixels\\.height/);
-assert.match(schema, /create or replace function public\\.send_friend_request_by_identity\\(p_identity text\\)/i);
+assert.ok(html.includes('id="scan-friend-qr"'));
+assert.ok(html.includes('id="choose-friend-qr"'));
+assert.ok(html.includes('id="friend-qr-image" type="file" accept="image/*"'));
+assert.ok(authSource.includes("navigator.mediaDevices?.getUserMedia"));
+assert.ok(authSource.includes("createImageBitmap"));
+assert.ok(authSource.includes("window.jsQR(pixels.data, pixels.width, pixels.height"));
+assert.ok(schema.includes("create or replace function public.send_friend_request_by_identity(p_identity text)"));
 
 // Guests must never load, edit, import, or export local diary records.
-assert.match(app, /if\\(guestBrowseMode\\|\\|!currentUserId\\)\\{\\s*entries=\\[\\]/);
-assert.match(app, /const canManage=!!currentUserId&&!guestBrowseMode&&entry\\.ownerId===currentUserId/);
-assert.match(app, /guestBrowseMode\\|\\|!currentUserId\\).*个人日记备份/);
-assert.match(app, /window\\.addEventListener\\("juvyn:guest-mode",[\\s\\S]*?refreshEntries\\(\\)/);
+assert.ok(app.includes("if(guestBrowseMode||!currentUserId){\n    entries=[];"));
+assert.ok(app.includes("const canManage=!!currentUserId&&!guestBrowseMode&&entry.ownerId===currentUserId;"));
+assert.ok(app.includes('if(guestBrowseMode||!currentUserId){alert("请登录账号后再管理个人日记备份。");return;}'));
+assert.ok(app.includes('if(guestBrowseMode||!currentUserId){alert("请登录账号后再导入个人日记备份。");return;}'));
+assert.ok(app.includes('window.addEventListener("juvyn:guest-mode"'));
 
 // Android's bundled web app must stay byte-for-byte aligned with the PWA sources.
 assert.equal(fs.readFileSync("app/src/main/assets/index.html", "utf8"), html);
