@@ -124,7 +124,8 @@ Deno.serve(async (request) => {
 <p><b>类型：</b>${escapeHtml(type)}</p><p><b>标题：</b>${escapeHtml(title)}</p>
 <p><b>联系邮箱：</b>${escapeHtml(contact || "未填写")}</p>
 <p><b>AI 审核类别：</b>${escapeHtml(verdict.category || "normal")}</p><hr><p>${escapeHtml(detail).replace(/\n/g, "<br>")}</p>`;
-  const safeSubjectTitle = title.replace(/[\\r\\n]+/g, " ").slice(0, 100);\n  let mailResponse: Response;
+  const safeSubjectTitle = title.replaceAll(String.fromCharCode(13), " ").replaceAll(String.fromCharCode(10), " ").slice(0, 100);
+  let mailResponse: Response;
   try {
     mailResponse = await fetch("https://api.resend.com/emails", {
       method: "POST",
