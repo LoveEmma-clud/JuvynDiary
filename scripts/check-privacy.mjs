@@ -37,8 +37,8 @@ const ownerDiaryRpcAt = schema.indexOf("create function public.get_my_diary_entr
 const likeFnEnd = schema.indexOf("$;", likeFnStart);
 assert.ok(moderationColumnAt >= 0 && ownerDiaryRpcAt > moderationColumnAt);
 assert.ok(likeFnStart >= 0);
-assert.match(schema.slice(likeFnStart, likeFnEnd), /from public\.public_diary_feed d/i);
-assert.doesNotMatch(schema.slice(likeFnStart, likeFnEnd), /d\.moderation_status/i);
+assert.match(schema.slice(likeFnStart, likeFnEnd), /from public[.]public_diary_feed d/i);
+assert.doesNotMatch(schema.slice(likeFnStart, likeFnEnd), /d[.]moderation_status/i);
 const finalFeedAt = schema.lastIndexOf("create or replace view public.public_diary_feed");
 assert.ok(finalFeedAt > moderationColumnAt);
 assert.match(schema.slice(finalFeedAt), /where visibility='public' and moderation_status='visible'/i);
