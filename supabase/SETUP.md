@@ -84,3 +84,15 @@ This workflow has been committed but cannot deploy until Pages is enabled and th
 - Photo selection uses the Android system document/photo picker. QR scanning requests camera permission only when the user starts scanning.
 - GitHub Actions builds a debug APK on pushes to the development branch and uploads it as the `JuvynDiary-android-test-apk` workflow artifact. The artifact expires after 30 days.
 - Do not store real private diary content until backend policies have passed multi-account testing.
+
+
+## 意见反馈：AI 审核后邮件发送
+- 正式登录用户可以提交功能建议、使用问题和 Bug；游客模式不显示意见入口。Edge Function 还会在服务器端验证 Supabase 登录令牌，因此仅隐藏按钮并不是唯一的权限保护。
+- 反馈先经过 Gemini API 内容审核；只有审核明确通过才会调用 Resend 发送到固定管理员地址 `emmamaker659@gmail.com`。AI 服务超时、返回格式错误或判定不通过时均拒绝发送（fail closed）。
+- 正常批评、负面评价和真实 Bug 报告应当放行；审核规则重点拦截针对个人的骚扰/威胁、露骨色情、违法交易协助、隐私泄露和垃圾广告。AI 审核并非完美，不能保证识别所有不良内容。
+- 数据库只保留用户提交时间用于限频，不保存反馈正文；每个账号每小时最多 5 次。反馈正文会发给 Google Gemini 进行审核，并在通过后通过 Resend 邮件服务发送给管理员。不要在反馈里填写密码、验证码或其他敏感信息。
+- Gemini API 有可用的免费层，但额度和模型可用性会变化；Google 的免费层可能将提交内容用于改进其产品。若不接受这一数据处理条件，不要启用该 AI 审核服务。请查看 [Gemini API 定价与免费层](https://ai.google.dev/gemini-api/docs/pricing)。
+- Resend 当前免费层公布额度为每月 3,000 封、每日 100 封；需要设置可用发件人。请查看 [Resend 定价](https://resend.com/pricing)。免费额度、风控和发件人验证规则可能变化。
+- 部署步骤（项目 owner 执行）：安装/登录 Supabase CLI 并链接项目；执行 `supabase functions deploy submit-feedback`；在 Supabase Edge Function Secrets 中设置 `GEMINI_API_KEY`、`RESEND_API_KEY`、`FEEDBACK_FROM_EMAIL`。不要把这些值提交到 GitHub，也不要把 service_role key放入前端。Supabase 会自动提供函数所需的 `SUPABASE_URL` 和 `SUPABASE_ANON_KEY`。
+- `FEEDBACK_FROM_EMAIL` 必须是 Resend 允许使用的发件人；若使用自定义域名，需要先按 Resend 指引完成域名验证。未配置 secrets 或尚未部署函数时，界面会提示反馈服务暂不可用，不会假装发送成功。
+- 这项功能目前是代码实现，尚未连接真实 Supabase 项目、配置服务密钥或发送实测邮件；上线前必须测试：游客被拒绝、未登录令牌被拒绝、正常建议收到邮件、不良内容不发送、AI 故障时 fail closed、频率限制生效。
