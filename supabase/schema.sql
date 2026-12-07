@@ -431,12 +431,12 @@ alter table public.account_security_events enable row level security;
 revoke all on public.account_security_events from anon, authenticated;
 
 create or replace function public.record_login_success()
-returns void language plpgsql security definer set search_path = public, pg_temp as $
+returns void language plpgsql security definer set search_path = public, pg_temp as $$
 begin
   if auth.uid() is null then raise exception 'Authentication required'; end if;
   insert into public.account_security_events(user_id,event_type) values(auth.uid(),'login_success');
 end;
-$;
+$$;
 revoke all on function public.record_login_success() from public, anon;
 grant execute on function public.record_login_success() to authenticated;
 
@@ -444,7 +444,7 @@ grant execute on function public.record_login_success() to authenticated;
 -- The raw email is used transiently for lookup and is never persisted.
 create or replace function public.record_failed_login(p_email text)
 returns void language plpgsql security definer
-set search_path = public, auth, pg_temp as $
+set search_path = public, auth, pg_temp as $$
 declare
   target_user_id uuid;
   normalized_email text;
@@ -464,7 +464,7 @@ begin
   insert into public.account_security_events(user_id,event_type)
     values(target_user_id,'login_failure');
 end;
-$;
+$$;
 revoke all on function public.record_failed_login(text) from public, anon, authenticated;
 grant execute on function public.record_failed_login(text) to service_role;
 
