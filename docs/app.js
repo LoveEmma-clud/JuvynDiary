@@ -269,13 +269,16 @@ const squareCount=document.querySelector("#square-count");
 async function refreshSquare(){
   const client=window.JUVYN_SUPABASE_CLIENT;
   if(!client){squareList.replaceChildren();squareEmpty.hidden=false;squareEmpty.textContent="连接云端账号服务后即可浏览公开日记广场。";return;}
-  const {data:rows,error}=await client.from("diary_entries")
+  let feedQuery=client.from("diary_entries")
     .select("id,user_id,title,body,tags,created_at,photo_path")
-    .eq("visibility","public").order("created_at",{ascending:false}).limit(50);
+    .eq("visibility","public").order("created_at",{ascending:false});
+  const sharedEntryId=new URLSearchParams(location.search).get("entry");
+  if(sharedEntryId)feedQuery=feedQuery.eq("id",sharedEntryId);
+  const {data:rows,error}=await feedQuery.limit(sharedEntryId?1:50);
   squareList.replaceChildren();
   if(error){squareEmpty.hidden=false;squareEmpty.textContent="暂时无法加载日记广场，请稍后重试。";console.warn(error);return;}
-  squareCount.textContent=(rows?.length||0)+" 篇公开日记";
-  if(!rows?.length){squareEmpty.hidden=false;squareEmpty.textContent="广场还没有公开日记，来发布第一篇吧。";return;}
+  squareCount.textContent=sharedEntryId?"分享的公开日记":(rows?.length||0)+" 篇公开日记";
+  if(!rows?.length){squareEmpty.hidden=false;squareEmpty.textContent=sharedEntryId?"这篇日记不存在，或作者已将它改为私密。":"广场还没有公开日记，来发布第一篇吧。";return;}
   squareEmpty.hidden=true;
   const ids=rows.map(row=>row.id);
   const [countsResult,likesResult,favoritesResult]=await Promise.all([
