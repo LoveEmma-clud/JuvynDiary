@@ -589,11 +589,12 @@ create or replace function public.require_public_diary_review()
 returns trigger
 language plpgsql
 set search_path = public, pg_temp
-as $$
+as $
 begin
   if new.visibility='public' then
-    if tg_op='INSERT'
-       or old.visibility is distinct from new.visibility
+    if tg_op='INSERT' then
+      new.moderation_status='pending';
+    elsif old.visibility is distinct from new.visibility
        or old.title is distinct from new.title
        or old.body is distinct from new.body
        or old.tags is distinct from new.tags
@@ -605,7 +606,7 @@ begin
   end if;
   return new;
 end;
-$$;
+$;
 drop trigger if exists diary_entries_public_review on public.diary_entries;
 create trigger diary_entries_public_review
 before insert or update on public.diary_entries
