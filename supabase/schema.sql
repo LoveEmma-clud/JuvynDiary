@@ -374,7 +374,7 @@ drop policy if exists "users favorite public diaries" on public.diary_favorites;
 create policy "users favorite public diaries" on public.diary_favorites
 for insert to authenticated with check (
   user_id=auth.uid() and exists(
-    select 1 from public.diary_entries d where d.id=entry_id and d.visibility='public'
+    select 1 from public.public_diary_feed d where d.id=entry_id
   )
 );
 drop policy if exists "users remove own favorites" on public.diary_favorites;
@@ -395,7 +395,7 @@ as $$
   select d.id, count(l.user_id)
   from public.diary_entries d
   left join public.diary_likes l on l.entry_id=d.id
-  where d.visibility='public'
+  where d.visibility='public' and d.moderation_status='visible'
     and d.id=any(p_entry_ids)
     and cardinality(coalesce(p_entry_ids, array[]::uuid[])) <= 50
   group by d.id
