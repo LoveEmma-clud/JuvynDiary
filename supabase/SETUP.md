@@ -68,3 +68,11 @@ This workflow has been committed but cannot deploy until Pages is enabled and th
 - Moderator queue views and moderation actions are written to the administrator audit log.
 - This feature is not legal advice and cannot guarantee that all unlawful content will be detected. Provide a clear community policy and a user appeal/contact route before public launch.
 - Re-run the complete SQL file in a fresh Supabase project. For an existing deployment, review and run the migration in a controlled maintenance window; do not assume repeated execution is risk-free.
+
+
+## Pre-publication review
+- Newly created public diaries, and material edits to an existing public diary, are set to `pending` by a database trigger.
+- Pending public diaries are not returned by the public feed or public-photo access policy. Share links also cannot retrieve them.
+- Only the verified owner can read the pending-public queue and approve or reject entries. Approval makes the diary visible; rejection keeps it hidden. The author can see their own pending/rejected status through the owner-only diary RPC.
+- Changing a diary back to private keeps it out of the public feed regardless of moderation state.
+- This is manual pre-publication review, not automatic legal classification. The owner must review promptly; public launch also needs published community rules, an appeal/contact path, and real account testing.
