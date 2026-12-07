@@ -47,7 +47,13 @@
     return;
   }
 
-  client = supabaseLib.createClient(config.url, config.anonKey);
+  client = supabaseLib.createClient(config.url, config.anonKey, {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true
+    }
+  });
   window.JUVYN_SUPABASE_CLIENT = client;
 
   async function showProfile(user) {
