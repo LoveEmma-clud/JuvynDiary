@@ -207,7 +207,7 @@ grant select on public.friendships to authenticated;
 create or replace view public.public_diary_feed
 with (security_barrier = true)
 as
-select id, title, body, tags, created_at, photo_path
+select id, title, body, tags, visibility, created_at, photo_path
 from public.diary_entries
 where visibility='public';
 
@@ -404,9 +404,4 @@ revoke all on function public.get_public_diary_like_counts(uuid[]) from public;
 grant execute on function public.get_public_diary_like_counts(uuid[]) to anon, authenticated;
 
 
--- Do not expose the internal auth.users UUID through public diary reads.
--- RLS still decides which rows a caller may read; column grants decide which
--- fields are visible. The app uses the authenticated session for ownership.
-revoke select on table public.diary_entries from anon, authenticated;
-grant select (id, title, body, tags, visibility, photo_path, created_at, updated_at)
-on table public.diary_entries to anon, authenticated;
+-- Direct table reads remain disabled; use the public view or owner-only RPC.
