@@ -20,6 +20,7 @@ let editingId = null;
 let activeTag = "全部";
 let entries = [];
 let currentUserId = null;
+let guestBrowseMode = false;
 const visibilitySelect = document.querySelector("#entry-visibility");
 function updateVisibilityControl(){
   const privateOption=visibilitySelect.querySelector('option[value="private"]');
@@ -94,6 +95,7 @@ cancelEditButton.addEventListener("click",resetForm);
 
 form.addEventListener("submit",async event=>{
   event.preventDefault();
+  if(guestBrowseMode||!currentUserId){alert("游客只能浏览日记广场，注册并登录后才能写日记。");return;}
   const title=titleInput.value.trim();
   const body=bodyInput.value.trim();
   if(!title&&!body&&!selectedPhoto&&!editingId){alert("先写一点内容或选择一张照片吧。");return;}
@@ -231,7 +233,20 @@ async function deleteEntry(id){
   await removeEntry(id);await refreshEntries();
 }
 refreshEntries().catch(error=>{console.error(error);emptyState.textContent="无法读取本机日记。请确认浏览器支持网站存储。";});
-window.addEventListener("juvyn:auth-changed",event=>{currentUserId=event.detail?.userId||null;refreshEntries().catch(console.error);});
+window.addEventListener("juvyn:guest-mode",()=>{
+  guestBrowseMode=true;
+  currentUserId=null;
+  refreshSquare().catch(console.error);
+});
+window.addEventListener("juvyn:authenticated",()=>{
+  guestBrowseMode=false;
+  refreshEntries().catch(console.error);
+  refreshSquare().catch(console.error);
+});
+window.addEventListener("juvyn:auth-changed",event=>{
+  currentUserId=event.detail?.userId||null;
+  if(!guestBrowseMode)refreshEntries().catch(console.error);
+});
 
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(error=>console.warn("Service worker registration failed",error)));}
 
@@ -363,7 +378,8 @@ async function refreshSquare(){
         alert("举报已提交，感谢你帮助维护社区环境。");
       }catch(error){alert("提交失败："+error.message);report.disabled=false;}
     });
-    actions.append(like,favorite,share,report);card.append(actions);squareList.append(card);
+    if(currentUserId){actions.append(like,favorite,share,report);card.append(actions);}
+    squareList.append(card);
   }
 }
 
