@@ -26,3 +26,15 @@ assert.match(app, /visibility:row\.visibility,ownerId:currentUserId/);
 assert.match(app, /Only remove the previous object after the diary row safely points to its new state/);
 
 console.log("Privacy invariants passed (static source checks only).");
+
+const auth = fs.readFileSync("docs/auth.js", "utf8");
+assert.match(schema, /create table if not exists public\.account_security_events/i);
+assert.match(schema, /revoke all on public\.account_security_events from anon, authenticated/i);
+assert.match(schema, /create or replace function public\.record_login_success\(\)/i);
+assert.match(schema, /create or replace function public\.get_admin_security_events\(p_limit integer default 100\)/i);
+assert.match(schema, /if not public\.is_juvyndiary_owner\(\) then raise exception 'Administrator access required'/i);
+assert.match(schema, /insert into public\.admin_audit_log\(admin_user_id,action\)/i);
+assert.match(schema, /returns table\(user_code text,event_type text,occurred_at timestamptz\)/i);
+assert.match(auth, /rpc\("record_login_success"\)/);
+assert.doesNotMatch(auth, /rpc\("get_admin_security_events"\)/);
+assert.doesNotMatch(schema, /account_security_events[\s\S]{0,500}(?:password|access_token|refresh_token|diary_body)/i);
