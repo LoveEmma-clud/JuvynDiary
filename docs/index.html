@@ -53,7 +53,9 @@
       <div id="friend-tools" hidden>
         <label class="field-label" for="friend-identity">通过数字编码或二维码身份添加好友</label>
         <input id="friend-identity" placeholder="输入好友数字编码或扫码内容">
-        <button type="button" class="secondary-button" id="add-friend-button">发送好友申请</button>
+        <div class="friend-actions"><button type="button" class="secondary-button" id="scan-friend-qr">扫描好友二维码</button><button type="button" class="secondary-button" id="add-friend-button">发送好友申请</button></div>
+        <video id="qr-video" playsinline muted hidden></video>
+        <canvas id="qr-canvas" hidden></canvas>
         <div id="friend-request-list" class="friend-request-list"></div>
       </div>
     </section>
@@ -119,6 +121,7 @@
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
   <script src="./config.js" defer></script>
   <script src="./app.js" defer></script>
   <script src="./auth.js" defer></script>
