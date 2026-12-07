@@ -47,7 +47,7 @@ input[type=file]{width:100%;font-size:13px;color:var(--muted)}
 [data-tab-panel]:not([data-tab-active]){display:none}
 .bottom-nav{
   position:fixed;z-index:50;left:50%;bottom:0;transform:translateX(-50%);
-  width:min(100%,720px);display:grid;grid-template-columns:repeat(4,1fr);
+  width:min(100%,720px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
   padding:9px 18px calc(9px + env(safe-area-inset-bottom));
   background:rgba(255,253,250,.96);backdrop-filter:blur(16px);
   border-top:1px solid var(--line);box-shadow:0 -8px 24px #5d3d290c
@@ -117,3 +117,9 @@ input[type=file]{width:100%;font-size:13px;color:var(--muted)}
 .message-entry-title{font-size:12px;margin:0;color:var(--muted)}
 .message-card .entry-meta{margin:0}
 .message-unread{border-left:3px solid var(--accent)}
+
+/* Keep the primary write action on the exact horizontal center. */
+.bottom-nav [data-tab-target="square"]{grid-column:1}
+.bottom-nav [data-tab-target="messages"]{grid-column:2}
+.bottom-nav [data-tab-target="write"]{grid-column:3}
+.bottom-nav [data-tab-target="mine"]{grid-column:5}
