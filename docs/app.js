@@ -133,8 +133,10 @@ async function refreshEntries(){
   const local=(await readAll()).filter(item=>(item.ownerId||null)===(currentUserId||null));
   entries=local;
   const client=window.JUVYN_SUPABASE_CLIENT;
-  if(currentUserId&&client){
-    const {data:remote,error}=await client.from("diary_entries").select("*").order("created_at",{ascending:false});
+  if(client){
+    let remoteQuery=client.from("diary_entries").select("*");
+    if(!currentUserId) remoteQuery=remoteQuery.eq("visibility","public");
+    const {data:remote,error}=await remoteQuery.order("created_at",{ascending:false});
     if(!error&&remote){
       const cloud=[];
       for(const row of remote){
