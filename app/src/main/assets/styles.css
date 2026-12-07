@@ -95,3 +95,25 @@ input[type=file]{width:100%;font-size:13px;color:var(--muted)}
 /* Keep the account choice step separate from the authenticated app shell. */
 .app-shell[data-entry-mode="auth"]> :not(.account-panel){display:none}
 .app-shell[data-entry-mode="auth"] .account-panel{margin:0 auto;width:min(100%,520px)}
+
+
+/* Comments, replies, and message center */
+.nav-badge{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;padding:0 5px;border-radius:999px;background:#b64d45;color:#fff;font-size:10px;font-weight:700}
+.comments-section{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.comments-section h4{font-size:13px;margin:0 0 10px;color:var(--accent-dark)}
+.comment-form,.comment-reply-form{display:grid;gap:8px;margin:8px 0 12px}
+.comment-form textarea,.comment-reply-form textarea{min-height:54px;font-size:12px;padding:9px 10px}
+.comment-form button,.comment-reply-form button,.message-card>button{justify-self:start;border:1px solid var(--line);border-radius:9px;background:var(--soft);color:var(--accent-dark);padding:7px 11px;font-size:11px}
+.comment-list{display:grid;gap:10px}
+.diary-comment{padding:9px 10px;border-radius:10px;background:#fcf9f6;border:1px solid #f0e7df}
+.diary-comment-reply{margin:8px 0 0 13px;background:#fff}
+.comment-meta{display:flex;align-items:center;gap:10px;font-size:10px;color:var(--muted)}
+.comment-meta time{margin-left:auto}
+.comment-content{font-size:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}
+.comment-reply-button{border:0;background:transparent;color:var(--accent-dark);font-size:10px;padding:3px 0}
+.comment-highlight{outline:2px solid #c89e7d;outline-offset:2px}
+.message-card{display:grid;gap:7px}
+.message-label{font-size:13px;font-weight:650;margin:0}
+.message-entry-title{font-size:12px;margin:0;color:var(--muted)}
+.message-card .entry-meta{margin:0}
+.message-unread{border-left:3px solid var(--accent)}
