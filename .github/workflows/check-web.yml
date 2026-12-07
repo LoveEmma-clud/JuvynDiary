@@ -27,6 +27,8 @@ jobs:
           node-version: 22
       - name: Check JavaScript syntax
         run: node --check docs/app.js && node --check docs/sw.js && node --check docs/auth.js
+      - name: Check inline page scripts
+        run: node scripts/check-inline-scripts.mjs
       - name: Check privacy invariants
         run: node scripts/check-privacy.mjs
       - name: Validate Supabase schema on PostgreSQL
