@@ -341,9 +341,66 @@ async function refreshSquare(){
       try{if(navigator.share)await navigator.share(shareData);else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url.toString());alert("公开日记链接已复制。");}else{prompt("复制公开日记链接",url.toString());}}
       catch(error){if(error.name!=="AbortError")alert("分享失败，请重试。");}
     });
-    actions.append(like,favorite,share);card.append(actions);squareList.append(card);
+    const report=document.createElement("button");report.type="button";report.textContent="举报";
+    report.addEventListener("click",async()=>{
+      if(!currentUserId){alert("请先登录，才能提交举报。");return;}
+      const choice=prompt("请选择举报原因：1 违法内容  2 骚扰  3 威胁  4 垃圾信息  5 侵犯隐私  6 其他");
+      const reasons={1:"illegal_content",2:"harassment",3:"threats",4:"spam",5:"privacy_violation",6:"other"};
+      const reason=reasons[String(choice||"").trim()];
+      if(!reason)return;
+      const details=prompt("可补充说明（最多 500 字，可留空）")||"";
+      if(details.length>500){alert("补充说明不能超过 500 字。");return;}
+      report.disabled=true;
+      try{
+        const {error}=await client.rpc("submit_diary_report",{p_entry_id:row.id,p_reason:reason,p_details:details});
+        if(error)throw error;
+        alert("举报已提交，感谢你帮助维护社区环境。");
+      }catch(error){alert("提交失败："+error.message);report.disabled=false;}
+    });
+    actions.append(like,favorite,share,report);card.append(actions);squareList.append(card);
   }
 }
 
 window.addEventListener("juvyn:auth-changed",()=>refreshSquare().catch(console.error));
+
+const adminPanel=document.querySelector("#admin-moderation-panel");
+const adminList=document.querySelector("#admin-moderation-list");
+const adminEmpty=document.querySelector("#admin-moderation-empty");
+async function refreshAdminModeration(){
+  if(!client||!currentUserId){adminPanel.hidden=true;return;}
+  try{
+    const {data:isOwner,error:ownerError}=await client.rpc("is_juvyndiary_owner");
+    if(ownerError||!isOwner){adminPanel.hidden=true;return;}
+    adminPanel.hidden=false;
+    const {data:reports,error}=await client.rpc("get_admin_moderation_queue",{p_limit:50});
+    adminList.replaceChildren();
+    if(error)throw error;
+    adminEmpty.hidden=!!reports?.length;
+    for(const item of reports||[]){
+      const card=document.createElement("article");card.className="entry-card";
+      const heading=document.createElement("h3");heading.textContent=item.diary_title||"无标题公开日记";
+      const reason=document.createElement("p");reason.textContent="举报原因："+item.report_reason+" · "+formatDate(item.report_time);
+      const body=document.createElement("p");body.className="entry-body";body.textContent=item.diary_body||"（无正文）";
+      const detail=document.createElement("p");detail.className="hint";detail.textContent="举报补充："+(item.report_details||"无");
+      const actions=document.createElement("div");actions.className="entry-actions";
+      const hide=document.createElement("button");hide.type="button";hide.textContent="隐藏这篇公开日记";
+      const dismiss=document.createElement("button");dismiss.type="button";dismiss.textContent="驳回举报";
+      async function resolve(action,button){
+        button.disabled=true;
+        try{
+          const {error}=await client.rpc("resolve_diary_report",{p_report_id:item.report_id,p_action:action});
+          if(error)throw error;
+          await refreshAdminModeration();await refreshSquare();
+        }catch(error){alert("审核操作失败："+error.message);button.disabled=false;}
+      }
+      hide.addEventListener("click",()=>{if(confirm("确认将这篇公开日记从广场隐藏？"))resolve("hide",hide);});
+      dismiss.addEventListener("click",()=>resolve("dismiss",dismiss));
+      actions.append(hide,dismiss);card.append(heading,reason,body,detail,actions);adminList.append(card);
+    }
+  }catch(error){adminPanel.hidden=true;console.warn("Admin moderation unavailable:",error);}
+}
+window.addEventListener("juvyn:auth-changed",()=>refreshAdminModeration());
+refreshAdminModeration();
+
+
 refreshSquare().catch(console.error);
