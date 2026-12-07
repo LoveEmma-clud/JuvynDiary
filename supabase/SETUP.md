@@ -12,7 +12,7 @@ The browser-only diary stores data on one device. It cannot safely provide accou
 4. Never put the service_role/secret key in website code, GitHub, or chat.
 5. Configure Auth → URL Configuration with the eventual HTTPS site URL and redirect URL.
 6. Configure email/password sign-in. Provider login for WeChat/QQ is not enabled in this first free baseline; it requires provider credentials and must be reviewed separately.
-7. The SQL migration creates a private Storage bucket named `diary-photos` and policies: users can upload/read/update/delete their own files; signed reads of photos attached to public diary entries are allowed to authenticated users. Do not make the bucket public.
+7. The SQL migration creates a private Storage bucket named `diary-photos` and policies: users can upload/read/update/delete their own files; photo access for public entries is allowed only when the diary is approved and visible in the public feed. Keep the bucket private.
 8. Test two separate accounts: each must be unable to read or modify the other's private entries or files.
 
 ## User identity
@@ -58,7 +58,7 @@ This workflow has been committed but cannot deploy until Pages is enabled and th
 - The owner-only RPC `get_admin_security_events` checks the confirmed owner email on the server and returns only the user's public JuvynDiary code, event type, and timestamp. It does not return email addresses, internal auth UUIDs, passwords, tokens, or diary content.
 - Every call to the administrator security-event query is written to `admin_audit_log`.
 - Failed login attempts are not copied into this custom table. Use Supabase Authentication's own security/audit facilities for provider-managed authentication diagnostics.
-- This is a database foundation; a dedicated administrator screen and real-project permission tests are still pending. Never treat this as deployed until the complete schema has been run successfully in Supabase and tested with both an owner account and a non-owner account.
+- The web app includes an owner-only administrator screen for security events, pre-publication review, and reports. These controls remain unverified until the complete schema has been run successfully in Supabase and tested with both an owner account and a non-owner account.
 
 
 ## Public-content reports and moderation
@@ -76,3 +76,11 @@ This workflow has been committed but cannot deploy until Pages is enabled and th
 - Only the verified owner can read the pending-public queue and approve or reject entries. Approval makes the diary visible; rejection keeps it hidden. The author can see their own pending/rejected status through the owner-only diary RPC.
 - Changing a diary back to private keeps it out of the public feed regardless of moderation state.
 - This is manual pre-publication review, not automatic legal classification. The owner must review promptly; public launch also needs published community rules, an appeal/contact path, and real account testing.
+
+
+## Android test APK
+- The Android test build wraps the same responsive web app in a WebView. It is a test build, not a production release.
+- Diary text and photos can be stored locally on the device. Account, friend, public-feed, and cross-device functions remain unavailable until a Supabase project is configured and the SQL setup is completed.
+- Photo selection uses the Android system document/photo picker. QR scanning requests camera permission only when the user starts scanning.
+- GitHub Actions builds a debug APK on pushes to the development branch and uploads it as the `JuvynDiary-android-test-apk` workflow artifact. The artifact expires after 30 days.
+- Do not store real private diary content until backend policies have passed multi-account testing.
