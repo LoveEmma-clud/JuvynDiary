@@ -418,7 +418,7 @@ grant execute on function public.get_public_diary_like_counts(uuid[]) to anon, a
 create table if not exists public.account_security_events (
   id bigint generated always as identity primary key,
   user_id uuid not null references auth.users(id) on delete cascade,
-  event_type text not null check (event_type in ('login_success')),
+  event_type text not null check (event_type in ('login_success','login_failure')),
   occurred_at timestamptz not null default now()
 );
 create index if not exists account_security_events_time_idx on public.account_security_events(occurred_at desc);
@@ -426,14 +426,42 @@ alter table public.account_security_events enable row level security;
 revoke all on public.account_security_events from anon, authenticated;
 
 create or replace function public.record_login_success()
-returns void language plpgsql security definer set search_path = public, pg_temp as $$
+returns void language plpgsql security definer set search_path = public, pg_temp as $
 begin
   if auth.uid() is null then raise exception 'Authentication required'; end if;
   insert into public.account_security_events(user_id,event_type) values(auth.uid(),'login_success');
 end;
-$$;
+$;
 revoke all on function public.record_login_success() from public, anon;
 grant execute on function public.record_login_success() to authenticated;
+
+-- Only the server-side login gateway may record rejected password attempts.
+-- The raw email is used transiently for lookup and is never persisted.
+create or replace function public.record_failed_login(p_email text)
+returns void language plpgsql security definer
+set search_path = public, auth, pg_temp as $
+declare
+  target_user_id uuid;
+  normalized_email text;
+  recent_failures integer;
+begin
+  if auth.role() <> 'service_role' then raise exception 'Service role required'; end if;
+  normalized_email := lower(btrim(coalesce(p_email, '')));
+  if normalized_email = '' or char_length(normalized_email) > 254 then return; end if;
+  select id into target_user_id from auth.users
+    where lower(email) = normalized_email limit 1;
+  if target_user_id is null then return; end if;
+  perform pg_advisory_xact_lock(hashtext(target_user_id::text));
+  select count(*) into recent_failures from public.account_security_events
+    where user_id=target_user_id and event_type='login_failure'
+      and occurred_at > now()-interval '15 minutes';
+  if recent_failures >= 10 then return; end if;
+  insert into public.account_security_events(user_id,event_type)
+    values(target_user_id,'login_failure');
+end;
+$;
+revoke all on function public.record_failed_login(text) from public, anon, authenticated;
+grant execute on function public.record_failed_login(text) to service_role;
 
 create table if not exists public.admin_audit_log (
   id bigint generated always as identity primary key,
