@@ -1,0 +1,127 @@
+const DB_NAME = "juvyndiary-local";
+const DB_VERSION = 1;
+const STORE = "entries";
+const form = document.querySelector("#entry-form");
+const titleInput = document.querySelector("#entry-title");
+const bodyInput = document.querySelector("#entry-body");
+const tagsInput = document.querySelector("#entry-tags");
+const photoInput = document.querySelector("#entry-photo");
+const preview = document.querySelector("#photo-preview");
+const previewImage = document.querySelector("#preview-image");
+const entriesList = document.querySelector("#entries-list");
+const emptyState = document.querySelector("#empty-state");
+const filters = document.querySelector("#tag-filters");
+const countLabel = document.querySelector("#entry-count");
+const saveButton = document.querySelector("#save-button");
+const cancelEditButton = document.querySelector("#cancel-edit");
+let selectedPhoto = null;
+let editingId = null;
+let activeTag = "全部";
+let entries = [];
+
+document.querySelector("#today-label").textContent = new Intl.DateTimeFormat("zh-CN",{dateStyle:"medium"}).format(new Date());
+
+function openDatabase(){
+  return new Promise((resolve,reject)=>{
+    const request=indexedDB.open(DB_NAME,DB_VERSION);
+    request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains(STORE))request.result.createObjectStore(STORE,{keyPath:"id"});};
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error);
+  });
+}
+async function withStore(mode,operation){
+  const db=await openDatabase();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(STORE,mode);
+    const store=tx.objectStore(STORE);
+    let request;
+    try{request=operation(store);}catch(error){reject(error);db.close();return;}
+    tx.oncomplete=()=>{resolve(request?.result);db.close();};
+    tx.onerror=()=>{reject(tx.error);db.close();};
+    tx.onabort=()=>{reject(tx.error);db.close();};
+  });
+}
+const readAll=()=>withStore("readonly",store=>store.getAll());
+const putEntry=entry=>withStore("readwrite",store=>store.put(entry));
+const removeEntry=id=>withStore("readwrite",store=>store.delete(id));
+
+function parseTags(value){return [...new Set(value.split(/[,，、]/).map(tag=>tag.trim()).filter(Boolean))].slice(0,12);}
+function showPhoto(file){
+  selectedPhoto=file||null;
+  if(!selectedPhoto){preview.hidden=true;previewImage.removeAttribute("src");return;}
+  previewImage.src=URL.createObjectURL(selectedPhoto);
+  preview.hidden=false;
+}
+photoInput.addEventListener("change",()=>showPhoto(photoInput.files?.[0]||null));
+document.querySelector("#remove-photo").addEventListener("click",()=>{showPhoto(null);photoInput.value="";});
+
+function resetForm(){
+  form.reset();showPhoto(null);editingId=null;
+  saveButton.textContent="保存日记";cancelEditButton.hidden=true;
+}
+cancelEditButton.addEventListener("click",resetForm);
+
+form.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const title=titleInput.value.trim();
+  const body=bodyInput.value.trim();
+  if(!title&&!body&&!selectedPhoto){alert("先写一点内容或选择一张照片吧。");return;}
+  const previous=editingId?entries.find(item=>item.id===editingId):null;
+  const entry={
+    id:editingId||crypto.randomUUID(),
+    title:title||"无标题",
+    body,
+    tags:parseTags(tagsInput.value),
+    createdAt:previous?.createdAt||new Date().toISOString(),
+    updatedAt:new Date().toISOString(),
+    photo:selectedPhoto||previous?.photo||null
+  };
+  try{
+    await putEntry(entry);
+    resetForm();
+    await refreshEntries();
+  }catch(error){console.error(error);alert("保存失败。请检查浏览器存储空间后重试。");}
+});
+
+function formatDate(value){return new Intl.DateTimeFormat("zh-CN",{dateStyle:"medium",timeStyle:"short"}).format(new Date(value));}
+function makeTag(tag){const span=document.createElement("span");span.className="entry-tag";span.textContent="# "+tag;return span;}
+function render(){
+  const visible=activeTag==="全部"?entries:entries.filter(entry=>entry.tags.includes(activeTag));
+  entriesList.replaceChildren();
+  countLabel.textContent=entries.length+" 篇";
+  emptyState.hidden=visible.length>0;
+  visible.forEach(entry=>{
+    const card=document.createElement("article");card.className="entry-card";
+    const heading=document.createElement("h3");heading.textContent=entry.title;
+    const meta=document.createElement("div");meta.className="entry-meta";meta.textContent=formatDate(entry.createdAt);
+    const body=document.createElement("p");body.className="entry-body";body.textContent=entry.body;
+    card.append(heading,meta);if(entry.body)card.append(body);
+    if(entry.photo instanceof Blob){const image=document.createElement("img");image.className="entry-photo";image.alt="日记照片";image.src=URL.createObjectURL(entry.photo);card.append(image);}
+    if(entry.tags.length){const tagRow=document.createElement("div");tagRow.className="entry-tags";entry.tags.forEach(tag=>tagRow.append(makeTag(tag)));card.append(tagRow);}
+    const actions=document.createElement("div");actions.className="entry-actions";
+    const edit=document.createElement("button");edit.textContent="编辑";edit.addEventListener("click",()=>editEntry(entry.id));
+    const remove=document.createElement("button");remove.className="delete";remove.textContent="删除";remove.addEventListener("click",()=>deleteEntry(entry.id));
+    actions.append(edit,remove);card.append(actions);entriesList.append(card);
+  });
+  const allTags=[...new Set(entries.flatMap(entry=>entry.tags))].sort((a,b)=>a.localeCompare(b,"zh-CN"));
+  filters.replaceChildren();
+  ["全部",...allTags].forEach(tag=>{
+    const button=document.createElement("button");button.type="button";button.className="filter-chip"+(activeTag===tag?" active":"");button.textContent=tag==="全部"?"全部":"# "+tag;
+    button.addEventListener("click",()=>{activeTag=tag;render();});filters.append(button);
+  });
+}
+async function refreshEntries(){entries=(await readAll()).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));render();}
+function editEntry(id){
+  const entry=entries.find(item=>item.id===id);if(!entry)return;
+  editingId=id;titleInput.value=entry.title==="无标题"?"":entry.title;bodyInput.value=entry.body;tagsInput.value=entry.tags.join(", ");
+  showPhoto(entry.photo instanceof Blob?entry.photo:null);
+  saveButton.textContent="保存修改";cancelEditButton.hidden=false;
+  document.querySelector("#editor-title").scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function deleteEntry(id){
+  if(!confirm("确定删除这篇日记吗？此操作无法撤销。"))return;
+  await removeEntry(id);await refreshEntries();
+}
+refreshEntries().catch(error=>{console.error(error);emptyState.textContent="无法读取本机日记。请确认浏览器支持网站存储。";});
+
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(error=>console.warn("Service worker registration failed",error)));}
