@@ -303,3 +303,68 @@ grant execute on function public.is_juvyndiary_owner() to authenticated;
 
 -- QR codes should contain only qr_token (or an app URL containing it), never email/password.
 -- Admin email checks must be performed server-side; client-side checks are not security.
+
+
+-- Public diary square reactions. Only public diary entries can be liked or saved.
+create table if not exists public.diary_likes (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  entry_id uuid not null references public.diary_entries(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key(user_id, entry_id)
+);
+create table if not exists public.diary_favorites (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  entry_id uuid not null references public.diary_entries(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key(user_id, entry_id)
+);
+alter table public.diary_likes enable row level security;
+alter table public.diary_favorites enable row level security;
+
+drop policy if exists "users read own likes" on public.diary_likes;
+create policy "users read own likes" on public.diary_likes
+for select to authenticated using(user_id=auth.uid());
+drop policy if exists "users like public diaries" on public.diary_likes;
+create policy "users like public diaries" on public.diary_likes
+for insert to authenticated with check (
+  user_id=auth.uid() and exists(
+    select 1 from public.diary_entries d where d.id=entry_id and d.visibility='public'
+  )
+);
+drop policy if exists "users unlike own likes" on public.diary_likes;
+create policy "users unlike own likes" on public.diary_likes
+for delete to authenticated using(user_id=auth.uid());
+
+drop policy if exists "users read own favorites" on public.diary_favorites;
+create policy "users read own favorites" on public.diary_favorites
+for select to authenticated using(user_id=auth.uid());
+drop policy if exists "users favorite public diaries" on public.diary_favorites;
+create policy "users favorite public diaries" on public.diary_favorites
+for insert to authenticated with check (
+  user_id=auth.uid() and exists(
+    select 1 from public.diary_entries d where d.id=entry_id and d.visibility='public'
+  )
+);
+drop policy if exists "users remove own favorites" on public.diary_favorites;
+create policy "users remove own favorites" on public.diary_favorites
+for delete to authenticated using(user_id=auth.uid());
+
+grant select, insert, delete on public.diary_likes to authenticated;
+grant select, insert, delete on public.diary_favorites to authenticated;
+
+-- Aggregate counts without exposing the identities of people who liked a diary.
+create or replace function public.get_public_diary_like_counts(p_entry_ids uuid[])
+returns table(entry_id uuid, like_count bigint)
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select d.id, count(l.user_id)
+  from public.diary_entries d
+  left join public.diary_likes l on l.entry_id=d.id
+  where d.visibility='public' and d.id=any(p_entry_ids)
+  group by d.id
+$$;
+revoke all on function public.get_public_diary_like_counts(uuid[]) from public;
+grant execute on function public.get_public_diary_like_counts(uuid[]) to anon, authenticated;
