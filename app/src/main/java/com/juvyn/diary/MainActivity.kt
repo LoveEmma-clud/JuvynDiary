@@ -1,6 +1,8 @@
 package com.juvyn.diary
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.webkit.PermissionRequest
@@ -15,6 +17,8 @@ import android.app.Activity
 class MainActivity : Activity() {
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private val fileRequestCode = 7022
+    private val cameraRequestCode = 7021
+    private var pendingCameraRequest: PermissionRequest? = null
     private lateinit var webView: WebView
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -51,8 +55,19 @@ class MainActivity : Activity() {
                 }
 
                 override fun onPermissionRequest(request: PermissionRequest) {
-                    // Camera and microphone are not needed for diary photo uploads.
-                    request.deny()
+                    runOnUiThread {
+                        val onlyCamera = request.resources.size == 1 &&
+                            request.resources[0] == PermissionRequest.RESOURCE_VIDEO_CAPTURE
+                        if (!onlyCamera || request.origin.host != "appassets.androidplatform.net") {
+                            request.deny()
+                        } else if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                            request.grant(arrayOf(PermissionRequest.RESOURCE_VIDEO_CAPTURE))
+                        } else {
+                            pendingCameraRequest?.deny()
+                            pendingCameraRequest = request
+                            requestPermissions(arrayOf(Manifest.permission.CAMERA), cameraRequestCode)
+                        }
+                    }
                 }
             }
         }
@@ -67,6 +82,23 @@ class MainActivity : Activity() {
             val result = if (resultCode == RESULT_OK && data?.data != null) arrayOf(data.data!!) else null
             fileCallback?.onReceiveValue(result)
             fileCallback = null
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == cameraRequestCode) {
+            val request = pendingCameraRequest
+            pendingCameraRequest = null
+            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                request?.grant(arrayOf(PermissionRequest.RESOURCE_VIDEO_CAPTURE))
+            } else {
+                request?.deny()
+            }
         }
     }
 
