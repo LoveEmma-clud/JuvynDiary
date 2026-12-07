@@ -101,3 +101,26 @@ assert.match(app, /公开审核中/);
 assert.match(schema, /revoke insert, update on public\.diary_entries from authenticated/i);
 assert.match(schema, /grant insert \(id,user_id,title,body,tags,visibility,photo_path,created_at,updated_at\)[\s\S]*?on public\.diary_entries to authenticated/i);
 assert.doesNotMatch(schema, /grant update \([^)]*moderation_status[^)]*\) on public\.diary_entries/i);
+
+
+// Friend QR workflows must support both live camera scanning and gallery-image decoding.
+assert.match(html, /id="scan-friend-qr"/);
+assert.match(html, /id="choose-friend-qr"/);
+assert.match(html, /id="friend-qr-image" type="file" accept="image\\/\\*"/);
+assert.match(authSource, /navigator\\.mediaDevices\\?\\.getUserMedia/);
+assert.match(authSource, /createImageBitmap/);
+assert.match(authSource, /window\\.jsQR\\(pixels\\.data, pixels\\.width, pixels\\.height/);
+assert.match(schema, /create or replace function public\\.send_friend_request_by_identity\\(p_identity text\\)/i);
+
+// Guests must never load, edit, import, or export local diary records.
+assert.match(app, /if\\(guestBrowseMode\\|\\|!currentUserId\\)\\{\\s*entries=\\[\\]/);
+assert.match(app, /const canManage=!!currentUserId&&!guestBrowseMode&&entry\\.ownerId===currentUserId/);
+assert.match(app, /guestBrowseMode\\|\\|!currentUserId\\).*个人日记备份/);
+assert.match(app, /window\\.addEventListener\\("juvyn:guest-mode",[\\s\\S]*?refreshEntries\\(\\)/);
+
+// Android's bundled web app must stay byte-for-byte aligned with the PWA sources.
+assert.equal(fs.readFileSync("app/src/main/assets/index.html", "utf8"), html);
+assert.equal(fs.readFileSync("app/src/main/assets/auth.js", "utf8"), authSource);
+assert.equal(fs.readFileSync("app/src/main/assets/app.js", "utf8"), app);
+assert.equal(fs.readFileSync("app/src/main/assets/styles.css", "utf8"), styles);
+assert.equal(fs.readFileSync("app/src/main/assets/sw.js", "utf8"), fs.readFileSync("docs/sw.js", "utf8"));
