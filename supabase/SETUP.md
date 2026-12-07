@@ -23,3 +23,13 @@ The application can enforce owner-only administrator actions on the backend, for
 
 ## Cost and privacy
 Free-tier limits and terms can change. Keep the project on free tier and do not enter billing details. If a required capability cannot remain free, leave it disabled rather than silently upgrading. Do not upload real private diary content until storage policies and account isolation have been tested.
+
+## Publish the first web preview
+The web files are in `docs/`. The repository owner must enable GitHub Pages once:
+1. Open repository Settings → Pages.
+2. Under Build and deployment, choose **GitHub Actions** as the source.
+3. Merge the reviewed PWA pull request into `main`.
+4. The Pages workflow will deploy the site at `https://loveemma-clud.github.io/JuvynDiary/` after the owner enables Pages.
+5. On iPhone, open that HTTPS address in Safari → Share → Add to Home Screen. On Android, open it in Chrome → menu → Add to Home screen / Install app.
+
+This workflow has been committed but cannot deploy until Pages is enabled and the pull request is merged. A PWA shortcut is not the same as an App Store app.
