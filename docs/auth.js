@@ -27,11 +27,19 @@
     return;
   }
 
-  client = supabaseLib.createClient(config.url, config.anonKey);\n  window.JUVYN_SUPABASE_CLIENT = client;\n  function notifyApp(user){window.JUVYN_AUTH_USER_ID=user?.id||null;window.dispatchEvent(new CustomEvent("juvyn:auth-changed",{detail:{userId:window.JUVYN_AUTH_USER_ID}}));}
+  client = supabaseLib.createClient(config.url, config.anonKey);
+  window.JUVYN_SUPABASE_CLIENT = client;
+  function notifyApp(user){
+    window.JUVYN_AUTH_USER_ID = user?.id || null;
+    window.dispatchEvent(new CustomEvent("juvyn:auth-changed", { detail: { userId: window.JUVYN_AUTH_USER_ID } }));
+  }
+  window.JUVYN_SUPABASE_CLIENT = client;
+  function notifyApp(user){window.JUVYN_AUTH_USER_ID=user?.id||null;window.dispatchEvent(new CustomEvent("juvyn:auth-changed",{detail:{userId:window.JUVYN_AUTH_USER_ID}}));}
 
   async function showProfile(user) {
     if (currentUser?.id === user.id && !signedIn.hidden) return;
     currentUser = user;
+    notifyApp(user);
     state.textContent = "已登录";
     form.hidden = true;
     signedIn.hidden = false;
@@ -119,6 +127,7 @@
     const { error } = await client.auth.signOut();
     if (error) { message("退出失败：" + error.message); return; }
     currentUser = null;
+    notifyApp(null);
     signedIn.hidden = true;
     friendTools.hidden = true;
     form.hidden = false;
