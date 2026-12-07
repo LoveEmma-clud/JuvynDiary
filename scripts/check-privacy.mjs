@@ -58,6 +58,8 @@ assert.match(app, /adminPanel\.hidden=true/);
 
 assert.match(schema, /check \(moderation_status in \('pending','visible','hidden'\)\)/i);
 assert.match(schema, /create or replace function public\.require_public_diary_review/i);
+assert.match(schema, /if tg_op='INSERT' then[\\s\\S]*?new\.moderation_status='pending'/i);
+assert.match(schema, /elsif old\.visibility is distinct from new\.visibility/i);
 assert.match(schema, /new\.moderation_status='pending'/i);
 assert.match(schema, /create or replace function public\.get_admin_pending_public_entries/i);
 assert.match(schema, /create or replace function public\.resolve_public_diary_review/i);
