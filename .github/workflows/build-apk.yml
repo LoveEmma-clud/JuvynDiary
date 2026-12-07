@@ -3,7 +3,7 @@ name: Build JuvynDiary APK
 on:
   workflow_dispatch:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "feature/pwa-foundation" ]
 
 jobs:
   build:
@@ -25,5 +25,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: JuvynDiary-debug-apk
+          name: JuvynDiary-android-test-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
