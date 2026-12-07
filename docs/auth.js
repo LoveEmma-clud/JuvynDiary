@@ -320,6 +320,73 @@
   const qrCanvas = document.querySelector("#qr-canvas");
   const qrContext = qrCanvas.getContext("2d", { willReadFrequently: true });
   const scanButton = document.querySelector("#scan-friend-qr");
+  const chooseQrButton = document.querySelector("#choose-friend-qr");
+  const qrImageInput = document.querySelector("#friend-qr-image");
+
+  function acceptQrResult(value) {
+    const identity = String(value || "").trim();
+    if (!identity) return false;
+    document.querySelector("#friend-identity").value = identity;
+    message("二维码识别成功，请核对身份后点击“发送好友申请”。");
+    return true;
+  }
+
+  async function decodeQrImage(file) {
+    if (!file || !file.type.startsWith("image/")) {
+      message("请选择手机相册中的二维码图片。");
+      return;
+    }
+    if (!window.jsQR) {
+      message("二维码识别组件未能加载。请检查网络后重试，或手动输入好友数字编码。");
+      return;
+    }
+    let bitmap = null;
+    let objectUrl = null;
+    try {
+      if ("createImageBitmap" in window) {
+        bitmap = await createImageBitmap(file);
+      } else {
+        const image = new Image();
+        objectUrl = URL.createObjectURL(file);
+        image.src = objectUrl;
+        await new Promise((resolve, reject) => {
+          image.onload = resolve;
+          image.onerror = () => reject(new Error("图片无法读取"));
+        });
+        bitmap = image;
+      }
+      const sourceWidth = bitmap.width;
+      const sourceHeight = bitmap.height;
+      if (!sourceWidth || !sourceHeight) throw new Error("图片尺寸无效");
+      const scale = Math.min(1, 1800 / Math.max(sourceWidth, sourceHeight));
+      qrCanvas.width = Math.max(1, Math.round(sourceWidth * scale));
+      qrCanvas.height = Math.max(1, Math.round(sourceHeight * scale));
+      qrContext.clearRect(0, 0, qrCanvas.width, qrCanvas.height);
+      qrContext.drawImage(bitmap, 0, 0, qrCanvas.width, qrCanvas.height);
+      const pixels = qrContext.getImageData(0, 0, qrCanvas.width, qrCanvas.height);
+      const result = window.jsQR(pixels.data, pixels.width, pixels.height, {
+        inversionAttempts: "attemptBoth"
+      });
+      if (!result?.data) {
+        message("没有识别到二维码。请换一张清晰、完整的二维码图片再试。");
+        return;
+      }
+      acceptQrResult(result.data);
+    } catch (error) {
+      console.warn("QR image decoding failed", error);
+      message("读取二维码图片失败。请换一张常见格式的图片后重试。");
+    } finally {
+      if (bitmap && typeof bitmap.close === "function") bitmap.close();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      qrImageInput.value = "";
+    }
+  }
+
+  chooseQrButton.addEventListener("click", () => qrImageInput.click());
+  qrImageInput.addEventListener("change", () => {
+    const file = qrImageInput.files?.[0];
+    if (file) decodeQrImage(file);
+  });
 
   async function stopQrScan() {
     qrScanActive = false;
@@ -342,9 +409,8 @@
     const pixels = qrContext.getImageData(0, 0, qrCanvas.width, qrCanvas.height);
     const result = window.jsQR?.(pixels.data, pixels.width, pixels.height, { inversionAttempts: "dontInvert" });
     if (result?.data) {
-      document.querySelector("#friend-identity").value = result.data.trim();
+      acceptQrResult(result.data);
       await stopQrScan();
-      message("二维码识别成功，请点击“发送好友申请”确认。");
       return;
     }
     requestAnimationFrame(scanFrame);
