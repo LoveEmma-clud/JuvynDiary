@@ -21,7 +21,21 @@ let activeTag = "全部";
 let entries = [];
 let currentUserId = null;
 const visibilitySelect = document.querySelector("#entry-visibility");
-function updateVisibilityControl(){visibilitySelect.querySelectorAll("option").forEach(option=>{if(option.value==="public")option.disabled=!currentUserId;});if(!currentUserId)visibilitySelect.value="private";}
+function updateVisibilityControl(){
+  const privateOption=visibilitySelect.querySelector('option[value="private"]');
+  const publicOption=visibilitySelect.querySelector('option[value="public"]');
+  if(currentUserId){
+    privateOption.textContent="仅自己可见（账号云端保存）";
+    publicOption.textContent="公开发布（所有人可见）";
+  }else{
+    privateOption.textContent="仅自己可见（保存在本机）";
+    publicOption.textContent="公开发布（登录后上传到云端）";
+    visibilitySelect.value="private";
+  }
+  publicOption.disabled=!currentUserId;
+  const storageLabel=document.querySelector("#storage-mode-label");
+  if(storageLabel)storageLabel.textContent=currentUserId?"账号云端日记":"本机日记";
+}
 
 document.querySelector("#today-label").textContent = new Intl.DateTimeFormat("zh-CN",{dateStyle:"medium"}).format(new Date());
 document.querySelector("#guest-mode").addEventListener("click",()=>{document.querySelector("#account-state").textContent="游客模式";document.querySelector("#backend-notice").textContent="游客模式已开启。日记只保存在这台设备的浏览器中，不会同步到其他设备。";document.querySelector("#editor-title").scrollIntoView({behavior:"smooth",block:"start"});});
