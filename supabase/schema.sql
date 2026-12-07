@@ -203,13 +203,18 @@ revoke update on public.friend_requests from authenticated;
 grant update (status, updated_at) on public.friend_requests to authenticated;
 grant select on public.friendships to authenticated;
 
+-- Add moderation status before any RPC references it (fresh installs and repeat migrations).
+alter table public.diary_entries
+  add column if not exists moderation_status text not null default 'pending'
+  check (moderation_status in ('pending','visible','hidden'));
+
 -- Public feed exposes only fields intended for publication, never auth user UUIDs.
 create or replace view public.public_diary_feed
 with (security_barrier = true)
 as
 select id, title, body, tags, visibility, created_at, photo_path
 from public.diary_entries
-where visibility='public';
+where visibility='public' and moderation_status='visible';
 
 grant select on public.public_diary_feed to anon, authenticated;
 
