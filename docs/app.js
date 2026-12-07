@@ -15,6 +15,7 @@ const countLabel = document.querySelector("#entry-count");
 const saveButton = document.querySelector("#save-button");
 const cancelEditButton = document.querySelector("#cancel-edit");
 let selectedPhoto = null;
+let photoRemoved = false;
 let editingId = null;
 let activeTag = "全部";
 let entries = [];
@@ -48,15 +49,16 @@ const removeEntry=id=>withStore("readwrite",store=>store.delete(id));
 function parseTags(value){return [...new Set(value.split(/[,，、]/).map(tag=>tag.trim()).filter(Boolean))].slice(0,12);}
 function showPhoto(file){
   selectedPhoto=file||null;
+  if(selectedPhoto) photoRemoved=false;
   if(!selectedPhoto){preview.hidden=true;previewImage.removeAttribute("src");return;}
   previewImage.src=URL.createObjectURL(selectedPhoto);
   preview.hidden=false;
 }
 photoInput.addEventListener("change",()=>showPhoto(photoInput.files?.[0]||null));
-document.querySelector("#remove-photo").addEventListener("click",()=>{showPhoto(null);photoInput.value="";});
+document.querySelector("#remove-photo").addEventListener("click",()=>{showPhoto(null);photoRemoved=true;photoInput.value="";});
 
 function resetForm(){
-  form.reset();showPhoto(null);editingId=null;
+  form.reset();showPhoto(null);photoRemoved=false;editingId=null;
   saveButton.textContent="保存日记";cancelEditButton.hidden=true;
 }
 cancelEditButton.addEventListener("click",resetForm);
@@ -65,7 +67,7 @@ form.addEventListener("submit",async event=>{
   event.preventDefault();
   const title=titleInput.value.trim();
   const body=bodyInput.value.trim();
-  if(!title&&!body&&!selectedPhoto){alert("先写一点内容或选择一张照片吧。");return;}
+  if(!title&&!body&&!selectedPhoto&&!editingId){alert("先写一点内容或选择一张照片吧。");return;}
   const previous=editingId?entries.find(item=>item.id===editingId):null;
   const entry={
     id:editingId||crypto.randomUUID(),
@@ -74,7 +76,8 @@ form.addEventListener("submit",async event=>{
     tags:parseTags(tagsInput.value),
     createdAt:previous?.createdAt||new Date().toISOString(),
     updatedAt:new Date().toISOString(),
-    photo:selectedPhoto||previous?.photo||null
+    photo:selectedPhoto||(photoRemoved?null:previous?.photo)||null,
+    visibility:"private"
   };
   try{
     await putEntry(entry);
@@ -114,7 +117,7 @@ async function refreshEntries(){entries=(await readAll()).sort((a,b)=>b.createdA
 function editEntry(id){
   const entry=entries.find(item=>item.id===id);if(!entry)return;
   editingId=id;titleInput.value=entry.title==="无标题"?"":entry.title;bodyInput.value=entry.body;tagsInput.value=entry.tags.join(", ");
-  showPhoto(entry.photo instanceof Blob?entry.photo:null);
+  photoRemoved=false;showPhoto(entry.photo instanceof Blob?entry.photo:null);
   saveButton.textContent="保存修改";cancelEditButton.hidden=false;
   document.querySelector("#editor-title").scrollIntoView({behavior:"smooth",block:"start"});
 }
@@ -125,3 +128,45 @@ async function deleteEntry(id){
 refreshEntries().catch(error=>{console.error(error);emptyState.textContent="无法读取本机日记。请确认浏览器支持网站存储。";});
 
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(error=>console.warn("Service worker registration failed",error)));}
+
+
+// Backups are user-controlled files; nothing is uploaded.
+document.querySelector("#export-backup").addEventListener("click",async()=>{
+  try{
+    const all=await readAll();
+    const records=await Promise.all(all.map(async entry=>({
+      ...entry,
+      photo:entry.photo instanceof Blob?{type:entry.photo.type||"image/jpeg",data:await blobToDataUrl(entry.photo)}:null
+    })));
+    const payload={format:"JuvynDiary backup",version:1,exportedAt:new Date().toISOString(),entries:records};
+    const blob=new Blob([JSON.stringify(payload)],{type:"application/json"});
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement("a");link.href=url;link.download="JuvynDiary-backup-"+new Date().toISOString().slice(0,10)+".json";link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }catch(error){console.error(error);alert("備份导出失败，请稍后重试。");}
+});
+function blobToDataUrl(blob){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob);
+  });
+}
+function dataUrlToBlob(data){
+  const parts=data.split(",");const mime=(parts[0].match(/data:(.*?);base64/)||[])[1]||"application/octet-stream";
+  const binary=atob(parts[1]);const bytes=new Uint8Array(binary.length);
+  for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+  return new Blob([bytes],{type:mime});
+}
+document.querySelector("#import-backup").addEventListener("change",async event=>{
+  const file=event.target.files?.[0];event.target.value="";if(!file)return;
+  try{
+    const payload=JSON.parse(await file.text());
+    if(payload.format!=="JuvynDiary backup"||payload.version!==1||!Array.isArray(payload.entries))throw new Error("Unsupported backup");
+    if(!confirm("导入备份会把备份中的日记加入当前设备，不会删除现有日记。继续吗？"))return;
+    for(const item of payload.entries){
+      if(!item||typeof item.id!=="string"||typeof item.title!=="string"||typeof item.body!=="string"||!Array.isArray(item.tags))continue;
+      const photo=item.photo&&typeof item.photo.data==="string"?dataUrlToBlob(item.photo.data):null;
+      await putEntry({...item,photo,visibility:"private"});
+    }
+    await refreshEntries();alert("备份导入完成。");
+  }catch(error){console.error(error);alert("无法导入这个备份文件，请确认它来自 JuvynDiary。");}
+});
