@@ -59,7 +59,6 @@
           <button class="primary-button" type="submit" id="login-button">邮箱登录</button>
           <button class="secondary-button" type="button" id="signup-button">注册账号</button>
         </div>
-        <button type="button" class="secondary-button" id="guest-mode">游客使用（仅本机保存）</button>
       </form>
       <p class="hint">微信 / QQ 登录暂未接入；如果需要付费或无法免费接入，将保持关闭。</p>
       <div id="signed-in-panel" hidden>
@@ -228,8 +227,10 @@
         button.addEventListener("click", () => {
           const choice = button.dataset.entryChoice;
           if (choice === "guest") {
-            enterMain("write");
-            document.querySelector("#guest-mode").click();
+            enterMain("square");
+            tabs.forEach(tab => { tab.hidden = tab.dataset.tabTarget !== "square"; });
+            panels.forEach(panel => { panel.hidden = panel.dataset.tabPanel !== "square"; });
+            window.dispatchEvent(new CustomEvent("juvyn:guest-mode"));
             return;
           }
           enterAuth();
@@ -247,7 +248,11 @@
         gate.hidden = false;
       });
       tabs.forEach(tab => tab.addEventListener("click", () => activateTab(tab.dataset.tabTarget)));
-      window.addEventListener("juvyn:authenticated", () => enterMain("write"));
+      window.addEventListener("juvyn:authenticated", () => {
+         tabs.forEach(tab => { tab.hidden = false; });
+         panels.forEach(panel => { panel.hidden = false; });
+         enterMain("write");
+       });
       window.addEventListener("juvyn:signed-out", () => {
         app.hidden = true;
         app.removeAttribute("data-entry-mode");
