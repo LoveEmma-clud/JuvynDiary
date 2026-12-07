@@ -53,7 +53,10 @@ This workflow has been committed but cannot deploy until Pages is enabled and th
 
 
 ## Account security records and administrator boundary
-- The application records a timestamp only after a successful password sign-in. It does not send or store passwords, access tokens, IP addresses, or diary text in the security-event table.
+
+Deploy `login-with-audit` and `submit-feedback` after applying the latest SQL schema. The login gateway uses Supabase-provided `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`; never place the service role key in browser code.
+- Successful sign-ins are recorded by the authenticated account. Failed password attempts are recorded by `login-with-audit` only after Supabase Auth rejects the credentials; the database stores the account ID, event type, and timestamp, never the submitted email, password, token, IP address, or diary text.
+- The failed-login RPC is executable only by the Supabase service role and caps recorded failures at 10 per account per 15 minutes. Unknown email addresses are not stored or logged.
 - The security-event table has no direct browser read permission. The signed-in account can submit only its own successful-login event.
 - The owner-only RPC `get_admin_security_events` checks the confirmed owner email on the server and returns only the user's public JuvynDiary code, event type, and timestamp. It does not return email addresses, internal auth UUIDs, passwords, tokens, or diary content.
 - Every call to the administrator security-event query is written to `admin_audit_log`.
