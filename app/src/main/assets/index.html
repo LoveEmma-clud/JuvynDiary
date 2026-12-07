@@ -146,6 +146,16 @@
       <p id="square-empty" class="empty-state">登录并连接云端后，这里会展示公开日记。</p>
     </section>
 
+    <section id="messages-panel" class="panel" data-tab-panel="messages" aria-labelledby="messages-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">YOUR CONVERSATION</p><h2 id="messages-title">消息</h2></div>
+        <span class="count-label" id="message-count">互动通知</span>
+      </div>
+      <p class="hint">这里会收到其他用户对你公开日记的评论，以及对你评论的回复。</p>
+      <div id="message-list" class="entries-list" aria-live="polite"></div>
+      <p id="message-empty" class="empty-state">暂时没有新消息。</p>
+    </section>
+
     <section id="admin-moderation-panel" class="panel" data-tab-panel="mine" aria-labelledby="admin-moderation-title" hidden>
       <div class="section-heading">
         <div><p class="eyebrow">TRUST & SAFETY</p><h2 id="admin-moderation-title">公开内容审核</h2></div>
@@ -176,6 +186,9 @@
     <button class="nav-item" type="button" data-tab-target="write" aria-selected="true">
       <span class="nav-icon nav-write-icon" aria-hidden="true">＋</span><span>写日记</span>
     </button>
+    <button class="nav-item" type="button" data-tab-target="messages" aria-selected="false">
+      <span class="nav-icon" aria-hidden="true">✉</span><span>消息</span><span id="message-unread-badge" class="nav-badge" hidden>0</span>
+    </button>
     <button class="nav-item" type="button" data-tab-target="mine" aria-selected="false">
       <span class="nav-icon" aria-hidden="true">♡</span><span>我的</span>
     </button>
@@ -205,6 +218,11 @@
         panels.forEach(panel => panel.toggleAttribute("data-tab-active", panel.dataset.tabPanel === name));
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
+      window.addEventListener("juvyn:navigate-tab", event => {
+        const tab = event.detail?.tab;
+        if (!tabs.some(item => item.dataset.tabTarget === tab)) return;
+        activateTab(tab);
+      });
       const guestExit = document.querySelector("#exit-guest-mode");
       function resetRestrictedVisibility() {
         tabs.forEach(tab => { tab.hidden = false; });
