@@ -131,6 +131,12 @@ using (
     where (f.user_low=auth.uid() and f.user_high=user_profiles.user_id)
        or (f.user_high=auth.uid() and f.user_low=user_profiles.user_id)
   )
+  or exists (
+    select 1 from public.friend_requests r
+    where r.status='pending'
+      and ((r.sender_id=auth.uid() and r.receiver_id=user_profiles.user_id)
+        or (r.receiver_id=auth.uid() and r.sender_id=user_profiles.user_id))
+  )
 );
 drop policy if exists "profile update own display name" on public.user_profiles;
 create policy "profile update own display name" on public.user_profiles
