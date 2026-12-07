@@ -25,6 +25,7 @@ input[type=file]{width:100%;font-size:13px;color:var(--muted)}
 .text-button{border:0;background:transparent;color:var(--accent-dark);padding:10px 0;cursor:pointer;font-size:13px}
 .cancel-button{width:100%}
 .photo-preview{display:flex;align-items:center;gap:12px;margin-top:12px}.photo-preview img{width:88px;height:88px;object-fit:cover;border-radius:12px}
+.account-panel{margin-bottom:18px}.auth-actions{display:flex;gap:10px;margin-top:16px}.auth-actions .primary-button{flex:1}.auth-actions .secondary-button{flex:1}.identity-line{font-size:13px;color:var(--muted)}.identity-line strong{color:var(--accent-dark);letter-spacing:.08em}.qr-code{width:148px;min-height:148px;background:#fff;padding:8px;border:1px solid var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center}.qr-code img,.qr-code canvas{max-width:100%;height:auto}.friend-request-list{display:grid;gap:8px;margin-top:12px}.friend-request{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:10px 0;font-size:12px}.friend-request button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 9px;color:var(--accent-dark)}
 .entries-section{margin-top:32px}.tag-filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .filter-chip,.entry-tag{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 11px;font-size:11px;color:var(--muted)}
 .filter-chip{cursor:pointer}.filter-chip.active{background:var(--soft);border-color:#d8c5b6;color:var(--accent-dark)}
