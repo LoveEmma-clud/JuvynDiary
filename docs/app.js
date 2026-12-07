@@ -80,10 +80,18 @@ form.addEventListener("submit",async event=>{
     createdAt:previous?.createdAt||new Date().toISOString(),
     updatedAt:new Date().toISOString(),
     photo:selectedPhoto||(photoRemoved?null:previous?.photo)||null,
-    visibility:"private"
+    visibility:visibilitySelect.value,
+    ownerId:currentUserId,
+    photoPath:previous?.photoPath||null,
+    photoUrl:previous?.photoUrl||null
   };
+  if(entry.visibility==="public"&&!currentUserId){alert("请先登录账号，才能公开发布。");return;}
   try{
     await putEntry(entry);
+    if(currentUserId){
+      try{await syncEntryToCloud(entry);}
+      catch(syncError){console.error(syncError);alert("日记已保存在本机，但云端同步失败。请检查网络或后端配置后重试。");}
+    }
     resetForm();
     await refreshEntries();
   }catch(error){console.error(error);alert("保存失败。请检查浏览器存储空间后重试。");}
@@ -104,10 +112,15 @@ function render(){
     card.append(heading,meta);if(entry.body)card.append(body);
     if(entry.photo instanceof Blob||entry.photoUrl){const image=document.createElement("img");image.className="entry-photo";image.alt="日记照片";image.src=entry.photo instanceof Blob?URL.createObjectURL(entry.photo):entry.photoUrl;card.append(image);}
     if(entry.tags.length){const tagRow=document.createElement("div");tagRow.className="entry-tags";entry.tags.forEach(tag=>tagRow.append(makeTag(tag)));card.append(tagRow);}
-    const actions=document.createElement("div");actions.className="entry-actions";
-    const edit=document.createElement("button");edit.textContent="编辑";edit.addEventListener("click",()=>editEntry(entry.id));
-    const remove=document.createElement("button");remove.className="delete";remove.textContent="删除";remove.addEventListener("click",()=>deleteEntry(entry.id));
-    actions.append(edit,remove);card.append(actions);entriesList.append(card);
+    const visibility=document.createElement("div");visibility.className="entry-meta";visibility.textContent=entry.visibility==="public"?"公开发布":"仅自己可见";card.append(visibility);
+    const canManage=currentUserId?entry.ownerId===currentUserId:!entry.ownerId;
+    if(canManage){
+      const actions=document.createElement("div");actions.className="entry-actions";
+      const edit=document.createElement("button");edit.textContent="编辑";edit.addEventListener("click",()=>editEntry(entry.id));
+      const remove=document.createElement("button");remove.className="delete";remove.textContent="删除";remove.addEventListener("click",()=>deleteEntry(entry.id));
+      actions.append(edit,remove);card.append(actions);
+    }
+    entriesList.append(card);
   });
   const allTags=[...new Set(entries.flatMap(entry=>entry.tags))].sort((a,b)=>a.localeCompare(b,"zh-CN"));
   filters.replaceChildren();
@@ -175,9 +188,17 @@ function editEntry(id){
 }
 async function deleteEntry(id){
   if(!confirm("确定删除这篇日记吗？此操作无法撤销。"))return;
-  const target=entries.find(item=>item.id===id);\n  if(currentUserId&&target?.ownerId===currentUserId){\n    const client=window.JUVYN_SUPABASE_CLIENT;\n    if(target.photoPath){const {error:photoError}=await client.storage.from("diary-photos").remove([target.photoPath]);if(photoError)console.warn(photoError);}\n    const {error}=await client.from("diary_entries").delete().eq("id",id);\n    if(error){alert("云端删除失败："+error.message);return;}\n  }\n  await removeEntry(id);await refreshEntries();
+  const target=entries.find(item=>item.id===id);
+  if(currentUserId&&target?.ownerId===currentUserId){
+    const client=window.JUVYN_SUPABASE_CLIENT;
+    if(target.photoPath){const {error:photoError}=await client.storage.from("diary-photos").remove([target.photoPath]);if(photoError)console.warn(photoError);}
+    const {error}=await client.from("diary_entries").delete().eq("id",id);
+    if(error){alert("云端删除失败："+error.message);return;}
+  }
+  await removeEntry(id);await refreshEntries();
 }
-refreshEntries().catch(error=>{console.error(error);emptyState.textContent="无法读取本机日记。请确认浏览器支持网站存储。";});\nwindow.addEventListener("juvyn:auth-changed",event=>{currentUserId=event.detail?.userId||null;refreshEntries().catch(console.error);});
+refreshEntries().catch(error=>{console.error(error);emptyState.textContent="无法读取本机日记。请确认浏览器支持网站存储。";});
+window.addEventListener("juvyn:auth-changed",event=>{currentUserId=event.detail?.userId||null;refreshEntries().catch(console.error);});
 
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(error=>console.warn("Service worker registration failed",error)));}
 
