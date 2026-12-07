@@ -165,8 +165,8 @@ using (user_low=auth.uid() or user_high=auth.uid());
 
 drop policy if exists "read own or public diary entries" on public.diary_entries;
 create policy "read own or public diary entries" on public.diary_entries
-for select to authenticated
-using (user_id=auth.uid() or visibility='public');
+for select to anon, authenticated
+using ((auth.uid() is not null and user_id=auth.uid()) or visibility='public');
 drop policy if exists "insert own diary entries" on public.diary_entries;
 create policy "insert own diary entries" on public.diary_entries
 for insert to authenticated
@@ -189,6 +189,7 @@ grant select, insert on public.friend_requests to authenticated;
 revoke update on public.friend_requests from authenticated;
 grant update (status, updated_at) on public.friend_requests to authenticated;
 grant select on public.friendships to authenticated;
+grant select on public.diary_entries to anon;
 grant select, insert, update, delete on public.diary_entries to authenticated;
 revoke all on function public.accept_friend_request(uuid) from public, anon;
 grant execute on function public.accept_friend_request(uuid) to authenticated;
@@ -234,8 +235,8 @@ on conflict(id) do nothing;
 
 drop policy if exists "read own diary photos" on storage.objects;
 create policy "read own diary photos" on storage.objects
-for select to authenticated
-using(bucket_id='diary-photos' and ((storage.foldername(name))[1]=auth.uid()::text or exists (select 1 from public.diary_entries d where d.photo_path=storage.objects.name and d.visibility='public')));
+for select to anon, authenticated
+using(bucket_id='diary-photos' and ((auth.uid() is not null and (storage.foldername(name))[1]=auth.uid()::text) or exists (select 1 from public.diary_entries d where d.photo_path=storage.objects.name and d.visibility='public')));
 drop policy if exists "upload own diary photos" on storage.objects;
 create policy "upload own diary photos" on storage.objects
 for insert to authenticated
