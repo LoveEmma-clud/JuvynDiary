@@ -147,8 +147,6 @@
   client.auth.onAuthStateChange((_event, session) => {
     if (session?.user && !currentUser) showProfile(session.user);
   });
-})();
-
   let qrStream = null;
   let qrScanActive = false;
   const qrVideo = document.querySelector("#qr-video");
@@ -203,3 +201,5 @@
     }
   });
   window.addEventListener("pagehide", stopQrScan);
+
+})();
