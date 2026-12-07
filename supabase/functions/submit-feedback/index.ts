@@ -27,11 +27,20 @@ Deno.serve(async (request) => {
 
   const authorization = request.headers.get("Authorization") || "";
   if (!authorization.startsWith("Bearer ")) return json(401, { error: "请先登录账号。" });
-  const userResponse = await fetch(`${supabaseUrl}/auth/v1/user`, {
-    headers: { apikey: anonKey, Authorization: authorization }
-  });
+  let userResponse: Response;
+  try {
+    userResponse = await fetch(`${supabaseUrl}/auth/v1/user`, {
+      headers: { apikey: anonKey, Authorization: authorization },
+      signal: AbortSignal.timeout(10000)
+    });
+  } catch {
+    return json(503, { error: "暂时无法验证登录状态，请稍后重试。" });
+  }
   if (!userResponse.ok) return json(401, { error: "登录状态已失效，请重新登录。" });
-  const user = await userResponse.json();
+  let user: { id?: string };
+  try { user = await userResponse.json(); } catch {
+    return json(503, { error: "登录验证服务响应异常，请稍后重试。" });
+  }
   if (!user?.id) return json(401, { error: "无法验证当前账号。" });
 
   let payload: { type?: string; title?: string; detail?: string; contact?: string };
@@ -49,13 +58,23 @@ Deno.serve(async (request) => {
   }
 
   // Rate-limit through a SECURITY DEFINER RPC tied to auth.uid(); no feedback text is stored.
-  const quotaResponse = await fetch(`${supabaseUrl}/rest/v1/rpc/consume_feedback_quota`, {
-    method: "POST",
-    headers: { apikey: anonKey, Authorization: authorization, "Content-Type": "application/json" },
-    body: "{}"
-  });
+  let quotaResponse: Response;
+  try {
+    quotaResponse = await fetch(`${supabaseUrl}/rest/v1/rpc/consume_feedback_quota`, {
+      method: "POST",
+      headers: { apikey: anonKey, Authorization: authorization, "Content-Type": "application/json" },
+      signal: AbortSignal.timeout(10000),
+      body: "{}"
+    });
+  } catch {
+    return json(503, { error: "暂时无法确认反馈提交额度，请稍后再试。" });
+  }
   if (!quotaResponse.ok) return json(503, { error: "暂时无法确认反馈提交额度，请稍后再试。" });
-  if (await quotaResponse.json() !== true) return json(429, { error: "提交过于频繁，请稍后再试（每小时最多 5 次）。" });
+  let quotaAllowed: unknown;
+  try { quotaAllowed = await quotaResponse.json(); } catch {
+    return json(503, { error: "反馈额度服务响应异常，请稍后再试。" });
+  }
+  if (quotaAllowed !== true) return json(429, { error: "提交过于频繁，请稍后再试（每小时最多 5 次）。" });
 
   // Fail closed: if AI moderation is unavailable or its response is malformed, no email is sent.
   const moderationPrompt = `你是 JuvynDiary 软件反馈入口的内容安全审核器。只审核以下用户提交的反馈内容。
