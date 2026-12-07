@@ -219,12 +219,10 @@
           }
           enterMain("mine");
           authForm.hidden = false;
-          loginButton.hidden = choice === "register";
-          signupButton.hidden = choice === "login";
-          document.querySelector("#auth-name").hidden = choice !== "register";
-          document.querySelector('label[for="auth-name"]').hidden = choice !== "register";
+          document.querySelector("#auth-name").hidden = false;
+          document.querySelector('label[for="auth-name"]').hidden = false;
           document.querySelector("#auth-password").autocomplete = choice === "register" ? "new-password" : "current-password";
-          document.querySelector("#account-title").textContent = choice === "register" ? "创建账号" : "登录账号";
+          document.querySelector("#account-title").textContent = choice === "register" ? "创建账号（也可切换登录）" : "登录账号（也可注册）";
           document.querySelector("#auth-email").focus({preventScroll:true});
         });
       });
