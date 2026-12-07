@@ -101,6 +101,12 @@ Deno.serve(async (request) => {
   } catch {
     return json(503, { error: "AI 审核暂时无法完成，反馈未发送，请稍后重试。" });
   }
+  if (!verdict || typeof verdict !== "object" ||
+      typeof verdict.allow !== "boolean" ||
+      typeof verdict.category !== "string" || verdict.category.length > 80 ||
+      typeof verdict.reason !== "string" || verdict.reason.length > 300) {
+    return json(503, { error: "AI 审核结果格式异常，反馈未发送，请稍后重试。" });
+  }
   if (verdict.allow !== true) {
     return json(422, { error: "这条反馈未通过内容安全审核：" + (verdict.reason || "请修改内容后重试。") });
   }
@@ -128,7 +134,7 @@ Deno.serve(async (request) => {
         from: fromEmail,
         to: ["emmamaker659@gmail.com"],
         reply_to: contact || undefined,
-        subject: `[JuvynDiary] ${type}：${title}`,
+        subject: `[JuvynDiary] ${type}：${safeSubjectTitle}`,
         text: emailText,
         html: emailHtml
       })
