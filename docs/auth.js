@@ -27,7 +27,7 @@
     return;
   }
 
-  client = supabaseLib.createClient(config.url, config.anonKey);
+  client = supabaseLib.createClient(config.url, config.anonKey);\n  window.JUVYN_SUPABASE_CLIENT = client;\n  function notifyApp(user){window.JUVYN_AUTH_USER_ID=user?.id||null;window.dispatchEvent(new CustomEvent("juvyn:auth-changed",{detail:{userId:window.JUVYN_AUTH_USER_ID}}));}
 
   async function showProfile(user) {
     if (currentUser?.id === user.id && !signedIn.hidden) return;
@@ -142,7 +142,7 @@
   client.auth.getSession().then(({ data, error }) => {
     if (error) { message("无法读取登录状态：" + error.message); return; }
     if (data.session?.user) showProfile(data.session.user);
-    else { state.textContent = "未登录"; message("可以使用邮箱注册或登录。"); }
+    else { notifyApp(null); state.textContent = "未登录"; message("可以使用邮箱注册或登录。"); }
   });
   client.auth.onAuthStateChange((_event, session) => {
     if (session?.user && !currentUser) showProfile(session.user);
