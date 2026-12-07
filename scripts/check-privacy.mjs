@@ -38,3 +38,20 @@ assert.match(schema, /returns table\(user_code text,event_type text,occurred_at 
 assert.match(auth, /rpc\("record_login_success"\)/);
 assert.doesNotMatch(auth, /rpc\("get_admin_security_events"\)/);
 assert.doesNotMatch(schema, /account_security_events[\s\S]{0,500}(?:password|access_token|refresh_token|diary_body)/i);
+
+assert.match(schema, /moderation_status text not null default 'visible'/i);
+assert.match(schema, /where visibility='public' and moderation_status='visible'/i);
+assert.match(schema, /create table if not exists public\.diary_reports/i);
+assert.match(schema, /unique\(reporter_id, entry_id\)/i);
+assert.match(schema, /create or replace function public\.submit_diary_report/i);
+assert.match(schema, /create or replace function public\.get_admin_moderation_queue/i);
+assert.match(schema, /create or replace function public\.resolve_diary_report/i);
+assert.match(schema, /if not public\.is_juvyndiary_owner\(\) then raise exception 'Administrator access required'/i);
+assert.match(schema, /check \(action in \('view_security_events','view_moderation_queue','hide_public_diary','dismiss_report'\)\)/i);
+assert.match(app, /rpc\("submit_diary_report"/);
+assert.match(app, /rpc\("get_admin_moderation_queue"/);
+assert.match(app, /rpc\("resolve_diary_report"/);
+assert.match(app, /rpc\("get_admin_security_events"/);
+assert.match(app, /textContent=item\.diary_body/);
+assert.match(app, /textContent=event\.user_code/);
+assert.match(app, /adminPanel\.hidden=true/);
