@@ -335,7 +335,7 @@ async function renderDiaryComments(container,entryId,client){
     meta.append(author,time);
     const content=document.createElement("p");content.className="comment-content";content.textContent=item.content;
     node.append(meta,content);
-    if(currentUserId&&!item.deleted_at){
+    if(currentUserId&&!item.deleted_at&&depth===0){
       const reply=document.createElement("button");reply.type="button";reply.className="comment-reply-button";reply.textContent="回复";
       reply.addEventListener("click",()=>{
         const existing=node.querySelector(".comment-reply-form");
