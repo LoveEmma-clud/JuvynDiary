@@ -202,8 +202,40 @@ grant select, insert on public.friend_requests to authenticated;
 revoke update on public.friend_requests from authenticated;
 grant update (status, updated_at) on public.friend_requests to authenticated;
 grant select on public.friendships to authenticated;
-grant select on public.diary_entries to anon;
-grant select, insert, update, delete on public.diary_entries to authenticated;
+
+-- Public feed exposes only fields intended for publication, never auth user UUIDs.
+create or replace view public.public_diary_feed
+with (security_barrier = true)
+as
+select id, title, body, tags, created_at, photo_path
+from public.diary_entries
+where visibility='public';
+
+grant select on public.public_diary_feed to anon, authenticated;
+
+-- Authenticated users retrieve only their own diary rows through this narrow RPC.
+create or replace function public.get_my_diary_entries()
+returns table(
+  id uuid, title text, body text, tags text[], visibility text,
+  photo_path text, created_at timestamptz, updated_at timestamptz
+)
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $
+  select d.id, d.title, d.body, d.tags, d.visibility,
+         d.photo_path, d.created_at, d.updated_at
+  from public.diary_entries d
+  where auth.uid() is not null and d.user_id=auth.uid()
+  order by d.created_at desc
+$;
+revoke all on function public.get_my_diary_entries() from public, anon;
+grant execute on function public.get_my_diary_entries() to authenticated;
+
+-- Block direct table reads so the internal auth UUID cannot be enumerated.
+revoke select on table public.diary_entries from anon, authenticated;
+grant insert, update, delete on public.diary_entries to authenticated;
 revoke all on function public.accept_friend_request(uuid) from public, anon;
 grant execute on function public.accept_friend_request(uuid) to authenticated;
 revoke all on function public.make_user_code(uuid) from public, anon, authenticated;
@@ -268,7 +300,7 @@ on conflict(id) do nothing;
 drop policy if exists "read own diary photos" on storage.objects;
 create policy "read own diary photos" on storage.objects
 for select to anon, authenticated
-using(bucket_id='diary-photos' and ((auth.uid() is not null and (storage.foldername(name))[1]=auth.uid()::text) or exists (select 1 from public.diary_entries d where d.photo_path=storage.objects.name and d.visibility='public')));
+using(bucket_id='diary-photos' and ((auth.uid() is not null and (storage.foldername(name))[1]=auth.uid()::text) or exists (select 1 from public.public_diary_feed d where d.photo_path=storage.objects.name)));
 drop policy if exists "upload own diary photos" on storage.objects;
 create policy "upload own diary photos" on storage.objects
 for insert to authenticated
@@ -328,7 +360,7 @@ drop policy if exists "users like public diaries" on public.diary_likes;
 create policy "users like public diaries" on public.diary_likes
 for insert to authenticated with check (
   user_id=auth.uid() and exists(
-    select 1 from public.diary_entries d where d.id=entry_id and d.visibility='public'
+    select 1 from public.public_diary_feed d where d.id=entry_id
   )
 );
 drop policy if exists "users unlike own likes" on public.diary_likes;
