@@ -39,7 +39,6 @@
   async function showProfile(user) {
     if (currentUser?.id === user.id && !signedIn.hidden) return;
     currentUser = user;
-    notifyApp(user);
     state.textContent = "已登录";
     form.hidden = true;
     signedIn.hidden = false;
@@ -48,10 +47,13 @@
     const { data, error } = await client.from("user_profiles")
       .select("display_name,user_code,qr_token").eq("user_id", user.id).single();
     if (error) {
-      message("账号已登录，但读取个人资料失败。请确认已在 Supabase SQL Editor 执行 schema.sql。");
+      notifyApp(null);
+      friendTools.hidden = true;
+      message("账号已登录，但读取个人资料失败。请确认已在 Supabase SQL Editor 执行 schema.sql。云端日记与公开发布暂不可用。");
       console.error(error);
       return;
     }
+    notifyApp(user);
     document.querySelector("#user-code").textContent = data.user_code;
     const qr = document.querySelector("#qr-code");
     qr.replaceChildren();
