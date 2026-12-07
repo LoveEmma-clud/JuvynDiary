@@ -216,7 +216,7 @@ returns uuid
 language plpgsql
 security definer
 set search_path = public, pg_temp
-as $
+as $$
 declare target_id uuid;
 declare request_id uuid;
 begin
@@ -237,7 +237,7 @@ begin
   where sender_id=auth.uid() and receiver_id=target_id;
   return request_id;
 end;
-$;
+$$;
 revoke all on function public.send_friend_request_by_identity(text) from public, anon;
 grant execute on function public.send_friend_request_by_identity(text) to authenticated;
 
@@ -269,12 +269,16 @@ create or replace function public.is_juvyndiary_owner()
 returns boolean
 language sql
 stable
-security invoker
-set search_path = public, pg_temp
-as $
-  select coalesce(auth.jwt()->>'email','') = 'emmamaker659@gmail.com'
-     and coalesce((auth.jwt()->>'email_verified')::boolean,false)
-$;
+security definer
+set search_path = auth, public, pg_temp
+as $$
+  select exists (
+    select 1 from auth.users u
+    where u.id = auth.uid()
+      and lower(coalesce(u.email,'')) = 'emmamaker659@gmail.com'
+      and u.email_confirmed_at is not null
+  )
+$$;
 revoke all on function public.is_juvyndiary_owner() from public, anon;
 grant execute on function public.is_juvyndiary_owner() to authenticated;
 
