@@ -576,3 +576,88 @@ grant execute on function public.resolve_diary_report(bigint,text) to authentica
 alter table public.admin_audit_log drop constraint if exists admin_audit_log_action_check;
 alter table public.admin_audit_log add constraint admin_audit_log_action_check
   check (action in ('view_security_events','view_moderation_queue','hide_public_diary','dismiss_report'));
+
+
+-- Pre-publication moderation: new public posts and materially edited public posts
+-- stay out of the public feed until the owner approves them.
+alter table public.diary_entries alter column moderation_status set default 'pending';
+alter table public.diary_entries drop constraint if exists diary_entries_moderation_status_check;
+alter table public.diary_entries add constraint diary_entries_moderation_status_check
+  check (moderation_status in ('pending','visible','hidden'));
+
+create or replace function public.require_public_diary_review()
+returns trigger
+language plpgsql
+set search_path = public, pg_temp
+as $$
+begin
+  if new.visibility='public' then
+    if tg_op='INSERT'
+       or old.visibility is distinct from new.visibility
+       or old.title is distinct from new.title
+       or old.body is distinct from new.body
+       or old.tags is distinct from new.tags
+       or old.photo_path is distinct from new.photo_path then
+      new.moderation_status='pending';
+    end if;
+  else
+    new.moderation_status='visible';
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists diary_entries_public_review on public.diary_entries;
+create trigger diary_entries_public_review
+before insert or update on public.diary_entries
+for each row execute function public.require_public_diary_review();
+
+create or replace function public.get_admin_pending_public_entries(p_limit integer default 50)
+returns table(entry_id uuid, diary_title text, diary_body text, diary_time timestamptz)
+language plpgsql
+volatile
+security definer
+set search_path = public, pg_temp
+as $$
+begin
+  if not public.is_juvyndiary_owner() then raise exception 'Administrator access required'; end if;
+  insert into public.admin_audit_log(admin_user_id,action)
+  values(auth.uid(),'view_pending_public');
+  return query
+    select d.id,d.title,d.body,d.created_at
+    from public.diary_entries d
+    where d.visibility='public' and d.moderation_status='pending'
+    order by d.created_at asc
+    limit greatest(1,least(coalesce(p_limit,50),100));
+end;
+$$;
+revoke all on function public.get_admin_pending_public_entries(integer) from public, anon;
+grant execute on function public.get_admin_pending_public_entries(integer) to authenticated;
+
+create or replace function public.resolve_public_diary_review(p_entry_id uuid,p_action text)
+returns void
+language plpgsql
+volatile
+security definer
+set search_path = public, pg_temp
+as $$
+begin
+  if not public.is_juvyndiary_owner() then raise exception 'Administrator access required'; end if;
+  if p_action not in ('approve','reject') then raise exception 'Invalid review action'; end if;
+  update public.diary_entries
+    set moderation_status=case when p_action='approve' then 'visible' else 'hidden' end,
+        updated_at=now()
+    where id=p_entry_id and visibility='public' and moderation_status='pending';
+  if not found then raise exception 'Pending public diary not found'; end if;
+  insert into public.admin_audit_log(admin_user_id,action)
+  values(auth.uid(),case when p_action='approve' then 'approve_public_diary' else 'reject_public_diary' end);
+end;
+$$;
+revoke all on function public.resolve_public_diary_review(uuid,text) from public, anon;
+grant execute on function public.resolve_public_diary_review(uuid,text) to authenticated;
+
+alter table public.admin_audit_log drop constraint if exists admin_audit_log_action_check;
+alter table public.admin_audit_log add constraint admin_audit_log_action_check
+  check (action in (
+    'view_security_events','view_moderation_queue','hide_public_diary','dismiss_report',
+    'view_pending_public','approve_public_diary','reject_public_diary'
+  ));
