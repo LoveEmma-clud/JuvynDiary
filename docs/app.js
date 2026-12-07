@@ -138,7 +138,7 @@ function render(){
     card.append(heading,meta);if(entry.body)card.append(body);
     if(entry.photo instanceof Blob||entry.photoUrl){const image=document.createElement("img");image.className="entry-photo";image.alt="日记照片";image.src=entry.photo instanceof Blob?URL.createObjectURL(entry.photo):entry.photoUrl;card.append(image);}
     if(entry.tags.length){const tagRow=document.createElement("div");tagRow.className="entry-tags";entry.tags.forEach(tag=>tagRow.append(makeTag(tag)));card.append(tagRow);}
-    const visibility=document.createElement("div");visibility.className="entry-meta";visibility.textContent=entry.visibility==="public"?"公开发布":"仅自己可见";card.append(visibility);
+    const visibility=document.createElement("div");visibility.className="entry-meta";visibility.textContent=entry.visibility==="public"?(entry.moderationStatus==="pending"?"公开审核中":entry.moderationStatus==="hidden"?"审核未通过/已隐藏":"公开发布"):"仅自己可见";card.append(visibility);
     const canManage=currentUserId?entry.ownerId===currentUserId:!entry.ownerId;
     if(canManage){
       const actions=document.createElement("div");actions.className="entry-actions";
@@ -173,7 +173,7 @@ async function refreshEntries(){
         cloud.push({
           id:row.id,title:row.title,body:row.body,tags:row.tags||[],
           createdAt:row.created_at,updatedAt:row.updated_at,
-          visibility:row.visibility,ownerId:currentUserId,
+          visibility:row.visibility,moderationStatus:row.moderation_status,ownerId:currentUserId,
           photo:localCopy?.photo instanceof Blob?localCopy.photo:null,
           photoPath:row.photo_path,photoUrl
         });
