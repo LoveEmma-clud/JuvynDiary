@@ -2,8 +2,6 @@ name: Build JuvynDiary APK
 
 on:
   workflow_dispatch:
-  push:
-    branches: [ "main", "feature/pwa-foundation" ]
 
 jobs:
   build:
