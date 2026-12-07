@@ -176,11 +176,84 @@ for delete to authenticated
 using (user_id=auth.uid());
 
 grant usage on schema public to authenticated;
-grant select, update on public.user_profiles to authenticated;
-grant select, insert, update on public.friend_requests to authenticated;
+grant select on public.user_profiles to authenticated;
+revoke update on public.user_profiles from authenticated;
+grant update (display_name) on public.user_profiles to authenticated;
+grant select, insert on public.friend_requests to authenticated;
+revoke update on public.friend_requests from authenticated;
+grant update (status, updated_at) on public.friend_requests to authenticated;
 grant select on public.friendships to authenticated;
 grant select, insert, update, delete on public.diary_entries to authenticated;
 grant execute on function public.accept_friend_request(uuid) to authenticated;
+revoke all on function public.make_user_code(uuid) from public, anon, authenticated;
+revoke all on function public.handle_new_user() from public, anon, authenticated;
+
+-- Resolve a friend invitation by the user code or opaque QR token without
+-- exposing email addresses, passwords, or other profile fields.
+create or replace function public.send_friend_request_by_identity(p_identity text)
+returns uuid
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $
+declare target_id uuid;
+declare request_id uuid;
+begin
+  if auth.uid() is null then raise exception 'Authentication required'; end if;
+  select user_id into target_id
+  from public.user_profiles
+  where user_code = trim(p_identity)
+     or qr_token::text = trim(p_identity)
+  limit 1;
+  if target_id is null then raise exception 'No matching JuvynDiary account'; end if;
+  if target_id = auth.uid() then raise exception 'Cannot add yourself'; end if;
+  insert into public.friend_requests(sender_id, receiver_id, status)
+  values(auth.uid(), target_id, 'pending')
+  on conflict(sender_id, receiver_id) do update
+    set status='pending', updated_at=now()
+    where public.friend_requests.status in ('declined','cancelled');
+  select id into request_id from public.friend_requests
+  where sender_id=auth.uid() and receiver_id=target_id;
+  return request_id;
+end;
+$;
+grant execute on function public.send_friend_request_by_identity(text) to authenticated;
+
+-- Private photo bucket. Paths must begin with the authenticated user's UUID.
+insert into storage.buckets(id,name,public)
+values('diary-photos','diary-photos',false)
+on conflict(id) do nothing;
+
+drop policy if exists "read own diary photos" on storage.objects;
+create policy "read own diary photos" on storage.objects
+for select to authenticated
+using(bucket_id='diary-photos' and (storage.foldername(name))[1]=auth.uid()::text);
+drop policy if exists "upload own diary photos" on storage.objects;
+create policy "upload own diary photos" on storage.objects
+for insert to authenticated
+with check(bucket_id='diary-photos' and (storage.foldername(name))[1]=auth.uid()::text);
+drop policy if exists "update own diary photos" on storage.objects;
+create policy "update own diary photos" on storage.objects
+for update to authenticated
+using(bucket_id='diary-photos' and (storage.foldername(name))[1]=auth.uid()::text)
+with check(bucket_id='diary-photos' and (storage.foldername(name))[1]=auth.uid()::text);
+drop policy if exists "delete own diary photos" on storage.objects;
+create policy "delete own diary photos" on storage.objects
+for delete to authenticated
+using(bucket_id='diary-photos' and (storage.foldername(name))[1]=auth.uid()::text);
+
+-- Owner identity is checked from the verified JWT on the server.
+create or replace function public.is_juvyndiary_owner()
+returns boolean
+language sql
+stable
+security invoker
+set search_path = public, pg_temp
+as $
+  select coalesce(auth.jwt()->>'email','') = 'emmamaker659@gmail.com'
+     and coalesce((auth.jwt()->>'email_verified')::boolean,false)
+$;
+grant execute on function public.is_juvyndiary_owner() to authenticated;
 
 -- QR codes should contain only qr_token (or an app URL containing it), never email/password.
 -- Admin email checks must be performed server-side; client-side checks are not security.
