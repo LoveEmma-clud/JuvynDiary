@@ -155,6 +155,15 @@ assert.match(html, /functions\.invoke\("submit-feedback"/);
 assert.doesNotMatch(html, /mailto:emmamaker659@gmail\.com/);
 assert.match(html, /dataset\.guestMode = "true"/);
 assert.match(html, /tab\.dataset\.tabTarget !== "square"/);
+assert.match(html, /panels\.forEach\(panel => \{ panel\.hidden = panel\.dataset\.tabPanel !== "square"; \}\)/);
+assert.match(html, /guestExit\.addEventListener\("click"/);
+assert.match(html, /退出游客模式，返回身份选择/);
+assert.match(html, /window\.dispatchEvent\(new CustomEvent\("juvyn:guest-mode"\)\)/);
+assert.match(app, /if\(currentUserId\)\{actions\.append\(like,favorite,share,report\);card\.append\(actions\);\}/);
+assert.match(app, /if\(currentUserId\)\{\s*const commentForm=document\.createElement\("form"\)/);
+assert.match(app, /if\(currentUserId&&!item\.deleted_at&&depth===0\)/);
+assert.match(html, /document\.body\.dataset\.guestMode === "true" \|\| !window\.JUVYN_AUTH_USER_ID/);
+
 assert.match(schema, /create or replace function public\.consume_feedback_quota\(\)/i);
 assert.match(schema, /submitted_count >= 5/i);
 assert.match(styles, /data-tab-target="feedback"\]\{grid-column:4\}/);
