@@ -36,13 +36,13 @@
     friendTools.hidden = true;
     form.hidden = false;
     state.textContent = "未登录";
-    message("已退出账号。本机游客日记仍保留在这台设备上。");
+    message("已退出账号。游客模式只能浏览日记广场；注册或登录后可使用完整功能。");
     window.dispatchEvent(new CustomEvent("juvyn:signed-out"));
   }
 
   if (!configured || !supabaseLib?.createClient) {
     state.textContent = "本机模式";
-    message("账号后端尚未配置。请先按 supabase/SETUP.md 创建免费项目，并把项目 URL 与 anon/public key 填入 config.js。现在日记只保存在本机。");
+    message("账号后端尚未配置。请先按 supabase/SETUP.md 创建免费项目，并把项目 URL 与 anon/public key 填入 config.js。游客模式只能浏览公开日记广场。");
     form.querySelectorAll("#auth-name,#auth-email,#auth-password,#login-button,#signup-button").forEach(el => el.disabled = true);
     return;
   }
@@ -279,7 +279,7 @@
     else {
       notifyApp(null);
       state.textContent = "未登录";
-      message("可以使用邮箱注册或登录，也可以继续以游客身份在本机记录。");
+      message("可以使用邮箱注册或登录，也可以游客身份浏览日记广场。");
     }
   });
 
