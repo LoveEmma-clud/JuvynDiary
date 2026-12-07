@@ -422,6 +422,11 @@ create table if not exists public.account_security_events (
   occurred_at timestamptz not null default now()
 );
 create index if not exists account_security_events_time_idx on public.account_security_events(occurred_at desc);
+alter table public.account_security_events
+  drop constraint if exists account_security_events_event_type_check;
+alter table public.account_security_events
+  add constraint account_security_events_event_type_check
+  check (event_type in ('login_success','login_failure'));
 alter table public.account_security_events enable row level security;
 revoke all on public.account_security_events from anon, authenticated;
 
