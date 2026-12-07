@@ -15,7 +15,23 @@
   <title>JuvynDiary</title>
 </head>
 <body>
-  <main class="app-shell">
+  <section id="welcome-gate" class="welcome-gate" aria-labelledby="welcome-title">
+    <div class="welcome-brand">
+      <p class="eyebrow">A LITTLE PLACE FOR YOUR MEMORIES</p>
+      <h1>JuvynDiary</h1>
+      <p>记录生活，珍藏爱情，留住人生。</p>
+    </div>
+    <div class="welcome-card">
+      <h2 id="welcome-title">欢迎来到 JuvynDiary</h2>
+      <p>选择一种方式，开始珍藏你的日常。</p>
+      <button type="button" class="primary-button welcome-choice" data-entry-choice="login">登录账号</button>
+      <button type="button" class="secondary-button welcome-choice" data-entry-choice="register">注册新账号</button>
+      <div class="welcome-divider"><span>或者</span></div>
+      <button type="button" class="guest-choice" data-entry-choice="guest">以游客身份使用</button>
+      <p class="welcome-note">游客日记仅保存在当前设备；注册或登录后可使用账号相关功能。</p>
+    </div>
+  </section>
+  <main class="app-shell" hidden>
     <header class="app-header">
       <div>
         <p class="eyebrow">A LITTLE PLACE FOR YOUR MEMORIES</p>
@@ -151,7 +167,7 @@
       <p id="install-help">可通过浏览器菜单添加到手机主屏幕。</p>
     </footer>
   </main>
-  <nav class="bottom-nav" aria-label="主导航">
+  <nav class="bottom-nav" aria-label="主导航" hidden>
     <button class="nav-item" type="button" data-tab-target="square" aria-selected="false">
       <span class="nav-icon" aria-hidden="true">▦</span><span>广场</span>
     </button>
@@ -170,22 +186,55 @@
   <script src="./auth.js" defer></script>
   <script>
     (() => {
+      const gate = document.querySelector("#welcome-gate");
+      const app = document.querySelector(".app-shell");
+      const nav = document.querySelector(".bottom-nav");
       const tabs = [...document.querySelectorAll("[data-tab-target]")];
       const panels = [...document.querySelectorAll("[data-tab-panel]")];
+      const authForm = document.querySelector("#auth-form");
+      const loginButton = document.querySelector("#login-button");
+      const signupButton = document.querySelector("#signup-button");
       function activateTab(name) {
         document.body.dataset.activeTab = name;
         tabs.forEach(tab => {
           const active = tab.dataset.tabTarget === name;
           tab.setAttribute("aria-selected", String(active));
         });
-        panels.forEach(panel => {
-          const active = panel.dataset.tabPanel === name;
-          panel.toggleAttribute("data-tab-active", active);
-        });
+        panels.forEach(panel => panel.toggleAttribute("data-tab-active", panel.dataset.tabPanel === name));
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
+      function enterMain(tab) {
+        gate.hidden = true;
+        app.hidden = false;
+        nav.hidden = false;
+        activateTab(tab);
+      }
+      document.querySelectorAll("[data-entry-choice]").forEach(button => {
+        button.addEventListener("click", () => {
+          const choice = button.dataset.entryChoice;
+          if (choice === "guest") {
+            enterMain("write");
+            document.querySelector("#guest-mode").click();
+            return;
+          }
+          enterMain("mine");
+          authForm.hidden = false;
+          loginButton.hidden = choice === "register";
+          signupButton.hidden = choice === "login";
+          document.querySelector("#auth-name").hidden = choice !== "register";
+          document.querySelector('label[for="auth-name"]').hidden = choice !== "register";
+          document.querySelector("#auth-password").autocomplete = choice === "register" ? "new-password" : "current-password";
+          document.querySelector("#account-title").textContent = choice === "register" ? "创建账号" : "登录账号";
+          document.querySelector("#auth-email").focus({preventScroll:true});
+        });
+      });
       tabs.forEach(tab => tab.addEventListener("click", () => activateTab(tab.dataset.tabTarget)));
-      activateTab("write");
+      window.addEventListener("juvyn:authenticated", () => enterMain("write"));
+      window.addEventListener("juvyn:signed-out", () => {
+        app.hidden = true;
+        nav.hidden = true;
+        gate.hidden = false;
+      });
     })();
   </script>
   <script>
