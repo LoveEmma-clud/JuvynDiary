@@ -71,7 +71,8 @@
       <div id="friend-tools" hidden>
         <label class="field-label" for="friend-identity">通过数字编码或二维码身份添加好友</label>
         <input id="friend-identity" placeholder="输入好友数字编码或扫码内容">
-        <div class="friend-actions"><button type="button" class="secondary-button" id="scan-friend-qr">扫描好友二维码</button><button type="button" class="secondary-button" id="add-friend-button">发送好友申请</button></div>
+        <div class="friend-actions"><button type="button" class="secondary-button" id="scan-friend-qr">摄像头实时扫码</button><button type="button" class="secondary-button" id="choose-friend-qr">从相册选择二维码</button><button type="button" class="secondary-button" id="add-friend-button">发送好友申请</button></div>
+        <input id="friend-qr-image" type="file" accept="image/*" hidden>
         <video id="qr-video" playsinline muted hidden></video>
         <canvas id="qr-canvas" hidden></canvas>
         <div id="friend-request-list" class="friend-request-list"></div>
