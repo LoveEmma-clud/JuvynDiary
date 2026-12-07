@@ -190,7 +190,12 @@
     try {
       const { data, error } = await client.auth.signInWithPassword({ email, password });
       if (error) throw error;
-      if (data.user) await showProfile(data.user);
+      if (data.user) {
+        // Log only a successful login; never send the password or session token.
+        const { error: auditError } = await client.rpc("record_login_success");
+        if (auditError) console.warn("Login audit event could not be recorded:", auditError);
+        await showProfile(data.user);
+      }
     } catch (error) {
       message("登录失败：" + error.message);
     } finally {
