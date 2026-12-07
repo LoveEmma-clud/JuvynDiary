@@ -21,3 +21,4 @@ jobs:
           test -s docs/manifest.webmanifest
           test -s docs/sw.js
           test -s docs/icon.svg
+          test -s docs/icon-512.png
