@@ -148,3 +148,58 @@
     if (session?.user && !currentUser) showProfile(session.user);
   });
 })();
+
+  let qrStream = null;
+  let qrScanActive = false;
+  const qrVideo = document.querySelector("#qr-video");
+  const qrCanvas = document.querySelector("#qr-canvas");
+  const qrContext = qrCanvas.getContext("2d", { willReadFrequently: true });
+  const scanButton = document.querySelector("#scan-friend-qr");
+
+  async function stopQrScan() {
+    qrScanActive = false;
+    if (qrStream) qrStream.getTracks().forEach(track => track.stop());
+    qrStream = null;
+    qrVideo.pause();
+    qrVideo.srcObject = null;
+    qrVideo.hidden = true;
+    scanButton.textContent = "扫描好友二维码";
+  }
+  async function scanFrame() {
+    if (!qrScanActive || qrVideo.readyState !== qrVideo.HAVE_ENOUGH_DATA) {
+      if (qrScanActive) requestAnimationFrame(scanFrame);
+      return;
+    }
+    qrCanvas.width = qrVideo.videoWidth;
+    qrCanvas.height = qrVideo.videoHeight;
+    qrContext.drawImage(qrVideo, 0, 0, qrCanvas.width, qrCanvas.height);
+    const pixels = qrContext.getImageData(0, 0, qrCanvas.width, qrCanvas.height);
+    const result = window.jsQR?.(pixels.data, pixels.width, pixels.height, { inversionAttempts: "dontInvert" });
+    if (result?.data) {
+      document.querySelector("#friend-identity").value = result.data.trim();
+      await stopQrScan();
+      message("二维码识别成功，请点击“发送好友申请”确认。");
+      return;
+    }
+    requestAnimationFrame(scanFrame);
+  }
+  scanButton.addEventListener("click", async () => {
+    if (qrScanActive) { await stopQrScan(); return; }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      message("当前浏览器不支持摄像头扫码，请手动输入好友数字编码或二维码内容。");
+      return;
+    }
+    try {
+      qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+      qrVideo.srcObject = qrStream;
+      qrVideo.hidden = false;
+      await qrVideo.play();
+      qrScanActive = true;
+      scanButton.textContent = "停止扫描";
+      requestAnimationFrame(scanFrame);
+    } catch (error) {
+      await stopQrScan();
+      message("无法打开摄像头。请在浏览器权限设置中允许 JuvynDiary 使用摄像头，或手动输入好友编码。");
+    }
+  });
+  window.addEventListener("pagehide", stopQrScan);
