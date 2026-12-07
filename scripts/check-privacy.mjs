@@ -241,3 +241,8 @@ assert.match(feedbackFunction, /AbortSignal\.timeout\(20000\)/);
 assert.match(feedbackFunction, /AbortSignal\.timeout\(15000\)/);
 assert.match(feedbackFunction, /catch \{\s*return json\(503, \{ error: "AI 审核服务暂不可用/);
 assert.match(feedbackFunction, /catch \{\s*return json\(502, \{ error: "邮件发送暂时失败/);
+
+assert.match(feedbackFunction, /typeof verdict\.allow !== "boolean"/);
+assert.match(feedbackFunction, /typeof verdict\.category !== "string"/);
+assert.match(feedbackFunction, /typeof verdict\.reason !== "string"/);
+assert.match(feedbackFunction, /safeSubjectTitle = title\.replace\(\/\[\\\\r\\\\n\]\+\/g, " "\)/);
