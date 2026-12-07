@@ -901,3 +901,37 @@ revoke all on function public.validate_diary_comment() from public, anon, authen
 revoke all on function public.guard_diary_comment_update() from public, anon, authenticated;
 revoke all on function public.create_comment_notification() from public, anon, authenticated;
 revoke all on function public.clear_hidden_diary_notifications() from public, anon, authenticated;
+
+
+-- Feedback rate limiting: retain timestamps only, never feedback content.
+create table if not exists public.feedback_rate_limits (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+create index if not exists feedback_rate_limits_user_created_idx
+  on public.feedback_rate_limits(user_id, created_at desc);
+alter table public.feedback_rate_limits enable row level security;
+revoke all on public.feedback_rate_limits from public, anon, authenticated;
+create or replace function public.consume_feedback_quota()
+returns boolean
+language plpgsql
+volatile
+security definer
+set search_path = public, pg_temp
+as $$
+declare submitted_count integer;
+begin
+  if auth.uid() is null then raise exception 'Authentication required'; end if;
+  perform pg_advisory_xact_lock(hashtext(auth.uid()::text));
+  delete from public.feedback_rate_limits
+    where user_id=auth.uid() and created_at < now()-interval '2 hours';
+  select count(*) into submitted_count from public.feedback_rate_limits
+    where user_id=auth.uid() and created_at >= now()-interval '1 hour';
+  if submitted_count >= 5 then return false; end if;
+  insert into public.feedback_rate_limits(user_id) values(auth.uid());
+  return true;
+end;
+$$;
+revoke all on function public.consume_feedback_quota() from public, anon;
+grant execute on function public.consume_feedback_quota() to authenticated;
