@@ -7,9 +7,10 @@ const corsHeaders = {
 };
 const json = (status: number, payload: Record<string, unknown>) =>
   new Response(JSON.stringify(payload), { status, headers: corsHeaders });
-const escapeHtml = (value: string) => value.replace(/[&<>"']/g, char =>
-  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]!
-);
+const escapeHtml = (value: string) => value.replace(/[&<>"']/g, char => {
+  const entities: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+  return entities[char] || char;
+});
 
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -112,7 +113,7 @@ Deno.serve(async (request) => {
   ].join("\n");
   const emailHtml = `<h2>JuvynDiary 用户反馈（AI 审核通过）</h2>
 <p><b>类型：</b>${escapeHtml(type)}</p><p><b>标题：</b>${escapeHtml(title)}</p>
-<p><b>提交账号：</b>${escapeHtml(user.email)}</p><p><b>联系邮箱：</b>${escapeHtml(contact || "未填写")}</p>
+<p><b>联系邮箱：</b>${escapeHtml(contact || "未填写")}</p>
 <p><b>AI 审核类别：</b>${escapeHtml(verdict.category || "normal")}</p><hr><p>${escapeHtml(detail).replace(/\n/g, "<br>")}</p>`;
   const mailResponse = await fetch("https://api.resend.com/emails", {
     method: "POST",
