@@ -3,6 +3,21 @@ import assert from "node:assert/strict";
 
 const schema = fs.readFileSync("supabase/schema.sql", "utf8");
 const app = fs.readFileSync("docs/app.js", "utf8");
+const html = fs.readFileSync("docs/index.html", "utf8");
+const styles = fs.readFileSync("docs/styles.css", "utf8");
+const authSource = fs.readFileSync("docs/auth.js", "utf8");
+
+assert.match(html, /id="welcome-gate"/);
+assert.match(html, /data-entry-choice="login"/);
+assert.match(html, /data-entry-choice="register"/);
+assert.match(html, /data-entry-choice="guest"/);
+assert.match(html, /class="app-shell" hidden/);
+assert.match(html, /class="bottom-nav" aria-label="主导航" hidden/);
+assert.match(html, /window\.addEventListener\("juvyn:authenticated"/);
+assert.match(authSource, /new CustomEvent\("juvyn:authenticated"\)/);
+assert.match(authSource, /new CustomEvent\("juvyn:signed-out"\)/);
+assert.match(styles, /\.welcome-gate/);
+
 
 assert.match(schema, /alter table public\.diary_entries enable row level security/i);
 assert.match(schema, /create or replace view public\.public_diary_feed[\s\S]*?where visibility='public'/i);
