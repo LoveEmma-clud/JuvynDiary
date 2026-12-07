@@ -41,9 +41,30 @@
   }
 
   if (!configured || !supabaseLib?.createClient) {
-    state.textContent = "本机模式";
-    message("账号后端尚未配置。请先按 supabase/SETUP.md 创建免费项目，并把项目 URL 与 anon/public key 填入 config.js。游客模式只能浏览公开日记广场。");
-    form.querySelectorAll("#auth-name,#auth-email,#auth-password,#login-button,#signup-button").forEach(el => el.disabled = true);
+    state.textContent = "账号服务未就绪";
+    const reason = !supabaseLib?.createClient
+      ? "账号服务组件未能加载。请检查网络连接后刷新页面。"
+      : "账号后端尚未配置。请先按 supabase/SETUP.md 配置免费的 Supabase Project URL 与 anon/public key。";
+    message(reason + " 你仍可填写昵称、邮箱和密码；配置完成前，注册和登录暂时无法提交。");
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      message(reason + " 请完成配置后再尝试登录。");
+    });
+    document.querySelector("#signup-button").addEventListener("click", () => {
+      const email = document.querySelector("#auth-email").value.trim();
+      const password = document.querySelector("#auth-password").value;
+      const displayName = document.querySelector("#auth-name").value.trim();
+      if (!displayName) {
+        message("请先填写昵称。");
+        document.querySelector("#auth-name").focus();
+        return;
+      }
+      if (!email || password.length < 8) {
+        message("请填写有效邮箱，并设置至少 8 位密码。");
+        return;
+      }
+      message(reason + " 你的资料尚未发送或保存，请先完成账号服务配置。");
+    });
     return;
   }
 
