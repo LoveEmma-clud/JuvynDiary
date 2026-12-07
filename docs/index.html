@@ -41,6 +41,9 @@
         <label class="field-label" for="entry-body">日记内容</label>
         <textarea id="entry-body" name="body" rows="5" placeholder="此刻的心情、发生的故事……"></textarea>
 
+        <label class="field-label" for="entry-visibility">发布范围</label>
+        <select id="entry-visibility" name="visibility"><option value="private">仅自己可见（保存在本机）</option><option value="public" disabled>公开发布（云端功能尚未启用）</option></select>
+
         <label class="field-label" for="entry-tags">自定义标签</label>
         <input id="entry-tags" name="tags" placeholder="例如：旅行, 开心, 纪念日">
         <p class="hint">多个标签请用逗号分隔。</p>
@@ -70,6 +73,7 @@
         </div>
         <span id="entry-count" class="count-label">0 篇</span>
       </div>
+      <div class="backup-tools"><button type="button" class="secondary-button" id="export-backup">导出日记备份</button><label class="secondary-button import-label" for="import-backup">导入备份<input id="import-backup" type="file" accept="application/json,.json" hidden></label></div>
       <div id="tag-filters" class="tag-filters" aria-label="标签筛选"></div>
       <div id="entries-list" class="entries-list" aria-live="polite"></div>
       <p id="empty-state" class="empty-state">还没有日记。写下第一篇，留住此刻吧。</p>
