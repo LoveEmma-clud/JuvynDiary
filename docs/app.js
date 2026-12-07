@@ -185,7 +185,7 @@ if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.se
 // Backups are user-controlled files; nothing is uploaded.
 document.querySelector("#export-backup").addEventListener("click",async()=>{
   try{
-    const all=await readAll();
+    const all=(await readAll()).filter(entry=>(entry.ownerId||null)===(currentUserId||null));
     const records=await Promise.all(all.map(async entry=>({
       ...entry,
       photo:entry.photo instanceof Blob?{type:entry.photo.type||"image/jpeg",data:await blobToDataUrl(entry.photo)}:null
@@ -217,7 +217,7 @@ document.querySelector("#import-backup").addEventListener("change",async event=>
     for(const item of payload.entries){
       if(!item||typeof item.id!=="string"||typeof item.title!=="string"||typeof item.body!=="string"||!Array.isArray(item.tags))continue;
       const photo=item.photo&&typeof item.photo.data==="string"?dataUrlToBlob(item.photo.data):null;
-      await putEntry({...item,photo,visibility:"private"});
+      await putEntry({...item,photo,visibility:"private",ownerId:currentUserId,photoPath:null,photoUrl:null});
     }
     await refreshEntries();alert("备份导入完成。");
   }catch(error){console.error(error);alert("无法导入这个备份文件，请确认它来自 JuvynDiary。");}
