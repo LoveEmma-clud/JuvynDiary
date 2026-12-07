@@ -50,3 +50,12 @@ This workflow has been committed but cannot deploy until Pages is enabled and th
 - 点赞与收藏分别写入 `diary_likes`、`diary_favorites`。用户只能读取、添加或删除自己的记录；点赞人数通过受限聚合函数显示，不公开点赞者身份。收藏列表不会对其他用户开放。
 - 分享仅生成公开日记的链接；私密日记不会出现在广场，也没有分享入口。
 - 重新执行更新后的完整 `schema.sql` 会创建点赞/收藏表和对应 RLS policies。执行后请用两个不同账号验证：A 的私密日记不能被 B 读取；A 的公开日记可在 B 的日记广场查看；B 的收藏不应出现在 A 的账号中。
+
+
+## Account security records and administrator boundary
+- The application records a timestamp only after a successful password sign-in. It does not send or store passwords, access tokens, IP addresses, or diary text in the security-event table.
+- The security-event table has no direct browser read permission. The signed-in account can submit only its own successful-login event.
+- The owner-only RPC `get_admin_security_events` checks the confirmed owner email on the server and returns only the user's public JuvynDiary code, event type, and timestamp. It does not return email addresses, internal auth UUIDs, passwords, tokens, or diary content.
+- Every call to the administrator security-event query is written to `admin_audit_log`.
+- Failed login attempts are not copied into this custom table. Use Supabase Authentication's own security/audit facilities for provider-managed authentication diagnostics.
+- This is a database foundation; a dedicated administrator screen and real-project permission tests are still pending. Never treat this as deployed until the complete schema has been run successfully in Supabase and tested with both an owner account and a non-owner account.
