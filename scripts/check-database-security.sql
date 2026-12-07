@@ -87,4 +87,64 @@ begin
 end
 $$;
 
-select 'Database privilege and RLS assertions passed.' as result;
+
+
+-- Private Storage must stay private and enforce per-user object paths.
+do $
+declare
+  policy_record record;
+begin
+  if not exists (
+    select 1 from storage.buckets
+    where id='diary-photos' and name='diary-photos' and public=false
+  ) then
+    raise exception 'diary-photos bucket must exist and remain private';
+  end if;
+
+  if not exists (
+    select 1 from pg_policies
+    where schemaname='storage' and tablename='objects'
+      and policyname='read own diary photos' and cmd='SELECT'
+      and qual ilike '%diary-photos%'
+      and qual ilike '%public_diary_feed%'
+      and qual ilike '%foldername%'
+  ) then
+    raise exception 'Photo read policy must restrict private files to owner and approved public feed';
+  end if;
+
+  if not exists (
+    select 1 from pg_policies
+    where schemaname='storage' and tablename='objects'
+      and policyname='upload own diary photos' and cmd='INSERT'
+      and with_check ilike '%diary-photos%'
+      and with_check ilike '%foldername%'
+      and with_check ilike '%auth.uid%'
+  ) then
+    raise exception 'Photo upload policy must require the authenticated owner folder';
+  end if;
+
+  if not exists (
+    select 1 from pg_policies
+    where schemaname='storage' and tablename='objects'
+      and policyname='update own diary photos' and cmd='UPDATE'
+      and qual ilike '%diary-photos%'
+      and qual ilike '%foldername%'
+      and with_check ilike '%auth.uid%'
+  ) then
+    raise exception 'Photo update policy must enforce ownership before and after update';
+  end if;
+
+  if not exists (
+    select 1 from pg_policies
+    where schemaname='storage' and tablename='objects'
+      and policyname='delete own diary photos' and cmd='DELETE'
+      and qual ilike '%diary-photos%'
+      and qual ilike '%foldername%'
+      and qual ilike '%auth.uid%'
+  ) then
+    raise exception 'Photo delete policy must require the authenticated owner folder';
+  end if;
+end
+$;
+
+select 'Database privilege, RLS, and private Storage assertions passed.' as result;
