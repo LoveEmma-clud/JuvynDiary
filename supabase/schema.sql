@@ -786,6 +786,10 @@ begin
   if char_length(btrim(new.content)) not between 1 and 1000 then
     raise exception 'Comment must contain 1 to 1000 characters';
   end if;
+  if (select count(*) from public.diary_comments c
+      where c.user_id=auth.uid() and c.created_at > now()-interval '1 minute') >= 10 then
+    raise exception 'Please wait before posting another comment';
+  end if;
   if not exists (
     select 1 from public.diary_entries d
     where d.id=new.entry_id and d.visibility='public' and d.moderation_status='visible'
@@ -885,7 +889,7 @@ create or replace view public.public_diary_comments
 with (security_invoker = true, security_barrier = true) as
 select c.id,c.entry_id,c.parent_comment_id,
        case when c.deleted_at is null then c.content else '该评论已删除' end as content,
-       c.created_at,c.deleted_at
+       c.created_at,c.deleted_at,(c.user_id=auth.uid()) as is_mine
 from public.diary_comments c
 where exists (
   select 1 from public.public_diary_feed d where d.id=c.entry_id
