@@ -221,3 +221,5 @@ assert.match(authSource, /client\.auth\.setSession/);
 assert.ok(supabaseConfig.includes("[functions.login-with-audit]"));
 assert.ok(supabaseConfig.includes("verify_jwt = false"));
 assert.match(html, /登录成功\/失败事件和时间/);
+
+assert.match(app, /event\.event_type==="login_failure"\?"登录失败"/);
