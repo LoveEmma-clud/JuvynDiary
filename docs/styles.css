@@ -12,10 +12,11 @@ h2{font-size:22px;margin:0;font-weight:700}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,5vw,26px);box-shadow:0 8px 28px #5d3d2910}
 .section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
 .field-label{display:block;font-size:13px;font-weight:650;margin:17px 0 8px}
-input:not([type=file]),textarea{display:block;width:100%;border:1px solid var(--line);border-radius:12px;background:#fffdfa;padding:13px 14px;color:var(--ink);outline:none}
+input:not([type=file]),textarea,select{display:block;width:100%;border:1px solid var(--line);border-radius:12px;background:#fffdfa;padding:13px 14px;color:var(--ink);outline:none}
 textarea{resize:vertical;min-height:120px;line-height:1.65}
 input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px #936b5518}
 input[type=file]{width:100%;font-size:13px;color:var(--muted)}
+.backup-tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.secondary-button{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:10px;background:#fff;padding:9px 12px;color:var(--accent-dark);font-size:12px;cursor:pointer}.import-label input{display:none}
 .hint{font-size:11px;color:var(--muted);margin:6px 0 0}
 .notice{background:#f8f2ec;border-radius:12px;padding:13px 14px;margin:20px 0;color:#725b4d}
 .notice strong{font-size:12px}.notice p{font-size:12px;line-height:1.6;margin:5px 0 0}
