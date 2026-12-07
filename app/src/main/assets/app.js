@@ -293,6 +293,160 @@ const squareList=document.querySelector("#square-list");
 const squareEmpty=document.querySelector("#square-empty");
 const squareCount=document.querySelector("#square-count");
 
+
+function formatCommentTime(value){
+  const date=new Date(value);
+  if(!Number.isFinite(date.getTime()))return "";
+  const now=new Date();
+  const seconds=Math.max(0,Math.floor((now-date)/1000));
+  if(seconds<60)return "刚刚";
+  if(seconds<3600)return Math.floor(seconds/60)+"分钟前";
+  if(seconds<86400)return Math.floor(seconds/3600)+"小时前";
+  const sameYear=date.getFullYear()===now.getFullYear();
+  const yesterday=new Date(now.getFullYear(),now.getMonth(),now.getDate()-1);
+  if(date.getFullYear()===yesterday.getFullYear()&&date.getMonth()===yesterday.getMonth()&&date.getDate()===yesterday.getDate()){
+    return "昨天 "+new Intl.DateTimeFormat("zh-CN",{hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(date);
+  }
+  const parts=new Intl.DateTimeFormat("zh-CN",{
+    ...(sameYear?{}:{year:"numeric"}),month:"numeric",day:"numeric",
+    hour:"2-digit",minute:"2-digit",hourCycle:"h23"
+  }).format(date);
+  return parts;
+}
+
+async function renderDiaryComments(container,entryId,client){
+  const {data:comments,error}=await client.from("public_diary_comments")
+    .select("id,entry_id,parent_comment_id,content,created_at,deleted_at,is_mine")
+    .eq("entry_id",entryId).order("created_at",{ascending:true}).limit(200);
+  if(error){const note=document.createElement("p");note.className="hint";note.textContent="评论暂时无法加载。";container.append(note);return;}
+  const list=document.createElement("div");list.className="comment-list";
+  const byParent=new Map();
+  for(const item of comments||[]){
+    const key=item.parent_comment_id||"root";
+    if(!byParent.has(key))byParent.set(key,[]);
+    byParent.get(key).push(item);
+  }
+  const renderOne=(item,depth=0)=>{
+    const node=document.createElement("div");node.className="diary-comment";node.dataset.commentId=item.id;
+    if(depth)node.classList.add("diary-comment-reply");
+    const meta=document.createElement("div");meta.className="comment-meta";
+    const author=document.createElement("span");author.textContent="Juvyn 用户";
+    const time=document.createElement("time");time.dateTime=item.created_at;time.textContent=formatCommentTime(item.created_at);time.title=new Date(item.created_at).toLocaleString();
+    meta.append(author,time);
+    const content=document.createElement("p");content.className="comment-content";content.textContent=item.content;
+    node.append(meta,content);
+    if(currentUserId&&!item.deleted_at){
+      const reply=document.createElement("button");reply.type="button";reply.className="comment-reply-button";reply.textContent="回复";
+      reply.addEventListener("click",()=>{
+        const existing=node.querySelector(".comment-reply-form");
+        if(existing){existing.remove();return;}
+        const formEl=document.createElement("form");formEl.className="comment-reply-form";
+        const input=document.createElement("textarea");input.maxLength=1000;input.rows=2;input.placeholder="写下你的回复…";input.required=true;
+        const send=document.createElement("button");send.type="submit";send.textContent="发送回复";
+        formEl.append(input,send);
+        formEl.addEventListener("submit",async event=>{
+          event.preventDefault();const value=input.value.trim();if(!value)return;
+          send.disabled=true;
+          try{
+            const {error}=await client.from("diary_comments").insert({entry_id:entryId,parent_comment_id:item.id,user_id:currentUserId,content:value});
+            if(error)throw error;
+            await refreshSquare();
+          }catch(err){alert("回复发送失败："+err.message);send.disabled=false;}
+        });
+        node.append(formEl);input.focus();
+      });
+      node.append(reply);
+      if(item.is_mine){
+        const remove=document.createElement("button");remove.type="button";remove.className="comment-reply-button";remove.textContent="删除";
+        remove.addEventListener("click",async()=>{
+          if(!confirm("确定删除这条评论吗？"))return;
+          remove.disabled=true;
+          try{const {error}=await client.from("diary_comments").update({deleted_at:new Date().toISOString()}).eq("id",item.id).eq("user_id",currentUserId);if(error)throw error;await refreshSquare();}
+          catch(err){alert("删除失败："+err.message);remove.disabled=false;}
+        });
+        node.append(remove);
+      }
+    }
+    const children=byParent.get(item.id)||[];
+    if(children.length){
+      const replies=document.createElement("div");replies.className="comment-replies";
+      children.forEach(child=>replies.append(renderOne(child,depth+1)));
+      node.append(replies);
+    }
+    return node;
+  };
+  (byParent.get("root")||[]).forEach(item=>list.append(renderOne(item)));
+  if(!comments?.length){const empty=document.createElement("p");empty.className="hint";empty.textContent="还没有评论，来留下第一条友善的留言吧。";list.append(empty);}
+  container.append(list);
+}
+
+
+const markAllMessagesButton=document.querySelector("#mark-all-messages-read");
+if(markAllMessagesButton)markAllMessagesButton.addEventListener("click",async()=>{
+  const client=window.JUVYN_SUPABASE_CLIENT;
+  if(!client||!currentUserId||guestBrowseMode)return;
+  markAllMessagesButton.disabled=true;
+  try{
+    const {error}=await client.from("user_notifications").update({read_at:new Date().toISOString()}).eq("recipient_id",currentUserId).is("read_at",null);
+    if(error)throw error;
+    await refreshMessages();
+  }catch(err){alert("标记已读失败："+err.message);}
+  finally{markAllMessagesButton.disabled=false;}
+});
+
+async function refreshMessages(){
+  const client=window.JUVYN_SUPABASE_CLIENT;
+  const list=document.querySelector("#message-list");
+  const empty=document.querySelector("#message-empty");
+  const badge=document.querySelector("#message-unread-badge");
+  const count=document.querySelector("#message-count");
+  if(!client||!currentUserId||guestBrowseMode){
+    list.replaceChildren();badge.hidden=true;count.textContent="互动通知";empty.hidden=false;return;
+  }
+  const {data:items,error}=await client.from("user_notifications")
+    .select("id,entry_id,comment_id,notification_type,created_at,read_at")
+    .eq("recipient_id",currentUserId).order("created_at",{ascending:false}).limit(50);
+  list.replaceChildren();
+  if(error){empty.hidden=false;empty.textContent="暂时无法加载消息，请稍后重试。";badge.hidden=true;return;}
+  const unread=(items||[]).filter(item=>!item.read_at).length;
+  badge.textContent=unread>99?"99+":String(unread);badge.hidden=unread===0;
+  count.textContent=(items?.length||0)+" 条互动通知";
+  empty.hidden=!!items?.length;
+  if(!items?.length)return;
+  const entryIds=[...new Set(items.map(item=>item.entry_id))];
+  const {data:entries,error:entryError}=await client.from("public_diary_feed")
+    .select("id,title").in("id",entryIds);
+  if(entryError)console.warn("Unable to load notification diary titles",entryError);
+  const titles=new Map((entries||[]).map(item=>[item.id,item.title||"无标题日记"]));
+  for(const item of items){
+    const card=document.createElement("article");card.className="entry-card message-card";
+    const label=document.createElement("p");label.className="message-label";
+    label.textContent=item.notification_type==="comment_reply"?"有人回复了你的评论":"有人评论了你的公开日记";
+    const title=document.createElement("p");title.className="message-entry-title";title.textContent=titles.get(item.entry_id)||"这篇日记当前不可查看";
+    const time=document.createElement("time");time.className="entry-meta";time.dateTime=item.created_at;time.textContent=formatCommentTime(item.created_at);time.title=new Date(item.created_at).toLocaleString();
+    const open=document.createElement("button");open.type="button";open.textContent=item.read_at?"查看评论":"查看并标记已读";
+    if(!item.read_at)card.classList.add("message-unread");
+    open.addEventListener("click",async()=>{
+      open.disabled=true;
+      try{
+        if(!item.read_at){
+          const {error}=await client.from("user_notifications").update({read_at:new Date().toISOString()}).eq("id",item.id).eq("recipient_id",currentUserId);
+          if(error)throw error;
+        }
+        const url=new URL(location.href);url.searchParams.set("entry",item.entry_id);history.replaceState(null,"",url);
+        window.dispatchEvent(new CustomEvent("juvyn:navigate-tab",{detail:{tab:"square"}}));
+        await refreshSquare();
+        requestAnimationFrame(()=>{
+          const target=document.querySelector('[data-comment-id="'+CSS.escape(item.comment_id)+'"]');
+          if(target){target.scrollIntoView({behavior:"smooth",block:"center"});target.classList.add("comment-highlight");}
+        });
+        await refreshMessages();
+      }catch(err){alert("打开消息失败："+err.message);open.disabled=false;}
+    });
+    card.append(label,title,time,open);list.append(card);
+  }
+}
+
 async function refreshSquare(){
   const client=window.JUVYN_SUPABASE_CLIENT;
   if(!client){squareList.replaceChildren();squareEmpty.hidden=false;squareEmpty.textContent="连接云端账号服务后即可浏览公开日记广场。";return;}
@@ -375,11 +529,34 @@ async function refreshSquare(){
       }catch(error){alert("提交失败："+error.message);report.disabled=false;}
     });
     if(currentUserId){actions.append(like,favorite,share,report);card.append(actions);}
+    const commentSection=document.createElement("section");commentSection.className="comments-section";
+    const commentHeading=document.createElement("h4");commentHeading.textContent="评论与回复";
+    commentSection.append(commentHeading);
+    if(currentUserId){
+      const commentForm=document.createElement("form");commentForm.className="comment-form";
+      const commentInput=document.createElement("textarea");commentInput.rows=2;commentInput.maxLength=1000;commentInput.placeholder="写下评论…";commentInput.required=true;
+      const commentSend=document.createElement("button");commentSend.type="submit";commentSend.textContent="发表评论";
+      commentForm.append(commentInput,commentSend);
+      commentForm.addEventListener("submit",async event=>{
+        event.preventDefault();const value=commentInput.value.trim();if(!value)return;
+        commentSend.disabled=true;
+        try{
+          const {error}=await client.from("diary_comments").insert({entry_id:row.id,user_id:currentUserId,content:value});
+          if(error)throw error;
+          await refreshSquare();await refreshMessages();
+        }catch(err){alert("评论发送失败："+err.message);commentSend.disabled=false;}
+      });
+      commentSection.append(commentForm);
+    }
+    await renderDiaryComments(commentSection,row.id,client);
+    card.append(commentSection);
     squareList.append(card);
   }
 }
 
 window.addEventListener("juvyn:auth-changed",()=>refreshSquare().catch(console.error));
+window.addEventListener("juvyn:auth-changed",()=>refreshMessages().catch(console.error));
+window.addEventListener("juvyn:navigate-tab",event=>{if(event.detail?.tab==="messages")refreshMessages().catch(console.error);});
 
 const adminPanel=document.querySelector("#admin-moderation-panel");
 const adminList=document.querySelector("#admin-moderation-list");
