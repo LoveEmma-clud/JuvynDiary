@@ -19,6 +19,9 @@ let photoRemoved = false;
 let editingId = null;
 let activeTag = "全部";
 let entries = [];
+let currentUserId = null;
+const visibilitySelect = document.querySelector("#entry-visibility");
+function updateVisibilityControl(){visibilitySelect.querySelectorAll("option").forEach(option=>{if(option.value==="public")option.disabled=!currentUserId;});if(!currentUserId)visibilitySelect.value="private";}
 
 document.querySelector("#today-label").textContent = new Intl.DateTimeFormat("zh-CN",{dateStyle:"medium"}).format(new Date());
 
@@ -99,7 +102,7 @@ function render(){
     const meta=document.createElement("div");meta.className="entry-meta";meta.textContent=formatDate(entry.createdAt);
     const body=document.createElement("p");body.className="entry-body";body.textContent=entry.body;
     card.append(heading,meta);if(entry.body)card.append(body);
-    if(entry.photo instanceof Blob){const image=document.createElement("img");image.className="entry-photo";image.alt="日记照片";image.src=URL.createObjectURL(entry.photo);card.append(image);}
+    if(entry.photo instanceof Blob||entry.photoUrl){const image=document.createElement("img");image.className="entry-photo";image.alt="日记照片";image.src=entry.photo instanceof Blob?URL.createObjectURL(entry.photo):entry.photoUrl;card.append(image);}
     if(entry.tags.length){const tagRow=document.createElement("div");tagRow.className="entry-tags";entry.tags.forEach(tag=>tagRow.append(makeTag(tag)));card.append(tagRow);}
     const actions=document.createElement("div");actions.className="entry-actions";
     const edit=document.createElement("button");edit.textContent="编辑";edit.addEventListener("click",()=>editEntry(entry.id));
@@ -113,19 +116,68 @@ function render(){
     button.addEventListener("click",()=>{activeTag=tag;render();});filters.append(button);
   });
 }
-async function refreshEntries(){entries=(await readAll()).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));render();}
+async function refreshEntries(){
+  const local=(await readAll()).filter(item=>(item.ownerId||null)===(currentUserId||null));
+  entries=local;
+  const client=window.JUVYN_SUPABASE_CLIENT;
+  if(currentUserId&&client){
+    const {data:remote,error}=await client.from("diary_entries").select("*").order("created_at",{ascending:false});
+    if(!error&&remote){
+      const cloud=[];
+      for(const row of remote){
+        let photoUrl=null;
+        if(row.photo_path){
+          const {data:signed}=await client.storage.from("diary-photos").createSignedUrl(row.photo_path,3600);
+          photoUrl=signed?.signedUrl||null;
+        }
+        const localCopy=local.find(item=>item.id===row.id);
+        cloud.push({
+          id:row.id,title:row.title,body:row.body,tags:row.tags||[],
+          createdAt:row.created_at,updatedAt:row.updated_at,
+          visibility:row.visibility,ownerId:row.user_id,
+          photo:localCopy?.photo instanceof Blob?localCopy.photo:null,
+          photoPath:row.photo_path,photoUrl
+        });
+      }
+      const cloudIds=new Set(cloud.map(item=>item.id));
+      entries=[...cloud,...local.filter(item=>!cloudIds.has(item.id))];
+    } else if(error){console.warn("Cloud diary sync unavailable",error);}
+  }
+  entries.sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+  updateVisibilityControl();
+  render();
+}
+async function syncEntryToCloud(entry){
+  const client=window.JUVYN_SUPABASE_CLIENT;
+  if(!client||!currentUserId)return;
+  let photoPath=entry.photoPath||null;
+  if(entry.photo instanceof Blob){
+    const type=entry.photo.type||"image/jpeg";
+    const ext=type.includes("png")?"png":type.includes("webp")?"webp":type.includes("heic")?"heic":"jpg";
+    photoPath=currentUserId+"/"+entry.id+"."+ext;
+    const {error:uploadError}=await client.storage.from("diary-photos").upload(photoPath,entry.photo,{upsert:true,contentType:type});
+    if(uploadError)throw uploadError;
+  }else if(photoRemoved&&photoPath){
+    const {error:removeError}=await client.storage.from("diary-photos").remove([photoPath]);
+    if(removeError)throw removeError;
+    photoPath=null;
+  }
+  const row={id:entry.id,user_id:currentUserId,title:entry.title,body:entry.body,tags:entry.tags,visibility:entry.visibility,photo_path:photoPath,created_at:entry.createdAt,updated_at:entry.updatedAt};
+  const {error}=await client.from("diary_entries").upsert(row,{onConflict:"id"});
+  if(error)throw error;
+}
 function editEntry(id){
   const entry=entries.find(item=>item.id===id);if(!entry)return;
   editingId=id;titleInput.value=entry.title==="无标题"?"":entry.title;bodyInput.value=entry.body;tagsInput.value=entry.tags.join(", ");
-  photoRemoved=false;showPhoto(entry.photo instanceof Blob?entry.photo:null);
+  photoRemoved=false;showPhoto(entry.photo instanceof Blob?entry.photo:null);visibilitySelect.value=entry.visibility||"private";
   saveButton.textContent="保存修改";cancelEditButton.hidden=false;
   document.querySelector("#editor-title").scrollIntoView({behavior:"smooth",block:"start"});
 }
 async function deleteEntry(id){
   if(!confirm("确定删除这篇日记吗？此操作无法撤销。"))return;
-  await removeEntry(id);await refreshEntries();
+  const target=entries.find(item=>item.id===id);\n  if(currentUserId&&target?.ownerId===currentUserId){\n    const client=window.JUVYN_SUPABASE_CLIENT;\n    if(target.photoPath){const {error:photoError}=await client.storage.from("diary-photos").remove([target.photoPath]);if(photoError)console.warn(photoError);}\n    const {error}=await client.from("diary_entries").delete().eq("id",id);\n    if(error){alert("云端删除失败："+error.message);return;}\n  }\n  await removeEntry(id);await refreshEntries();
 }
-refreshEntries().catch(error=>{console.error(error);emptyState.textContent="无法读取本机日记。请确认浏览器支持网站存储。";});
+refreshEntries().catch(error=>{console.error(error);emptyState.textContent="无法读取本机日记。请确认浏览器支持网站存储。";});\nwindow.addEventListener("juvyn:auth-changed",event=>{currentUserId=event.detail?.userId||null;refreshEntries().catch(console.error);});
 
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(error=>console.warn("Service worker registration failed",error)));}
 
