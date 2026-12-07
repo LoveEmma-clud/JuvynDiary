@@ -125,3 +125,25 @@ assert.equal(fs.readFileSync("app/src/main/assets/auth.js", "utf8"), authSource)
 assert.equal(fs.readFileSync("app/src/main/assets/app.js", "utf8"), app);
 assert.equal(fs.readFileSync("app/src/main/assets/styles.css", "utf8"), styles);
 assert.equal(fs.readFileSync("app/src/main/assets/sw.js", "utf8"), fs.readFileSync("docs/sw.js", "utf8"));
+
+
+assert.match(schema, /create table if not exists public\.diary_comments/i);
+assert.match(schema, /create table if not exists public\.user_notifications/i);
+assert.match(schema, /created_at timestamptz not null default now\(\)/i);
+assert.match(schema, /create or replace function public\.validate_diary_comment/i);
+assert.match(schema, /new\.parent_comment_id is not null[\s\S]*?parent_entry <> new\.entry_id/i);
+assert.match(schema, /create or replace function public\.create_comment_notification/i);
+assert.match(schema, /recipient <> new\.user_id/i);
+assert.match(schema, /revoke all on public\.user_notifications from anon, authenticated/i);
+assert.match(schema, /create policy "users read own notifications"[\s\S]*?recipient_id=auth\.uid\(\)/i);
+assert.match(schema, /delete from public\.user_notifications where entry_id=new\.id/i);
+assert.match(app, /function formatCommentTime\(/);
+assert.match(app, /刚刚/);
+assert.match(app, /分钟前/);
+assert.match(app, /小时前/);
+assert.match(app, /昨天 /);
+assert.match(app, /from\("diary_comments"\)\.insert/);
+assert.match(app, /from\("user_notifications"\)/);
+assert.match(html, /data-tab-target="messages"/);
+assert.match(html, /id="mark-all-messages-read"/);
+assert.match(styles, /\.comment-highlight/);
