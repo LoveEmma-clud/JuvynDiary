@@ -37,6 +37,7 @@
     form.hidden = false;
     state.textContent = "未登录";
     message("已退出账号。本机游客日记仍保留在这台设备上。");
+    window.dispatchEvent(new CustomEvent("juvyn:signed-out"));
   }
 
   if (!configured || !supabaseLib?.createClient) {
@@ -76,6 +77,7 @@
       }
 
       notifyApp(user);
+      window.dispatchEvent(new CustomEvent("juvyn:authenticated"));
       state.textContent = "已登录";
       document.querySelector("#user-code").textContent = data.user_code;
       const qr = document.querySelector("#qr-code");
