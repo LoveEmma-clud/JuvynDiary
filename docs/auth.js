@@ -1,0 +1,149 @@
+(() => {
+  const config = window.JUVYN_SUPABASE_CONFIG || {};
+  const configured = typeof config.url === "string" && config.url.startsWith("https://")
+    && typeof config.anonKey === "string" && config.anonKey.length > 20
+    && !config.url.includes("YOUR_") && !config.anonKey.includes("YOUR_");
+  const state = document.querySelector("#account-state");
+  const notice = document.querySelector("#backend-notice");
+  const form = document.querySelector("#auth-form");
+  const signedIn = document.querySelector("#signed-in-panel");
+  const friendTools = document.querySelector("#friend-tools");
+  const supabaseLib = window.supabase;
+  let client = null;
+  let currentUser = null;
+
+  const message = (text) => { notice.textContent = text; };
+  const make = (tag, cls, text) => {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+
+  if (!configured || !supabaseLib?.createClient) {
+    state.textContent = "本机模式";
+    message("账号后端尚未配置。请先按 supabase/SETUP.md 创建免费项目，并把项目 URL 与 anon/public key 填入 config.js。现在日记仍只保存在本机。");
+    form.querySelectorAll("input,button").forEach(el => el.disabled = true);
+    return;
+  }
+
+  client = supabaseLib.createClient(config.url, config.anonKey);
+
+  async function showProfile(user) {
+    currentUser = user;
+    state.textContent = "已登录";
+    form.hidden = true;
+    signedIn.hidden = false;
+    friendTools.hidden = false;
+    document.querySelector("#signed-in-email").textContent = user.email || "已登录账户";
+    const { data, error } = await client.from("user_profiles")
+      .select("display_name,user_code,qr_token").eq("user_id", user.id).single();
+    if (error) {
+      message("账号已登录，但读取个人资料失败。请确认已在 Supabase SQL Editor 执行 schema.sql。");
+      console.error(error);
+      return;
+    }
+    document.querySelector("#user-code").textContent = data.user_code;
+    const qr = document.querySelector("#qr-code");
+    qr.replaceChildren();
+    if (window.QRCode) {
+      new QRCode(qr, { text: data.qr_token, width: 132, height: 132, correctLevel: QRCode.CorrectLevel.M });
+    } else {
+      qr.textContent = data.qr_token;
+    }
+    message("账号已连接。当前版本的日记正文仍保存在本机；请勿把本机日记误认为已同步到云端。");
+    await loadFriendRequests();
+  }
+
+  async function loadFriendRequests() {
+    if (!currentUser) return;
+    const list = document.querySelector("#friend-request-list");
+    list.replaceChildren();
+    const { data: requests, error } = await client.from("friend_requests")
+      .select("id,sender_id,receiver_id,status,created_at")
+      .eq("receiver_id", currentUser.id).eq("status", "pending")
+      .order("created_at", { ascending: false });
+    if (error) { list.append(make("p", "hint", "暂时无法读取好友申请。")); return; }
+    if (!requests?.length) { list.append(make("p", "hint", "暂时没有待处理的好友申请。")); return; }
+    const ids = requests.map(item => item.sender_id);
+    const { data: profiles } = await client.from("user_profiles")
+      .select("user_id,display_name,user_code").in("user_id", ids);
+    for (const request of requests) {
+      const profile = profiles?.find(item => item.user_id === request.sender_id);
+      const row = make("div", "friend-request");
+      row.append(make("span", "", (profile?.display_name || "Juvyn 用户") + " · " + (profile?.user_code || "")));
+      const accept = make("button", "", "接受");
+      accept.type = "button";
+      accept.addEventListener("click", async () => {
+        accept.disabled = true;
+        const { error: acceptError } = await client.rpc("accept_friend_request", { p_request_id: request.id });
+        if (acceptError) { alert("接受失败：" + acceptError.message); accept.disabled = false; return; }
+        await loadFriendRequests();
+      });
+      row.append(accept);
+      list.append(row);
+    }
+  }
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const email = document.querySelector("#auth-email").value.trim();
+    const password = document.querySelector("#auth-password").value;
+    const name = document.querySelector("#auth-name").value.trim();
+    const button = document.querySelector("#login-button");
+    button.disabled = true;
+    const { data, error } = await client.auth.signInWithPassword({ email, password });
+    button.disabled = false;
+    if (error) { message("登录失败：" + error.message); return; }
+    if (data.user) await showProfile(data.user);
+  });
+
+  document.querySelector("#signup-button").addEventListener("click", async () => {
+    const email = document.querySelector("#auth-email").value.trim();
+    const password = document.querySelector("#auth-password").value;
+    const displayName = document.querySelector("#auth-name").value.trim();
+    if (!email || password.length < 8) { message("请填写邮箱，并设置至少 8 位密码。"); return; }
+    const button = document.querySelector("#signup-button");
+    button.disabled = true;
+    const { data, error } = await client.auth.signUp({
+      email, password, options: { data: { display_name: displayName || "Juvyn" } }
+    });
+    button.disabled = false;
+    if (error) { message("注册失败：" + error.message); return; }
+    if (data.session && data.user) await showProfile(data.user);
+    else message("注册请求已提交。请到邮箱完成验证，再返回这里登录。");
+  });
+
+  document.querySelector("#logout-button").addEventListener("click", async () => {
+    const { error } = await client.auth.signOut();
+    if (error) { message("退出失败：" + error.message); return; }
+    currentUser = null;
+    signedIn.hidden = true;
+    friendTools.hidden = true;
+    form.hidden = false;
+    state.textContent = "未登录";
+    message("已退出账号。本机日记仍保留在这台设备上。");
+  });
+
+  document.querySelector("#add-friend-button").addEventListener("click", async () => {
+    const identity = document.querySelector("#friend-identity").value.trim();
+    if (!identity) { message("请输入好友数字编码或二维码中的身份标识。"); return; }
+    const button = document.querySelector("#add-friend-button");
+    button.disabled = true;
+    const { error } = await client.rpc("send_friend_request_by_identity", { p_identity: identity });
+    button.disabled = false;
+    if (error) { message("发送好友申请失败：" + error.message); return; }
+    document.querySelector("#friend-identity").value = "";
+    message("好友申请已发送。");
+    await loadFriendRequests();
+  });
+
+  client.auth.getSession().then(({ data, error }) => {
+    if (error) { message("无法读取登录状态：" + error.message); return; }
+    if (data.session?.user) showProfile(data.session.user);
+    else { state.textContent = "未登录"; message("可以使用邮箱注册或登录。"); }
+  });
+  client.auth.onAuthStateChange((_event, session) => {
+    if (session?.user && !currentUser) showProfile(session.user);
+  });
+})();
