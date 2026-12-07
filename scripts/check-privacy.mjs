@@ -18,10 +18,12 @@ assert.match(schema, /create policy "users read own favorites"[\s\S]*?using\(use
 assert.match(schema, /create or replace function public\.get_public_diary_like_counts/i);
 const likeFnStart = schema.indexOf("create or replace function public.get_public_diary_like_counts");
 const moderationColumnAt = schema.indexOf("add column if not exists moderation_status");
+const ownerDiaryRpcAt = schema.indexOf("create function public.get_my_diary_entries()");
 const likeFnEnd = schema.indexOf("$;", likeFnStart);
-assert.ok(likeFnStart >= 0 && moderationColumnAt > likeFnStart);
-assert.match(schema.slice(likeFnStart, likeFnEnd), /from public\.public_diary_feed d/i);
-assert.doesNotMatch(schema.slice(likeFnStart, moderationColumnAt), /d\.moderation_status/i);
+assert.ok(moderationColumnAt >= 0 && ownerDiaryRpcAt > moderationColumnAt);
+assert.ok(likeFnStart >= 0);
+assert.match(schema.slice(likeFnStart, likeFnEnd), /from public\\.public_diary_feed d/i);
+assert.doesNotMatch(schema.slice(likeFnStart, likeFnEnd), /d\\.moderation_status/i);
 const finalFeedAt = schema.lastIndexOf("create or replace view public.public_diary_feed");
 assert.ok(finalFeedAt > moderationColumnAt);
 assert.match(schema.slice(finalFeedAt), /where visibility='public' and moderation_status='visible'/i);
