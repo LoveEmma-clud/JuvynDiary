@@ -6,6 +6,8 @@ const app = fs.readFileSync("docs/app.js", "utf8");
 const html = fs.readFileSync("docs/index.html", "utf8");
 const styles = fs.readFileSync("docs/styles.css", "utf8");
 const authSource = fs.readFileSync("docs/auth.js", "utf8");
+const feedbackFunction = fs.readFileSync("supabase/functions/submit-feedback/index.ts", "utf8");
+const supabaseConfig = fs.readFileSync("supabase/config.toml", "utf8");
 
 assert.match(html, /id="welcome-gate"/);
 assert.match(html, /data-entry-choice="login"/);
@@ -160,6 +162,18 @@ assert.match(styles, /\.message-unread/);
 assert.match(app, /depth===0/);
 assert.match(styles, /grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
 
+assert.ok(supabaseConfig.includes("[functions.submit-feedback]"));
+assert.ok(supabaseConfig.includes("verify_jwt = true"));
+assert.ok(feedbackFunction.includes("/auth/v1/user"));
+assert.ok(feedbackFunction.includes("consume_feedback_quota"));
+assert.ok(feedbackFunction.includes("generativelanguage.googleapis.com"));
+assert.ok(feedbackFunction.includes("verdict.allow !== true"));
+assert.ok(feedbackFunction.includes("api.resend.com/emails"));
+assert.ok(feedbackFunction.includes('to: ["emmamaker659@gmail.com"]'));
+assert.ok(!feedbackFunction.includes("service_role"));
+const aiPrompt = feedbackFunction.slice(feedbackFunction.indexOf("const moderationPrompt"), feedbackFunction.indexOf("const aiResponse"));
+assert.ok(!aiPrompt.includes("contact"));
+assert.ok(!aiPrompt.includes("user.email"));
 // Android's bundled web app must stay byte-for-byte aligned with the PWA sources.
 assert.equal(fs.readFileSync("app/src/main/assets/index.html", "utf8"), html);
 assert.equal(fs.readFileSync("app/src/main/assets/auth.js", "utf8"), authSource);
