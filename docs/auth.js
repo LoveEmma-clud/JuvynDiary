@@ -215,18 +215,33 @@
     const email = document.querySelector("#auth-email").value.trim();
     const password = document.querySelector("#auth-password").value;
     const button = document.querySelector("#login-button");
+    if (!email || !document.querySelector("#auth-email").validity.valid || !password) {
+      message("请输入有效邮箱和密码。");
+      return;
+    }
     button.disabled = true;
     try {
-      const { data, error } = await client.auth.signInWithPassword({ email, password });
+      // Supabase Auth verifies credentials; the gateway records rejected attempts server-side.
+      const { data, error } = await client.functions.invoke("login-with-audit", {
+        body: { email, password }
+      });
       if (error) throw error;
-      if (data.user) {
-        // Log only a successful login; never send the password or session token.
+      if (!data?.access_token || !data?.refresh_token) {
+        throw new Error("登录服务返回的数据不完整，请稍后重试。");
+      }
+      const { data: sessionData, error: sessionError } = await client.auth.setSession({
+        access_token: data.access_token,
+        refresh_token: data.refresh_token
+      });
+      if (sessionError) throw sessionError;
+      if (sessionData.user) {
         const { error: auditError } = await client.rpc("record_login_success");
         if (auditError) console.warn("Login audit event could not be recorded:", auditError);
-        await showProfile(data.user);
+        await showProfile(sessionData.user);
       }
     } catch (error) {
-      message("登录失败：" + error.message);
+      message("登录失败：邮箱或密码不正确，或登录服务暂不可用。");
+      console.warn("Sign-in was not completed:", error);
     } finally {
       button.disabled = false;
     }
