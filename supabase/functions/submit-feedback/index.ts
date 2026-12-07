@@ -66,26 +66,32 @@ Deno.serve(async (request) => {
 反馈类型：${type}
 标题：${title}
 详细描述：${detail}`;
-  const aiResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${geminiKey}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents: [{ role: "user", parts: [{ text: moderationPrompt }] }],
-      generationConfig: {
-        temperature: 0,
-        responseMimeType: "application/json",
-        responseSchema: {
-          type: "OBJECT",
-          properties: {
-            allow: { type: "BOOLEAN" },
-            category: { type: "STRING" },
-            reason: { type: "STRING" }
-          },
-          required: ["allow", "category", "reason"]
+  let aiResponse: Response;
+  try {
+    aiResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${geminiKey}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: AbortSignal.timeout(20000),
+      body: JSON.stringify({
+        contents: [{ role: "user", parts: [{ text: moderationPrompt }] }],
+        generationConfig: {
+          temperature: 0,
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              allow: { type: "BOOLEAN" },
+              category: { type: "STRING" },
+              reason: { type: "STRING" }
+            },
+            required: ["allow", "category", "reason"]
+          }
         }
-      }
-    })
-  });
+      })
+    });
+  } catch {
+    return json(503, { error: "AI 审核服务暂不可用，反馈未发送，请稍后重试。" });
+  }
   if (!aiResponse.ok) return json(503, { error: "AI 审核服务暂不可用，反馈未发送，请稍后重试。" });
   let verdict: { allow?: boolean; category?: string; reason?: string };
   try {
@@ -112,18 +118,24 @@ Deno.serve(async (request) => {
 <p><b>类型：</b>${escapeHtml(type)}</p><p><b>标题：</b>${escapeHtml(title)}</p>
 <p><b>联系邮箱：</b>${escapeHtml(contact || "未填写")}</p>
 <p><b>AI 审核类别：</b>${escapeHtml(verdict.category || "normal")}</p><hr><p>${escapeHtml(detail).replace(/\n/g, "<br>")}</p>`;
-  const mailResponse = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from: fromEmail,
-      to: ["emmamaker659@gmail.com"],
-      reply_to: contact || undefined,
-      subject: `[JuvynDiary] ${type}：${title}`,
-      text: emailText,
-      html: emailHtml
-    })
-  });
+  let mailResponse: Response;
+  try {
+    mailResponse = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
+      signal: AbortSignal.timeout(15000),
+      body: JSON.stringify({
+        from: fromEmail,
+        to: ["emmamaker659@gmail.com"],
+        reply_to: contact || undefined,
+        subject: `[JuvynDiary] ${type}：${title}`,
+        text: emailText,
+        html: emailHtml
+      })
+    });
+  } catch {
+    return json(502, { error: "邮件发送暂时失败，反馈未成功送达，请稍后重试。" });
+  }
   if (!mailResponse.ok) return json(502, { error: "邮件发送暂时失败，反馈未成功送达，请稍后重试。" });
   return json(200, { ok: true, message: "反馈已通过 AI 内容审核并发送成功，感谢你的建议！" });
 });
