@@ -570,3 +570,9 @@ end;
 $$;
 revoke all on function public.resolve_diary_report(bigint,text) from public, anon;
 grant execute on function public.resolve_diary_report(bigint,text) to authenticated;
+
+
+-- Expand the administrator audit action allow-list for moderation operations.
+alter table public.admin_audit_log drop constraint if exists admin_audit_log_action_check;
+alter table public.admin_audit_log add constraint admin_audit_log_action_check
+  check (action in ('view_security_events','view_moderation_queue','hide_public_diary','dismiss_report'));
