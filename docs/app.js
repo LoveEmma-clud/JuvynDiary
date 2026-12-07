@@ -38,7 +38,18 @@ function updateVisibilityControl(){
 }
 
 document.querySelector("#today-label").textContent = new Intl.DateTimeFormat("zh-CN",{dateStyle:"medium"}).format(new Date());
-document.querySelector("#guest-mode").addEventListener("click",()=>{document.querySelector("#account-state").textContent="游客模式";document.querySelector("#backend-notice").textContent="游客模式已开启。日记只保存在这台设备的浏览器中，不会同步到其他设备。";document.querySelector("#editor-title").scrollIntoView({behavior:"smooth",block:"start"});});
+document.querySelector("#guest-mode").addEventListener("click",async()=>{
+  const client=window.JUVYN_SUPABASE_CLIENT;
+  if(currentUserId&&client){
+    if(!confirm("切换到游客模式会退出当前账号，但不会删除账号云端日记。继续吗？"))return;
+    const {error}=await client.auth.signOut();
+    if(error){alert("退出账号失败："+error.message);return;}
+  }else{
+    document.querySelector("#account-state").textContent="游客模式";
+    document.querySelector("#backend-notice").textContent="游客模式已开启。日记只保存在这台设备的浏览器中，不会同步到其他设备。";
+    document.querySelector("#editor-title").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+});
 
 function openDatabase(){
   return new Promise((resolve,reject)=>{
@@ -164,7 +175,7 @@ async function refreshEntries(){
         cloud.push({
           id:row.id,title:row.title,body:row.body,tags:row.tags||[],
           createdAt:row.created_at,updatedAt:row.updated_at,
-          visibility:row.visibility,ownerId:row.user_id,
+          visibility:row.visibility,ownerId:currentUserId,
           photo:localCopy?.photo instanceof Blob?localCopy.photo:null,
           photoPath:row.photo_path,photoUrl
         });
@@ -180,21 +191,25 @@ async function refreshEntries(){
 async function syncEntryToCloud(entry){
   const client=window.JUVYN_SUPABASE_CLIENT;
   if(!client||!currentUserId)return;
-  let photoPath=entry.photoPath||null;
+  const oldPhotoPath=entry.photoPath||null;
+  let photoPath=oldPhotoPath;
   if(entry.photo instanceof Blob){
     const type=entry.photo.type||"image/jpeg";
     const ext=type.includes("png")?"png":type.includes("webp")?"webp":type.includes("heic")?"heic":"jpg";
     photoPath=currentUserId+"/"+entry.id+"."+ext;
     const {error:uploadError}=await client.storage.from("diary-photos").upload(photoPath,entry.photo,{upsert:true,contentType:type});
     if(uploadError)throw uploadError;
-  }else if(photoRemoved&&photoPath){
-    const {error:removeError}=await client.storage.from("diary-photos").remove([photoPath]);
-    if(removeError)throw removeError;
+  }else if(photoRemoved){
     photoPath=null;
   }
   const row={id:entry.id,user_id:currentUserId,title:entry.title,body:entry.body,tags:entry.tags,visibility:entry.visibility,photo_path:photoPath,created_at:entry.createdAt,updated_at:entry.updatedAt};
   const {error}=await client.from("diary_entries").upsert(row,{onConflict:"id"});
   if(error)throw error;
+  // Only remove the previous object after the diary row safely points to its new state.
+  if(oldPhotoPath&&oldPhotoPath!==photoPath){
+    const {error:removeError}=await client.storage.from("diary-photos").remove([oldPhotoPath]);
+    if(removeError)console.warn("Old diary photo cleanup failed",removeError);
+  }
 }
 function editEntry(id){
   const entry=entries.find(item=>item.id===id);if(!entry)return;
@@ -270,7 +285,7 @@ async function refreshSquare(){
   const client=window.JUVYN_SUPABASE_CLIENT;
   if(!client){squareList.replaceChildren();squareEmpty.hidden=false;squareEmpty.textContent="连接云端账号服务后即可浏览公开日记广场。";return;}
   let feedQuery=client.from("diary_entries")
-    .select("id,user_id,title,body,tags,created_at,photo_path")
+    .select("id,title,body,tags,created_at,photo_path")
     .eq("visibility","public").order("created_at",{ascending:false});
   const sharedEntryId=new URLSearchParams(location.search).get("entry");
   if(sharedEntryId)feedQuery=feedQuery.eq("id",sharedEntryId);
