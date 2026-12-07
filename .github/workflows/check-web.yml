@@ -13,7 +13,7 @@ jobs:
         with:
           node-version: 22
       - name: Check JavaScript syntax
-        run: node --check docs/app.js && node --check docs/sw.js
+        run: node --check docs/app.js && node --check docs/sw.js && node --check docs/auth.js
       - name: Check required PWA files
         run: |
           test -s docs/index.html
