@@ -20,10 +20,15 @@ security definer
 set search_path = public, pg_temp
 as $$
 declare
-  date_part text := to_char(current_timestamp at time zone 'UTC', 'YYYYMMDD');
+  date_part text;
   candidate text;
   attempt integer := 0;
 begin
+  select to_char(created_at at time zone 'UTC', 'YYYYMMDD')
+    into date_part from auth.users where id=p_user_id;
+  if date_part is null then
+    date_part := to_char(current_timestamp at time zone 'UTC', 'YYYYMMDD');
+  end if;
   perform pg_advisory_xact_lock(hashtext(date_part));
   loop
     if attempt < 100 then
