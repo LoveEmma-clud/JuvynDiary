@@ -169,7 +169,7 @@ drop policy if exists "receiver updates request" on public.friend_requests;
 create policy "receiver updates request" on public.friend_requests
 for update to authenticated
 using (receiver_id=auth.uid() and status='pending')
-with check (receiver_id=auth.uid() and status in ('accepted','declined'));
+with check (receiver_id=auth.uid() and status='declined');
 
 drop policy if exists "friendship participants read" on public.friendships;
 create policy "friendship participants read" on public.friendships
@@ -183,12 +183,12 @@ using ((auth.uid() is not null and user_id=auth.uid()) or visibility='public');
 drop policy if exists "insert own diary entries" on public.diary_entries;
 create policy "insert own diary entries" on public.diary_entries
 for insert to authenticated
-with check (user_id=auth.uid());
+with check (user_id=auth.uid() and (photo_path is null or photo_path like auth.uid()::text || '/%'));
 drop policy if exists "update own diary entries" on public.diary_entries;
 create policy "update own diary entries" on public.diary_entries
 for update to authenticated
 using (user_id=auth.uid())
-with check (user_id=auth.uid());
+with check (user_id=auth.uid() and (photo_path is null or photo_path like auth.uid()::text || '/%'));
 drop policy if exists "delete own diary entries" on public.diary_entries;
 create policy "delete own diary entries" on public.diary_entries
 for delete to authenticated
