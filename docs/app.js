@@ -367,6 +367,7 @@ const adminPanel=document.querySelector("#admin-moderation-panel");
 const adminList=document.querySelector("#admin-moderation-list");
 const adminEmpty=document.querySelector("#admin-moderation-empty");
 async function refreshAdminModeration(){
+  const client=window.JUVYN_SUPABASE_CLIENT;
   if(!client||!currentUserId){adminPanel.hidden=true;return;}
   try{
     const {data:isOwner,error:ownerError}=await client.rpc("is_juvyndiary_owner");
