@@ -236,8 +236,13 @@
     const email = document.querySelector("#auth-email").value.trim();
     const password = document.querySelector("#auth-password").value;
     const displayName = document.querySelector("#auth-name").value.trim();
-    if (!email || password.length < 8) {
-      message("请填写邮箱，并设置至少 8 位密码。");
+    if (!displayName) {
+      message("请填写昵称。");
+      document.querySelector("#auth-name").focus();
+      return;
+    }
+    if (!email || !document.querySelector("#auth-email").validity.valid || password.length < 8) {
+      message("请填写有效邮箱，并设置至少 8 位密码。");
       return;
     }
     const button = document.querySelector("#signup-button");
