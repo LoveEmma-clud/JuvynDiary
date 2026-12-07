@@ -190,6 +190,7 @@ revoke update on public.friend_requests from authenticated;
 grant update (status, updated_at) on public.friend_requests to authenticated;
 grant select on public.friendships to authenticated;
 grant select, insert, update, delete on public.diary_entries to authenticated;
+revoke all on function public.accept_friend_request(uuid) from public, anon;
 grant execute on function public.accept_friend_request(uuid) to authenticated;
 revoke all on function public.make_user_code(uuid) from public, anon, authenticated;
 revoke all on function public.handle_new_user() from public, anon, authenticated;
@@ -223,6 +224,7 @@ begin
   return request_id;
 end;
 $;
+revoke all on function public.send_friend_request_by_identity(text) from public, anon;
 grant execute on function public.send_friend_request_by_identity(text) to authenticated;
 
 -- Private photo bucket. Paths must begin with the authenticated user's UUID.
@@ -233,7 +235,7 @@ on conflict(id) do nothing;
 drop policy if exists "read own diary photos" on storage.objects;
 create policy "read own diary photos" on storage.objects
 for select to authenticated
-using(bucket_id='diary-photos' and (storage.foldername(name))[1]=auth.uid()::text);
+using(bucket_id='diary-photos' and ((storage.foldername(name))[1]=auth.uid()::text or exists (select 1 from public.diary_entries d where d.photo_path=storage.objects.name and d.visibility='public')));
 drop policy if exists "upload own diary photos" on storage.objects;
 create policy "upload own diary photos" on storage.objects
 for insert to authenticated
@@ -259,6 +261,7 @@ as $
   select coalesce(auth.jwt()->>'email','') = 'emmamaker659@gmail.com'
      and coalesce((auth.jwt()->>'email_verified')::boolean,false)
 $;
+revoke all on function public.is_juvyndiary_owner() from public, anon;
 grant execute on function public.is_juvyndiary_owner() to authenticated;
 
 -- QR codes should contain only qr_token (or an app URL containing it), never email/password.
