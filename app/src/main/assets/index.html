@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8f2ec">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="JuvynDiary">
+  <meta name="description" content="JuvynDiary — 记录生活，珍藏爱情，留住人生。">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <title>JuvynDiary</title>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="app-header">
+      <div>
+        <p class="eyebrow">A LITTLE PLACE FOR YOUR MEMORIES</p>
+        <h1>JuvynDiary</h1>
+        <p class="subtitle">记录生活，珍藏爱情，留住人生。</p>
+      </div>
+      <span class="local-pill" id="storage-mode-label">本机日记</span>
+    </header>
+
+    <section class="account-panel panel" aria-labelledby="account-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">YOUR ACCOUNT</p><h2 id="account-title">账号与好友</h2></div>
+        <span id="account-state" class="local-pill">尚未连接</span>
+      </div>
+      <p id="backend-notice" class="hint">账号服务尚未配置。现在可以使用本机日记；配置安全后端后才能启用账号、好友和跨设备功能。</p>
+      <form id="auth-form">
+        <label class="field-label" for="auth-name">昵称（注册时填写）</label>
+        <input id="auth-name" type="text" maxlength="40" placeholder="你的昵称">
+        <label class="field-label" for="auth-email">邮箱</label>
+        <input id="auth-email" type="email" autocomplete="email" placeholder="name@example.com" required>
+        <label class="field-label" for="auth-password">密码</label>
+        <input id="auth-password" type="password" autocomplete="current-password" minlength="8" placeholder="至少 8 位" required>
+        <div class="auth-actions">
+          <button class="primary-button" type="submit" id="login-button">邮箱登录</button>
+          <button class="secondary-button" type="button" id="signup-button">注册账号</button>
+        </div>
+        <button type="button" class="secondary-button" id="guest-mode">游客使用（仅本机保存）</button>
+      </form>
+      <p class="hint">微信 / QQ 登录暂未接入；如果需要付费或无法免费接入，将保持关闭。</p>
+      <div id="signed-in-panel" hidden>
+        <p id="signed-in-email" class="hint"></p>
+        <p class="identity-line">专属数字编码：<strong id="user-code">—</strong></p>
+        <div id="qr-code" class="qr-code" aria-label="好友二维码"></div>
+        <p class="hint">二维码只包含随机身份标识，不包含邮箱或密码。</p>
+        <button type="button" class="text-button" id="logout-button">退出登录</button>
+      </div>
+      <div id="friend-tools" hidden>
+        <label class="field-label" for="friend-identity">通过数字编码或二维码身份添加好友</label>
+        <input id="friend-identity" placeholder="输入好友数字编码或扫码内容">
+        <div class="friend-actions"><button type="button" class="secondary-button" id="scan-friend-qr">扫描好友二维码</button><button type="button" class="secondary-button" id="add-friend-button">发送好友申请</button></div>
+        <video id="qr-video" playsinline muted hidden></video>
+        <canvas id="qr-canvas" hidden></canvas>
+        <div id="friend-request-list" class="friend-request-list"></div>
+      </div>
+    </section>
+
+    <section class="editor panel" aria-labelledby="editor-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">YOUR MOMENT</p>
+          <h2 id="editor-title">写下今天</h2>
+        </div>
+        <span id="today-label" class="date-label"></span>
+      </div>
+
+      <form id="entry-form">
+        <label class="field-label" for="entry-title">标题</label>
+        <input id="entry-title" name="title" maxlength="80" placeholder="给今天取个名字" autocomplete="off">
+
+        <label class="field-label" for="entry-body">日记内容</label>
+        <textarea id="entry-body" name="body" rows="5" placeholder="此刻的心情、发生的故事……"></textarea>
+
+        <label class="field-label" for="entry-visibility">发布范围</label>
+        <select id="entry-visibility" name="visibility"><option value="private">仅自己可见（保存在本机）</option><option value="public">公开发布（审核通过后展示）</option></select>
+
+        <label class="field-label" for="entry-tags">自定义标签</label>
+        <input id="entry-tags" name="tags" placeholder="例如：旅行, 开心, 纪念日">
+        <p class="hint">多个标签请用逗号分隔。</p>
+
+        <label class="field-label" for="entry-photo">添加照片</label>
+        <input id="entry-photo" name="photo" type="file" accept="image/*">\n        <p class="hint">选择照片时会打开手机系统的照片选择器；只会使用你主动选择的照片，不会读取整个相册。</p>
+        <div id="photo-preview" class="photo-preview" hidden>
+          <img id="preview-image" alt="所选照片预览">
+          <button id="remove-photo" class="text-button" type="button">移除照片</button>
+        </div>
+
+        <div class="notice">
+          <strong>隐私说明</strong>
+          <p>未配置账号后端时，日记只保存在这台设备。配置并登录账号后，新保存的日记会尝试同步到云端；以前的游客日记不会自动上传。私密记录仅账号本人可见。公开日记需经过管理员审核通过后才会出现在广场；审核前不会被他人发现。请先完成双账号隐私测试，再保存真实私密内容。</p>
+        </div>
+
+        <button class="primary-button" type="submit" id="save-button">保存日记</button>
+        <button class="text-button cancel-button" type="button" id="cancel-edit" hidden>取消编辑</button>
+      </form>
+    </section>
+
+    <section class="entries-section" aria-labelledby="entries-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">YOUR COLLECTION</p>
+          <h2 id="entries-title">我的记录</h2>
+        </div>
+        <span id="entry-count" class="count-label">0 篇</span>
+      </div>
+      <div class="backup-tools"><button type="button" class="secondary-button" id="export-backup">导出日记备份</button><label class="secondary-button import-label" for="import-backup">导入备份<input id="import-backup" type="file" accept="application/json,.json" hidden></label></div>
+      <div id="tag-filters" class="tag-filters" aria-label="标签筛选"></div>
+      <div id="entries-list" class="entries-list" aria-live="polite"></div>
+      <p id="empty-state" class="empty-state">还没有日记。写下第一篇，留住此刻吧。</p>
+    </section>
+
+
+    <section class="entries-section" aria-labelledby="square-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">COMMUNITY MOMENTS</p><h2 id="square-title">日记广场</h2></div>
+        <span class="count-label" id="square-count">公开日记</span>
+      </div>
+      <p class="hint">这里只展示作者主动公开的日记。私密日记不会出现在这里。</p>
+      <div id="square-list" class="entries-list" aria-live="polite"></div>
+      <p id="square-empty" class="empty-state">登录并连接云端后，这里会展示公开日记。</p>
+    </section>
+
+    <section id="admin-moderation-panel" class="panel" aria-labelledby="admin-moderation-title" hidden>
+      <div class="section-heading">
+        <div><p class="eyebrow">TRUST & SAFETY</p><h2 id="admin-moderation-title">公开内容审核</h2></div>
+        <span class="local-pill">管理员</span>
+      </div>
+      <p class="hint">这里只显示被举报的公开日记。私密日记不在审核队列中。</p>
+      <div id="admin-moderation-list" class="entries-list"></div>
+      <p id="admin-moderation-empty" class="empty-state">目前没有待处理举报。</p>
+      <div class="section-heading"><h3>待发布公开日记审核</h3></div>
+      <p class="hint">新发布或修改过的公开日记，在审核通过前不会出现在广场或分享链接中。</p>
+      <div id="admin-pending-list" class="entries-list"></div>
+      <p id="admin-pending-empty" class="empty-state">目前没有待审核的公开日记。</p>
+      <div class="section-heading"><h3>账号安全记录</h3></div>
+      <p class="hint">仅显示用户数字编码、成功登录事件和时间；不包含密码、邮箱、令牌或私密日记。</p>
+      <div id="admin-security-list" class="entries-list"></div>
+      <p id="admin-security-empty" class="empty-state">暂无安全记录。</p>
+    </section>
+
+    <footer class="app-footer">
+      <p>JuvynDiary · 每一段日子，都值得被珍藏。</p>
+      <p id="install-help">可通过浏览器菜单添加到手机主屏幕。</p>
+    </footer>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+  <script src="./config.js" defer></script>
+  <script src="./app.js" defer></script>
+  <script src="./auth.js" defer></script>
+</body>
+</html>
