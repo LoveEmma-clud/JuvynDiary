@@ -339,7 +339,10 @@ async function refreshSquare(){
     });
     const share=document.createElement("button");share.type="button";share.textContent="分享";
     share.addEventListener("click",async()=>{
-      const url=new URL(location.href);url.searchParams.set("entry",row.id);
+      const shareBase=location.hostname==="appassets.androidplatform.net"
+        ? (window.JUVYN_SUPABASE_CONFIG?.publicAppUrl||location.href)
+        : location.href;
+      const url=new URL(shareBase);url.searchParams.set("entry",row.id);
       const shareData={title:row.title||"JuvynDiary 公开日记",text:row.body||"看看这篇公开日记",url:url.toString()};
       try{if(navigator.share)await navigator.share(shareData);else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url.toString());alert("公开日记链接已复制。");}else{prompt("复制公开日记链接",url.toString());}}
       catch(error){if(error.name!=="AbortError")alert("分享失败，请重试。");}
