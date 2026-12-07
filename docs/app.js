@@ -316,7 +316,7 @@ function formatCommentTime(value){
 
 async function renderDiaryComments(container,entryId,client){
   const {data:comments,error}=await client.from("public_diary_comments")
-    .select("id,entry_id,parent_comment_id,content,created_at,deleted_at")
+    .select("id,entry_id,parent_comment_id,content,created_at,deleted_at,is_mine")
     .eq("entry_id",entryId).order("created_at",{ascending:true}).limit(200);
   if(error){const note=document.createElement("p");note.className="hint";note.textContent="评论暂时无法加载。";container.append(note);return;}
   const list=document.createElement("div");list.className="comment-list";
@@ -356,6 +356,16 @@ async function renderDiaryComments(container,entryId,client){
         node.append(formEl);input.focus();
       });
       node.append(reply);
+      if(item.is_mine){
+        const remove=document.createElement("button");remove.type="button";remove.className="comment-reply-button";remove.textContent="删除";
+        remove.addEventListener("click",async()=>{
+          if(!confirm("确定删除这条评论吗？"))return;
+          remove.disabled=true;
+          try{const {error}=await client.from("diary_comments").update({deleted_at:new Date().toISOString()}).eq("id",item.id).eq("user_id",currentUserId);if(error)throw error;await refreshSquare();}
+          catch(err){alert("删除失败："+err.message);remove.disabled=false;}
+        });
+        node.append(remove);
+      }
     }
     const children=byParent.get(item.id)||[];
     if(children.length){
@@ -369,6 +379,20 @@ async function renderDiaryComments(container,entryId,client){
   if(!comments?.length){const empty=document.createElement("p");empty.className="hint";empty.textContent="还没有评论，来留下第一条友善的留言吧。";list.append(empty);}
   container.append(list);
 }
+
+
+const markAllMessagesButton=document.querySelector("#mark-all-messages-read");
+if(markAllMessagesButton)markAllMessagesButton.addEventListener("click",async()=>{
+  const client=window.JUVYN_SUPABASE_CLIENT;
+  if(!client||!currentUserId||guestBrowseMode)return;
+  markAllMessagesButton.disabled=true;
+  try{
+    const {error}=await client.from("user_notifications").update({read_at:new Date().toISOString()}).eq("recipient_id",currentUserId).is("read_at",null);
+    if(error)throw error;
+    await refreshMessages();
+  }catch(err){alert("标记已读失败："+err.message);}
+  finally{markAllMessagesButton.disabled=false;}
+});
 
 async function refreshMessages(){
   const client=window.JUVYN_SUPABASE_CLIENT;
