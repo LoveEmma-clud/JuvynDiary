@@ -46,6 +46,7 @@
         <div><p class="eyebrow">YOUR ACCOUNT</p><h2 id="account-title">账号与好友</h2></div>
         <span id="account-state" class="local-pill">尚未连接</span>
       </div>
+      <button type="button" id="back-to-welcome" class="text-button" hidden>← 返回身份选择</button>
       <p id="backend-notice" class="hint">账号服务尚未配置。现在可以使用本机日记；配置安全后端后才能启用账号、好友和跨设备功能。</p>
       <form id="auth-form">
         <label class="field-label" for="auth-name">昵称（注册时填写）</label>
@@ -206,8 +207,22 @@
       function enterMain(tab) {
         gate.hidden = true;
         app.hidden = false;
+        app.removeAttribute("data-entry-mode");
         nav.hidden = false;
+        document.querySelector("#back-to-welcome").hidden = true;
         activateTab(tab);
+      }
+      function enterAuth() {
+        gate.hidden = true;
+        app.hidden = false;
+        app.dataset.entryMode = "auth";
+        nav.hidden = true;
+        panels.forEach(panel => panel.toggleAttribute("data-tab-active", panel.classList.contains("account-panel")));
+        authForm.hidden = false;
+        document.querySelector("#auth-name").hidden = false;
+        document.querySelector('label[for="auth-name"]').hidden = false;
+        document.querySelector("#back-to-welcome").hidden = false;
+        document.querySelector("#auth-email").focus({preventScroll:true});
       }
       document.querySelectorAll("[data-entry-choice]").forEach(button => {
         button.addEventListener("click", () => {
@@ -217,19 +232,23 @@
             document.querySelector("#guest-mode").click();
             return;
           }
-          enterMain("mine");
-          authForm.hidden = false;
-          document.querySelector("#auth-name").hidden = false;
-          document.querySelector('label[for="auth-name"]').hidden = false;
+          enterAuth();
+          document.querySelector("#account-title").textContent = choice === "register" ? "创建账号" : "登录账号";
           document.querySelector("#auth-password").autocomplete = choice === "register" ? "new-password" : "current-password";
-          document.querySelector("#account-title").textContent = choice === "register" ? "创建账号（也可切换登录）" : "登录账号（也可注册）";
-          document.querySelector("#auth-email").focus({preventScroll:true});
+          document.querySelector("#login-button").hidden = choice === "register";
+          document.querySelector("#signup-button").hidden = choice === "login";
         });
+      });
+      document.querySelector("#back-to-welcome").addEventListener("click", () => {
+        app.hidden = true;
+        app.removeAttribute("data-entry-mode");
+        gate.hidden = false;
       });
       tabs.forEach(tab => tab.addEventListener("click", () => activateTab(tab.dataset.tabTarget)));
       window.addEventListener("juvyn:authenticated", () => enterMain("write"));
       window.addEventListener("juvyn:signed-out", () => {
         app.hidden = true;
+        app.removeAttribute("data-entry-mode");
         nav.hidden = true;
         gate.hidden = false;
       });
