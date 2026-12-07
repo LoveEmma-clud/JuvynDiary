@@ -146,6 +146,8 @@ assert.match(html, /id="message-unread-badge"/);
 assert.match(html, /id="mark-all-messages-read"/);
 assert.match(styles, /\\.comment-highlight/);
 assert.match(styles, /\\.message-unread/);
+assert.match(app, /depth===0/);
+assert.match(styles, /grid-template-columns:repeat\\(4,1fr\\)/);
 
 // Android's bundled web app must stay byte-for-byte aligned with the PWA sources.
 assert.equal(fs.readFileSync("app/src/main/assets/index.html", "utf8"), html);
