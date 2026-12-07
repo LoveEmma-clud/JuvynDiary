@@ -128,7 +128,7 @@ function render(){
     if(entry.photo instanceof Blob||entry.photoUrl){const image=document.createElement("img");image.className="entry-photo";image.alt="日记照片";image.src=entry.photo instanceof Blob?URL.createObjectURL(entry.photo):entry.photoUrl;card.append(image);}
     if(entry.tags.length){const tagRow=document.createElement("div");tagRow.className="entry-tags";entry.tags.forEach(tag=>tagRow.append(makeTag(tag)));card.append(tagRow);}
     const visibility=document.createElement("div");visibility.className="entry-meta";visibility.textContent=entry.visibility==="public"?(entry.moderationStatus==="pending"?"公开审核中":entry.moderationStatus==="hidden"?"审核未通过/已隐藏":"公开发布"):"仅自己可见";card.append(visibility);
-    const canManage=currentUserId?entry.ownerId===currentUserId:!entry.ownerId;
+    const canManage=!!currentUserId&&!guestBrowseMode&&entry.ownerId===currentUserId;
     if(canManage){
       const actions=document.createElement("div");actions.className="entry-actions";
       const edit=document.createElement("button");edit.textContent="编辑";edit.addEventListener("click",()=>editEntry(entry.id));
@@ -145,7 +145,13 @@ function render(){
   });
 }
 async function refreshEntries(){
-  const local=(await readAll()).filter(item=>(item.ownerId||null)===(currentUserId||null));
+  if(guestBrowseMode||!currentUserId){
+    entries=[];
+    updateVisibilityControl();
+    render();
+    return;
+  }
+  const local=(await readAll()).filter(item=>item.ownerId===currentUserId);
   entries=local;
   const client=window.JUVYN_SUPABASE_CLIENT;
   if(client&&currentUserId){
@@ -223,6 +229,7 @@ refreshEntries().catch(error=>{console.error(error);emptyState.textContent="无�
 window.addEventListener("juvyn:guest-mode",()=>{
   guestBrowseMode=true;
   currentUserId=null;
+  refreshEntries().catch(console.error);
   refreshSquare().catch(console.error);
 });
 window.addEventListener("juvyn:authenticated",()=>{
@@ -240,6 +247,7 @@ if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.se
 
 // Backups are user-controlled files; nothing is uploaded.
 document.querySelector("#export-backup").addEventListener("click",async()=>{
+  if(guestBrowseMode||!currentUserId){alert("请登录账号后再管理个人日记备份。");return;}
   try{
     const all=(await readAll()).filter(entry=>(entry.ownerId||null)===(currentUserId||null));
     const records=await Promise.all(all.map(async entry=>({
@@ -266,6 +274,7 @@ function dataUrlToBlob(data){
 }
 document.querySelector("#import-backup").addEventListener("change",async event=>{
   const file=event.target.files?.[0];event.target.value="";if(!file)return;
+  if(guestBrowseMode||!currentUserId){alert("请登录账号后再导入个人日记备份。");return;}
   try{
     const payload=JSON.parse(await file.text());
     if(payload.format!=="JuvynDiary backup"||payload.version!==1||!Array.isArray(payload.entries))throw new Error("Unsupported backup");
