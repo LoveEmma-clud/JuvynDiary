@@ -8,7 +8,8 @@ assert.match(schema, /alter table public\.diary_entries enable row level securit
 assert.match(schema, /create or replace view public\.public_diary_feed[\s\S]*?where visibility='public'/i);
 assert.match(schema, /grant select on public\.public_diary_feed to anon, authenticated/i);
 assert.match(schema, /revoke select on table public\.diary_entries from anon, authenticated/i);
-assert.match(schema, /create or replace function public\.get_my_diary_entries\(\)/i);
+assert.match(schema, /create (?:or replace )?function public\\.get_my_diary_entries\\(\\)/i);
+assert.match(schema, /moderation_status text\\s*\\)/i);
 assert.match(schema, /where auth\.uid\(\) is not null and d\.user_id=auth\.uid\(\)/i);
 assert.doesNotMatch(schema, /grant select(?: \([^)]*\))? on (?:table )?public\.diary_entries to anon/i);
 assert.match(schema, /alter table public\.diary_likes enable row level security/i);
