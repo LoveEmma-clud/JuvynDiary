@@ -661,3 +661,26 @@ alter table public.admin_audit_log add constraint admin_audit_log_action_check
     'view_security_events','view_moderation_queue','hide_public_diary','dismiss_report',
     'view_pending_public','approve_public_diary','reject_public_diary'
   ));
+
+
+-- Return each owner's own moderation state so the author can see pending/rejected status.
+drop function if exists public.get_my_diary_entries();
+create function public.get_my_diary_entries()
+returns table(
+  id uuid, title text, body text, tags text[], visibility text,
+  photo_path text, created_at timestamptz, updated_at timestamptz,
+  moderation_status text
+)
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select d.id,d.title,d.body,d.tags,d.visibility,d.photo_path,
+         d.created_at,d.updated_at,d.moderation_status
+  from public.diary_entries d
+  where auth.uid() is not null and d.user_id=auth.uid()
+  order by d.created_at desc
+$$;
+revoke all on function public.get_my_diary_entries() from public, anon;
+grant execute on function public.get_my_diary_entries() to authenticated;
