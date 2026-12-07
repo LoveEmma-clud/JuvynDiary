@@ -1,0 +1,186 @@
+-- JuvynDiary secure backend foundation for Supabase (PostgreSQL)
+-- Run in Supabase SQL Editor after creating a project. Never put service_role keys in the browser.
+
+create extension if not exists pgcrypto;
+
+create table if not exists public.user_profiles (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  display_name text not null default 'Juvyn',
+  user_code text not null unique,
+  qr_token uuid not null unique default gen_random_uuid(),
+  created_at timestamptz not null default now()
+);
+
+-- User code: registration date + a four-digit random suffix.
+-- If the day's 10,000 combinations are exhausted, use a longer random suffix.
+create or replace function public.make_user_code(p_user_id uuid)
+returns text
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  date_part text := to_char(current_timestamp at time zone 'UTC', 'YYYYMMDD');
+  candidate text;
+  attempt integer := 0;
+begin
+  perform pg_advisory_xact_lock(hashtext(date_part));
+  loop
+    if attempt < 100 then
+      candidate := date_part || lpad(floor(random() * 10000)::int::text, 4, '0');
+    else
+      candidate := date_part || lpad(floor(random() * 100000000)::bigint::text, 8, '0');
+    end if;
+    exit when not exists (select 1 from public.user_profiles where user_code = candidate);
+    attempt := attempt + 1;
+  end loop;
+  return candidate;
+end;
+$$;
+
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+begin
+  insert into public.user_profiles(user_id, display_name, user_code)
+  values (
+    new.id,
+    coalesce(nullif(new.raw_user_meta_data->>'display_name',''), split_part(coalesce(new.email,'Juvyn'), '@', 1)),
+    public.make_user_code(new.id)
+  )
+  on conflict (user_id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created_juvyndiary on auth.users;
+create trigger on_auth_user_created_juvyndiary
+after insert on auth.users
+for each row execute procedure public.handle_new_user();
+
+create table if not exists public.friend_requests (
+  id uuid primary key default gen_random_uuid(),
+  sender_id uuid not null references auth.users(id) on delete cascade,
+  receiver_id uuid not null references auth.users(id) on delete cascade,
+  status text not null default 'pending' check (status in ('pending','accepted','declined','cancelled')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  check (sender_id <> receiver_id),
+  unique(sender_id, receiver_id)
+);
+
+create table if not exists public.friendships (
+  user_low uuid not null references auth.users(id) on delete cascade,
+  user_high uuid not null references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key(user_low,user_high),
+  check(user_low < user_high)
+);
+
+create or replace function public.accept_friend_request(p_request_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare req public.friend_requests;
+begin
+  select * into req from public.friend_requests
+  where id = p_request_id and receiver_id = auth.uid() and status = 'pending'
+  for update;
+  if not found then raise exception 'Friend request not found or not permitted'; end if;
+  update public.friend_requests set status='accepted', updated_at=now() where id=p_request_id;
+  insert into public.friendships(user_low,user_high)
+  values (least(req.sender_id,req.receiver_id), greatest(req.sender_id,req.receiver_id))
+  on conflict do nothing;
+end;
+$$;
+
+create table if not exists public.diary_entries (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  title text not null default '',
+  body text not null default '',
+  tags text[] not null default '{}',
+  visibility text not null default 'private' check (visibility in ('private','public')),
+  photo_path text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists diary_entries_user_created_idx
+on public.diary_entries(user_id, created_at desc);
+create index if not exists diary_entries_public_created_idx
+on public.diary_entries(created_at desc) where visibility='public';
+
+alter table public.user_profiles enable row level security;
+alter table public.friend_requests enable row level security;
+alter table public.friendships enable row level security;
+alter table public.diary_entries enable row level security;
+
+drop policy if exists "profile read self or friends" on public.user_profiles;
+create policy "profile read self or friends" on public.user_profiles
+for select to authenticated
+using (
+  user_id = auth.uid()
+  or exists (
+    select 1 from public.friendships f
+    where (f.user_low=auth.uid() and f.user_high=user_profiles.user_id)
+       or (f.user_high=auth.uid() and f.user_low=user_profiles.user_id)
+  )
+);
+drop policy if exists "profile update own display name" on public.user_profiles;
+create policy "profile update own display name" on public.user_profiles
+for update to authenticated
+using (user_id=auth.uid())
+with check (user_id=auth.uid());
+
+drop policy if exists "friend request participant read" on public.friend_requests;
+create policy "friend request participant read" on public.friend_requests
+for select to authenticated
+using (sender_id=auth.uid() or receiver_id=auth.uid());
+drop policy if exists "friend request sender create" on public.friend_requests;
+create policy "friend request sender create" on public.friend_requests
+for insert to authenticated
+with check (sender_id=auth.uid() and status='pending');
+drop policy if exists "receiver updates request" on public.friend_requests;
+create policy "receiver updates request" on public.friend_requests
+for update to authenticated
+using (receiver_id=auth.uid() and status='pending')
+with check (receiver_id=auth.uid() and status in ('accepted','declined'));
+
+drop policy if exists "friendship participants read" on public.friendships;
+create policy "friendship participants read" on public.friendships
+for select to authenticated
+using (user_low=auth.uid() or user_high=auth.uid());
+
+drop policy if exists "read own or public diary entries" on public.diary_entries;
+create policy "read own or public diary entries" on public.diary_entries
+for select to authenticated
+using (user_id=auth.uid() or visibility='public');
+drop policy if exists "insert own diary entries" on public.diary_entries;
+create policy "insert own diary entries" on public.diary_entries
+for insert to authenticated
+with check (user_id=auth.uid());
+drop policy if exists "update own diary entries" on public.diary_entries;
+create policy "update own diary entries" on public.diary_entries
+for update to authenticated
+using (user_id=auth.uid())
+with check (user_id=auth.uid());
+drop policy if exists "delete own diary entries" on public.diary_entries;
+create policy "delete own diary entries" on public.diary_entries
+for delete to authenticated
+using (user_id=auth.uid());
+
+grant usage on schema public to authenticated;
+grant select, update on public.user_profiles to authenticated;
+grant select, insert, update on public.friend_requests to authenticated;
+grant select on public.friendships to authenticated;
+grant select, insert, update, delete on public.diary_entries to authenticated;
+grant execute on function public.accept_friend_request(uuid) to authenticated;
+
+-- QR codes should contain only qr_token (or an app URL containing it), never email/password.
+-- Admin email checks must be performed server-side; client-side checks are not security.
