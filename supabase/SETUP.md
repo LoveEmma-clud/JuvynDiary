@@ -60,7 +60,6 @@ Deploy `login-with-audit` and `submit-feedback` after applying the latest SQL sc
 - The security-event table has no direct browser read permission. The signed-in account can submit only its own successful-login event.
 - The owner-only RPC `get_admin_security_events` checks the confirmed owner email on the server and returns only the user's public JuvynDiary code, event type, and timestamp. It does not return email addresses, internal auth UUIDs, passwords, tokens, or diary content.
 - Every call to the administrator security-event query is written to `admin_audit_log`.
-- Failed login attempts are not copied into this custom table. Use Supabase Authentication's own security/audit facilities for provider-managed authentication diagnostics.
 - The web app includes an owner-only administrator screen for security events, pre-publication review, and reports. These controls remain unverified until the complete schema has been run successfully in Supabase and tested with both an owner account and a non-owner account.
 
 
