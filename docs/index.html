@@ -140,6 +140,7 @@
         <span class="count-label" id="square-count">公开日记</span>
       </div>
       <p class="hint">这里只展示作者主动公开的日记。私密日记不会出现在这里。</p>
+      <button type="button" id="exit-guest-mode" class="text-button" hidden>退出游客模式，返回身份选择</button>
       <div id="square-list" class="entries-list" aria-live="polite"></div>
       <p id="square-empty" class="empty-state">登录并连接云端后，这里会展示公开日记。</p>
     </section>
@@ -203,19 +204,28 @@
         panels.forEach(panel => panel.toggleAttribute("data-tab-active", panel.dataset.tabPanel === name));
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
+      const guestExit = document.querySelector("#exit-guest-mode");
+      function resetRestrictedVisibility() {
+        tabs.forEach(tab => { tab.hidden = false; });
+        panels.forEach(panel => { panel.hidden = false; });
+      }
       function enterMain(tab) {
+        resetRestrictedVisibility();
         gate.hidden = true;
         app.hidden = false;
         app.removeAttribute("data-entry-mode");
         nav.hidden = false;
+        guestExit.hidden = true;
         document.querySelector("#back-to-welcome").hidden = true;
         activateTab(tab);
       }
       function enterAuth() {
+        resetRestrictedVisibility();
         gate.hidden = true;
         app.hidden = false;
         app.dataset.entryMode = "auth";
         nav.hidden = true;
+        guestExit.hidden = true;
         panels.forEach(panel => panel.toggleAttribute("data-tab-active", panel.classList.contains("account-panel")));
         authForm.hidden = false;
         document.querySelector("#auth-name").hidden = false;
@@ -230,6 +240,7 @@
             enterMain("square");
             tabs.forEach(tab => { tab.hidden = tab.dataset.tabTarget !== "square"; });
             panels.forEach(panel => { panel.hidden = panel.dataset.tabPanel !== "square"; });
+            guestExit.hidden = false;
             window.dispatchEvent(new CustomEvent("juvyn:guest-mode"));
             return;
           }
@@ -245,6 +256,14 @@
       document.querySelector("#back-to-welcome").addEventListener("click", () => {
         app.hidden = true;
         app.removeAttribute("data-entry-mode");
+        gate.hidden = false;
+      });
+      guestExit.addEventListener("click", () => {
+        app.hidden = true;
+        app.removeAttribute("data-entry-mode");
+        nav.hidden = true;
+        guestExit.hidden = true;
+        resetRestrictedVisibility();
         gate.hidden = false;
       });
       tabs.forEach(tab => tab.addEventListener("click", () => activateTab(tab.dataset.tabTarget)));
