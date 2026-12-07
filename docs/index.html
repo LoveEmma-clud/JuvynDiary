@@ -25,7 +25,7 @@
       <span class="local-pill" id="storage-mode-label">本机日记</span>
     </header>
 
-    <section class="account-panel panel" aria-labelledby="account-title">
+    <section class="account-panel panel" data-tab-panel="mine" aria-labelledby="account-title">
       <div class="section-heading">
         <div><p class="eyebrow">YOUR ACCOUNT</p><h2 id="account-title">账号与好友</h2></div>
         <span id="account-state" class="local-pill">尚未连接</span>
@@ -62,7 +62,7 @@
       </div>
     </section>
 
-    <section class="editor panel" aria-labelledby="editor-title">
+    <section class="editor panel" data-tab-panel="write" aria-labelledby="editor-title">
       <div class="section-heading">
         <div>
           <p class="eyebrow">YOUR MOMENT</p>
@@ -103,7 +103,7 @@
       </form>
     </section>
 
-    <section class="entries-section" aria-labelledby="entries-title">
+    <section class="entries-section" data-tab-panel="mine" aria-labelledby="entries-title">
       <div class="section-heading">
         <div>
           <p class="eyebrow">YOUR COLLECTION</p>
@@ -118,7 +118,7 @@
     </section>
 
 
-    <section class="entries-section" aria-labelledby="square-title">
+    <section class="entries-section" data-tab-panel="square" aria-labelledby="square-title">
       <div class="section-heading">
         <div><p class="eyebrow">COMMUNITY MOMENTS</p><h2 id="square-title">日记广场</h2></div>
         <span class="count-label" id="square-count">公开日记</span>
@@ -128,7 +128,7 @@
       <p id="square-empty" class="empty-state">登录并连接云端后，这里会展示公开日记。</p>
     </section>
 
-    <section id="admin-moderation-panel" class="panel" aria-labelledby="admin-moderation-title" hidden>
+    <section id="admin-moderation-panel" class="panel" data-tab-panel="mine" aria-labelledby="admin-moderation-title" hidden>
       <div class="section-heading">
         <div><p class="eyebrow">TRUST & SAFETY</p><h2 id="admin-moderation-title">公开内容审核</h2></div>
         <span class="local-pill">管理员</span>
@@ -151,12 +151,43 @@
       <p id="install-help">可通过浏览器菜单添加到手机主屏幕。</p>
     </footer>
   </main>
+  <nav class="bottom-nav" aria-label="主导航">
+    <button class="nav-item" type="button" data-tab-target="square" aria-selected="false">
+      <span class="nav-icon" aria-hidden="true">▦</span><span>广场</span>
+    </button>
+    <button class="nav-item" type="button" data-tab-target="write" aria-selected="true">
+      <span class="nav-icon nav-write-icon" aria-hidden="true">＋</span><span>写日记</span>
+    </button>
+    <button class="nav-item" type="button" data-tab-target="mine" aria-selected="false">
+      <span class="nav-icon" aria-hidden="true">♡</span><span>我的</span>
+    </button>
+  </nav>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
   <script src="./config.js" defer></script>
   <script src="./app.js" defer></script>
   <script src="./auth.js" defer></script>
+  <script>
+    (() => {
+      const tabs = [...document.querySelectorAll("[data-tab-target]")];
+      const panels = [...document.querySelectorAll("[data-tab-panel]")];
+      function activateTab(name) {
+        document.body.dataset.activeTab = name;
+        tabs.forEach(tab => {
+          const active = tab.dataset.tabTarget === name;
+          tab.setAttribute("aria-selected", String(active));
+        });
+        panels.forEach(panel => {
+          const active = panel.dataset.tabPanel === name;
+          panel.toggleAttribute("data-tab-active", active);
+        });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      tabs.forEach(tab => tab.addEventListener("click", () => activateTab(tab.dataset.tabTarget)));
+      activateTab("write");
+    })();
+  </script>
   <script>
     if ("serviceWorker" in navigator && location.protocol === "https:" &&
         location.hostname !== "appassets.androidplatform.net") {
