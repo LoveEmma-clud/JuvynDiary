@@ -29,6 +29,11 @@ Deno.serve(async (request) => {
       body: JSON.stringify({ email, password })
     });
   } catch { return json(503, { error: "登录服务暂不可用，请稍后重试。" }); }
+  if (!authResponse.ok && authResponse.status !== 400 && authResponse.status !== 401) {
+    return json(authResponse.status === 429 ? 429 : 503, {
+      error: authResponse.status === 429 ? "尝试次数过多，请稍后再试。" : "登录服务暂不可用，请稍后重试。"
+    });
+  }
   if (!authResponse.ok) {
     try {
       await fetch(`${supabaseUrl}/rest/v1/rpc/record_failed_login`, {
