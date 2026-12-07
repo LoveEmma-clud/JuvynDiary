@@ -337,12 +337,14 @@
         gate.hidden = false;
       });
       tabs.forEach(tab => tab.addEventListener("click", () => activateTab(tab.dataset.tabTarget)));
-      window.addEventListener("juvyn:authenticated", () => {\n         delete document.body.dataset.guestMode;
+      window.addEventListener("juvyn:authenticated", () => {
+         delete document.body.dataset.guestMode;
          tabs.forEach(tab => { tab.hidden = false; });
          panels.forEach(panel => { panel.hidden = false; });
          enterMain("write");
        });
-      window.addEventListener("juvyn:signed-out", () => {\n        delete document.body.dataset.guestMode;
+      window.addEventListener("juvyn:signed-out", () => {
+        delete document.body.dataset.guestMode;
         app.hidden = true;
         app.removeAttribute("data-entry-mode");
         nav.hidden = true;
