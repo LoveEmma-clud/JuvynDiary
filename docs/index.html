@@ -157,6 +157,29 @@
       <p id="message-empty" class="empty-state">暂时没有新消息。</p>
     </section>
 
+    <section id="feedback-panel" class="panel" data-tab-panel="feedback" aria-labelledby="feedback-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">YOUR VOICE MATTERS</p><h2 id="feedback-title">意见与反馈</h2></div>
+        <span class="count-label">建议 / Bug</span>
+      </div>
+      <p class="hint">欢迎告诉我你的使用建议、遇到的问题或 Bug。请不要填写密码、验证码等敏感信息。</p>
+      <form id="feedback-form" class="feedback-form">
+        <label class="field-label" for="feedback-type">反馈类型</label>
+        <select id="feedback-type" required>
+          <option value="功能建议">功能建议</option><option value="问题反馈">使用问题</option><option value="Bug 报告">Bug 报告</option><option value="其他意见">其他意见</option>
+        </select>
+        <label class="field-label" for="feedback-title-input">标题</label>
+        <input id="feedback-title-input" maxlength="100" required placeholder="简单概括你的建议或问题">
+        <label class="field-label" for="feedback-detail">详细描述</label>
+        <textarea id="feedback-detail" rows="6" maxlength="5000" required placeholder="请描述操作步骤、实际表现，以及你期望的结果"></textarea>
+        <label class="field-label" for="feedback-contact">联系邮箱（选填）</label>
+        <input id="feedback-contact" type="email" maxlength="254" placeholder="方便我回复你">
+        <button class="primary-button" type="submit">通过邮件发送反馈</button>
+      </form>
+      <p class="hint">点击后会打开你设备上的邮件应用，并自动填写收件人和反馈内容；请在邮件应用中检查后点击“发送”。</p>
+      <p id="feedback-status" class="hint" role="status" aria-live="polite"></p>
+    </section>
+
     <section id="admin-moderation-panel" class="panel" data-tab-panel="mine" aria-labelledby="admin-moderation-title" hidden>
       <div class="section-heading">
         <div><p class="eyebrow">TRUST & SAFETY</p><h2 id="admin-moderation-title">公开内容审核</h2></div>
@@ -181,18 +204,11 @@
     </footer>
   </main>
   <nav class="bottom-nav" aria-label="主导航" hidden>
-    <button class="nav-item" type="button" data-tab-target="square" aria-selected="false">
-      <span class="nav-icon" aria-hidden="true">▦</span><span>广场</span>
-    </button>
-    <button class="nav-item" type="button" data-tab-target="write" aria-selected="true">
-      <span class="nav-icon nav-write-icon" aria-hidden="true">＋</span><span>写日记</span>
-    </button>
-    <button class="nav-item" type="button" data-tab-target="messages" aria-selected="false">
-      <span class="nav-icon" aria-hidden="true">✉</span><span>消息</span><span id="message-unread-badge" class="nav-badge" hidden>0</span>
-    </button>
-    <button class="nav-item" type="button" data-tab-target="mine" aria-selected="false">
-      <span class="nav-icon" aria-hidden="true">♡</span><span>我的</span>
-    </button>
+    <button class="nav-item" type="button" data-tab-target="square" aria-selected="false"><span class="nav-icon" aria-hidden="true">▦</span><span>广场</span></button>
+    <button class="nav-item" type="button" data-tab-target="messages" aria-selected="false"><span class="nav-icon" aria-hidden="true">✉</span><span>消息</span><span id="message-unread-badge" class="nav-badge" hidden>0</span></button>
+    <button class="nav-item" type="button" data-tab-target="write" aria-selected="true"><span class="nav-icon nav-write-icon" aria-hidden="true">＋</span><span>写日记</span></button>
+    <button class="nav-item" type="button" data-tab-target="feedback" aria-selected="false"><span class="nav-icon" aria-hidden="true">✎</span><span>意见</span></button>
+    <button class="nav-item" type="button" data-tab-target="mine" aria-selected="false"><span class="nav-icon" aria-hidden="true">♡</span><span>我的</span></button>
   </nav>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
@@ -223,6 +239,20 @@
         const tab = event.detail?.tab;
         if (!tabs.some(item => item.dataset.tabTarget === tab)) return;
         activateTab(tab);
+      });
+      const feedbackForm = document.querySelector("#feedback-form");
+      feedbackForm.addEventListener("submit", event => {
+        event.preventDefault();
+        const type = document.querySelector("#feedback-type").value;
+        const title = document.querySelector("#feedback-title-input").value.trim();
+        const detail = document.querySelector("#feedback-detail").value.trim();
+        const contact = document.querySelector("#feedback-contact").value.trim();
+        if (!title || !detail) return;
+        const subject = "[JuvynDiary] " + type + "：" + title;
+        const body = ["反馈类型：" + type, "标题：" + title, "", "详细描述：", detail, "", "联系邮箱：" + (contact || "未填写"), "", "—— 通过 JuvynDiary 意见反馈提交"].join("\n");
+        const mailto = "mailto:emmamaker659@gmail.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+        document.querySelector("#feedback-status").textContent = "正在打开邮件应用……";
+        window.location.href = mailto;
       });
       const guestExit = document.querySelector("#exit-guest-mode");
       function resetRestrictedVisibility() {
@@ -258,8 +288,8 @@
           const choice = button.dataset.entryChoice;
           if (choice === "guest") {
             enterMain("square");
-            tabs.forEach(tab => { tab.hidden = tab.dataset.tabTarget !== "square"; });
-            panels.forEach(panel => { panel.hidden = panel.dataset.tabPanel !== "square"; });
+            tabs.forEach(tab => { tab.hidden = !["square","feedback"].includes(tab.dataset.tabTarget); });
+            panels.forEach(panel => { panel.hidden = !["square","feedback"].includes(panel.dataset.tabPanel); });
             guestExit.hidden = false;
             window.dispatchEvent(new CustomEvent("juvyn:guest-mode"));
             return;
