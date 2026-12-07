@@ -30,6 +30,7 @@
   client = supabaseLib.createClient(config.url, config.anonKey);
 
   async function showProfile(user) {
+    if (currentUser?.id === user.id && !signedIn.hidden) return;
     currentUser = user;
     state.textContent = "已登录";
     form.hidden = true;
