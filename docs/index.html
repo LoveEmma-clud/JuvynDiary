@@ -79,7 +79,7 @@
         <textarea id="entry-body" name="body" rows="5" placeholder="此刻的心情、发生的故事……"></textarea>
 
         <label class="field-label" for="entry-visibility">发布范围</label>
-        <select id="entry-visibility" name="visibility"><option value="private">仅自己可见（保存在本机）</option><option value="public">公开发布（登录后上传到云端）</option></select>
+        <select id="entry-visibility" name="visibility"><option value="private">仅自己可见（保存在本机）</option><option value="public">公开发布（审核通过后展示）</option></select>
 
         <label class="field-label" for="entry-tags">自定义标签</label>
         <input id="entry-tags" name="tags" placeholder="例如：旅行, 开心, 纪念日">
@@ -94,7 +94,7 @@
 
         <div class="notice">
           <strong>隐私说明</strong>
-          <p>未配置账号后端时，日记只保存在这台设备。配置并登录账号后，新保存的日记会尝试同步到云端；以前的游客日记不会自动上传。私密记录仅账号本人可见，公开记录所有人都可以查看。请先完成双账号隐私测试，再保存真实私密内容。</p>
+          <p>未配置账号后端时，日记只保存在这台设备。配置并登录账号后，新保存的日记会尝试同步到云端；以前的游客日记不会自动上传。私密记录仅账号本人可见。公开日记需经过管理员审核通过后才会出现在广场；审核前不会被他人发现。请先完成双账号隐私测试，再保存真实私密内容。</p>
         </div>
 
         <button class="primary-button" type="submit" id="save-button">保存日记</button>
