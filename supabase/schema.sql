@@ -395,9 +395,9 @@ security definer
 set search_path = public, pg_temp
 as $$
   select d.id, count(l.user_id)
-  from public.diary_entries d
+  from public.public_diary_feed d
   left join public.diary_likes l on l.entry_id=d.id
-  where d.visibility='public' and d.moderation_status='visible'
+  where d.visibility='public'
     and d.id=any(p_entry_ids)
     and cardinality(coalesce(p_entry_ids, array[]::uuid[])) <= 50
   group by d.id
