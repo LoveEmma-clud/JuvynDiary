@@ -95,6 +95,6 @@ Deploy `login-with-audit` and `submit-feedback` after applying the latest SQL sc
 - 数据库只保留用户提交时间用于限频，不保存反馈正文；每个账号每小时最多 5 次。反馈正文会发给 Google Gemini 进行审核，并在通过后通过 Resend 邮件服务发送给管理员。不要在反馈里填写密码、验证码或其他敏感信息。
 - Gemini API 有可用的免费层，但额度和模型可用性会变化；Google 的免费层可能将提交内容用于改进其产品。若不接受这一数据处理条件，不要启用该 AI 审核服务。请查看 [Gemini API 定价与免费层](https://ai.google.dev/gemini-api/docs/pricing)。
 - Resend 当前免费层公布额度为每月 3,000 封、每日 100 封；需要设置可用发件人。请查看 [Resend 定价](https://resend.com/pricing)。免费额度、风控和发件人验证规则可能变化。
-- 部署步骤（项目 owner 执行）：安装/登录 Supabase CLI 并链接项目；执行 `supabase functions deploy submit-feedback`；在 Supabase Edge Function Secrets 中设置 `GEMINI_API_KEY`、`RESEND_API_KEY`、`FEEDBACK_FROM_EMAIL`。不要把这些值提交到 GitHub，也不要把 service_role key放入前端。Supabase 会自动提供函数所需的 `SUPABASE_URL` 和 `SUPABASE_ANON_KEY`。
+- 部署步骤（项目 owner 执行）：安装/登录 Supabase CLI 并链接项目；执行 `supabase functions deploy submit-feedback` 和 `supabase functions deploy login-with-audit`；在 Supabase Edge Function Secrets 中设置 `GEMINI_API_KEY`、`RESEND_API_KEY`、`FEEDBACK_FROM_EMAIL`。不要把这些值提交到 GitHub，也不要把 service_role key放入前端。Supabase 会自动提供函数所需的 `SUPABASE_URL` 和 `SUPABASE_ANON_KEY`。
 - `FEEDBACK_FROM_EMAIL` 必须是 Resend 允许使用的发件人；若使用自定义域名，需要先按 Resend 指引完成域名验证。未配置 secrets 或尚未部署函数时，界面会提示反馈服务暂不可用，不会假装发送成功。
 - 这项功能目前是代码实现，尚未连接真实 Supabase 项目、配置服务密钥或发送实测邮件；上线前必须测试：游客被拒绝、未登录令牌被拒绝、正常建议收到邮件、不良内容不发送、AI 故障时 fail closed、频率限制生效。
