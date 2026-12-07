@@ -1,2 +1,6 @@
 [functions.submit-feedback]
 verify_jwt = true
+
+
+[functions.login-with-audit]
+verify_jwt = false
