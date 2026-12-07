@@ -23,7 +23,7 @@
   if (!configured || !supabaseLib?.createClient) {
     state.textContent = "本机模式";
     message("账号后端尚未配置。请先按 supabase/SETUP.md 创建免费项目，并把项目 URL 与 anon/public key 填入 config.js。现在日记仍只保存在本机。");
-    form.querySelectorAll("input,button").forEach(el => el.disabled = true);
+    form.querySelectorAll("#auth-name,#auth-email,#auth-password,#login-button,#signup-button").forEach(el => el.disabled = true);
     return;
   }
 
