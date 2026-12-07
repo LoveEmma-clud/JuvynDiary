@@ -119,6 +119,34 @@ assert.ok(app.includes('if(guestBrowseMode||!currentUserId){alert("请登录账�
 assert.ok(app.includes('if(guestBrowseMode||!currentUserId){alert("请登录账号后再导入个人日记备份。");return;}'));
 assert.ok(app.includes('window.addEventListener("juvyn:guest-mode"'));
 
+// Comment, reply, relative-time, and notification requirements.
+assert.match(schema, /create table if not exists public\\.diary_comments/i);
+assert.match(schema, /create table if not exists public\\.user_notifications/i);
+assert.match(schema, /created_at timestamptz not null default now\\(\\)/i);
+assert.match(schema, /create or replace function public\\.validate_diary_comment\\(\\)/i);
+assert.match(schema, /new\\.created_at := now\\(\\)/i);
+assert.match(schema, /parent_entry <> new\\.entry_id/i);
+assert.match(schema, /create or replace function public\\.create_comment_notification\\(\\)/i);
+assert.match(schema, /recipient_id <> actor_id/i);
+assert.match(schema, /users read own notifications[\\s\\S]*?using\\(recipient_id=auth\\.uid\\(\\)\\)/i);
+assert.match(schema, /users mark own notifications read[\\s\\S]*?using\\(recipient_id=auth\\.uid\\(\\)\\)/i);
+assert.match(schema, /revoke all on public\\.user_notifications from anon, authenticated/i);
+assert.match(app, /function formatCommentTime\\(value\\)/);
+assert.match(app, /刚刚/);
+assert.match(app, /分钟前/);
+assert.match(app, /小时前/);
+assert.match(app, /昨天 /);
+assert.match(app, /mark-all-messages-read/);
+assert.match(app, /refreshMessages\\(\\)/);
+assert.match(app, /public_diary_comments/);
+assert.match(app, /parent_comment_id:item\\.id/);
+assert.match(app, /user_notifications/);
+assert.match(html, /id="messages-panel"/);
+assert.match(html, /id="message-unread-badge"/);
+assert.match(html, /id="mark-all-messages-read"/);
+assert.match(styles, /\\.comment-highlight/);
+assert.match(styles, /\\.message-unread/);
+
 // Android's bundled web app must stay byte-for-byte aligned with the PWA sources.
 assert.equal(fs.readFileSync("app/src/main/assets/index.html", "utf8"), html);
 assert.equal(fs.readFileSync("app/src/main/assets/auth.js", "utf8"), authSource);
