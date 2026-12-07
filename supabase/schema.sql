@@ -684,3 +684,12 @@ as $$
 $$;
 revoke all on function public.get_my_diary_entries() from public, anon;
 grant execute on function public.get_my_diary_entries() to authenticated;
+
+
+-- Prevent clients from setting or changing moderation_status directly.
+revoke insert, update on public.diary_entries from authenticated;
+grant insert (id,user_id,title,body,tags,visibility,photo_path,created_at,updated_at)
+  on public.diary_entries to authenticated;
+grant update (id,user_id,title,body,tags,visibility,photo_path,created_at,updated_at)
+  on public.diary_entries to authenticated;
+grant delete on public.diary_entries to authenticated;
