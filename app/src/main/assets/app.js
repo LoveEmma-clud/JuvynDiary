@@ -39,19 +39,6 @@ function updateVisibilityControl(){
 }
 
 document.querySelector("#today-label").textContent = new Intl.DateTimeFormat("zh-CN",{dateStyle:"medium"}).format(new Date());
-document.querySelector("#guest-mode").addEventListener("click",async()=>{
-  const client=window.JUVYN_SUPABASE_CLIENT;
-  if(currentUserId&&client){
-    if(!confirm("切换到游客模式会退出当前账号，但不会删除账号云端日记。继续吗？"))return;
-    const {error}=await client.auth.signOut();
-    if(error){alert("退出账号失败："+error.message);return;}
-  }else{
-    document.querySelector("#account-state").textContent="游客模式";
-    document.querySelector("#backend-notice").textContent="游客模式已开启。日记只保存在这台设备的浏览器中，不会同步到其他设备。";
-    document.querySelector("#editor-title").scrollIntoView({behavior:"smooth",block:"start"});
-  }
-});
-
 function openDatabase(){
   return new Promise((resolve,reject)=>{
     const request=indexedDB.open(DB_NAME,DB_VERSION);
