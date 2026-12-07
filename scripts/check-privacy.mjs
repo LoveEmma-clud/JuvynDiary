@@ -19,6 +19,7 @@ assert.match(schema, /create or replace function public\.get_public_diary_like_c
 assert.match(schema, /d\.visibility='public'[\s\S]*?cardinality\(coalesce\(p_entry_ids, array\[\]::uuid\[\]\)\) <= 50/i);
 assert.match(schema, /from public\.public_diary_feed d where d\.photo_path=storage\.objects\.name/i);
 
+assert.match(app, /rpc\("get_my_diary_entries"\)/);
 assert.match(app, /from\("public_diary_feed"\)/);
 assert.match(app, /\.eq\("visibility","public"\)/);
 assert.doesNotMatch(app, /select\("id,user_id,title,body,tags,created_at,photo_path"\)/);
