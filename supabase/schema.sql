@@ -453,3 +453,120 @@ end;
 $$;
 revoke all on function public.get_admin_security_events(integer) from public, anon;
 grant execute on function public.get_admin_security_events(integer) to authenticated;
+
+
+-- Public-content moderation: reports can target public posts only.
+alter table public.diary_entries
+  add column if not exists moderation_status text not null default 'visible'
+  check (moderation_status in ('visible','hidden'));
+create index if not exists diary_entries_moderation_idx
+  on public.diary_entries(moderation_status, created_at desc)
+  where visibility='public';
+
+create or replace view public.public_diary_feed
+with (security_barrier = true)
+as
+select id, title, body, tags, visibility, created_at, photo_path
+from public.diary_entries
+where visibility='public' and moderation_status='visible';
+grant select on public.public_diary_feed to anon, authenticated;
+
+create table if not exists public.diary_reports (
+  id bigint generated always as identity primary key,
+  reporter_id uuid not null references auth.users(id) on delete cascade,
+  entry_id uuid not null references public.diary_entries(id) on delete cascade,
+  reason text not null check (reason in ('illegal_content','harassment','threats','spam','privacy_violation','other')),
+  details text not null default '' check (char_length(details) <= 500),
+  status text not null default 'pending' check (status in ('pending','reviewed','dismissed','actioned')),
+  created_at timestamptz not null default now(),
+  reviewed_at timestamptz,
+  unique(reporter_id, entry_id)
+);
+create index if not exists diary_reports_pending_idx
+  on public.diary_reports(status, created_at desc);
+alter table public.diary_reports enable row level security;
+revoke all on public.diary_reports from anon, authenticated;
+
+create or replace function public.submit_diary_report(
+  p_entry_id uuid, p_reason text, p_details text default ''
+)
+returns void
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+begin
+  if auth.uid() is null then raise exception 'Authentication required'; end if;
+  if p_reason not in ('illegal_content','harassment','threats','spam','privacy_violation','other') then
+    raise exception 'Invalid report reason';
+  end if;
+  if char_length(coalesce(p_details,'')) > 500 then raise exception 'Report details too long'; end if;
+  if not exists (
+    select 1 from public.diary_entries d
+    where d.id=p_entry_id and d.visibility='public' and d.moderation_status='visible'
+  ) then raise exception 'This public diary is unavailable'; end if;
+  insert into public.diary_reports(reporter_id,entry_id,reason,details)
+  values(auth.uid(),p_entry_id,p_reason,coalesce(p_details,''))
+  on conflict(reporter_id,entry_id) do update
+    set reason=excluded.reason, details=excluded.details, status='pending',
+        created_at=now(), reviewed_at=null;
+end;
+$$;
+revoke all on function public.submit_diary_report(uuid,text,text) from public, anon;
+grant execute on function public.submit_diary_report(uuid,text,text) to authenticated;
+
+create or replace function public.get_admin_moderation_queue(p_limit integer default 50)
+returns table(
+  report_id bigint, entry_id uuid, report_reason text, report_details text,
+  report_time timestamptz, diary_title text, diary_body text, diary_time timestamptz
+)
+language plpgsql
+volatile
+security definer
+set search_path = public, pg_temp
+as $$
+begin
+  if not public.is_juvyndiary_owner() then raise exception 'Administrator access required'; end if;
+  insert into public.admin_audit_log(admin_user_id,action)
+  values(auth.uid(),'view_moderation_queue');
+  return query
+    select r.id, d.id, r.reason, r.details, r.created_at, d.title, d.body, d.created_at
+    from public.diary_reports r
+    join public.diary_entries d on d.id=r.entry_id
+    where r.status='pending' and d.visibility='public'
+    order by r.created_at asc
+    limit greatest(1,least(coalesce(p_limit,50),100));
+end;
+$$;
+revoke all on function public.get_admin_moderation_queue(integer) from public, anon;
+grant execute on function public.get_admin_moderation_queue(integer) to authenticated;
+
+create or replace function public.resolve_diary_report(p_report_id bigint,p_action text)
+returns void
+language plpgsql
+volatile
+security definer
+set search_path = public, pg_temp
+as $$
+declare target_entry uuid;
+begin
+  if not public.is_juvyndiary_owner() then raise exception 'Administrator access required'; end if;
+  if p_action not in ('dismiss','hide') then raise exception 'Invalid moderation action'; end if;
+  select entry_id into target_entry from public.diary_reports
+    where id=p_report_id and status='pending' for update;
+  if target_entry is null then raise exception 'Report not found or already reviewed'; end if;
+  if p_action='hide' then
+    update public.diary_entries set moderation_status='hidden', updated_at=now()
+    where id=target_entry and visibility='public';
+    update public.diary_reports set status='actioned',reviewed_at=now()
+      where entry_id=target_entry and status='pending';
+  else
+    update public.diary_reports set status='dismissed',reviewed_at=now()
+      where id=p_report_id;
+  end if;
+  insert into public.admin_audit_log(admin_user_id,action)
+  values(auth.uid(),case when p_action='hide' then 'hide_public_diary' else 'dismiss_report' end);
+end;
+$$;
+revoke all on function public.resolve_diary_report(bigint,text) from public, anon;
+grant execute on function public.resolve_diary_report(bigint,text) to authenticated;
