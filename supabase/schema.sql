@@ -214,10 +214,12 @@ where visibility='public';
 grant select on public.public_diary_feed to anon, authenticated;
 
 -- Authenticated users retrieve only their own diary rows through this narrow RPC.
-create or replace function public.get_my_diary_entries()
+drop function if exists public.get_my_diary_entries();
+create function public.get_my_diary_entries()
 returns table(
   id uuid, title text, body text, tags text[], visibility text,
-  photo_path text, created_at timestamptz, updated_at timestamptz
+  photo_path text, created_at timestamptz, updated_at timestamptz,
+  moderation_status text
 )
 language sql
 stable
@@ -225,7 +227,7 @@ security definer
 set search_path = public, pg_temp
 as $$
   select d.id, d.title, d.body, d.tags, d.visibility,
-         d.photo_path, d.created_at, d.updated_at
+         d.photo_path, d.created_at, d.updated_at, d.moderation_status
   from public.diary_entries d
   where auth.uid() is not null and d.user_id=auth.uid()
   order by d.created_at desc
