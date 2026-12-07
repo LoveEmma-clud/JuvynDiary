@@ -142,13 +142,17 @@ assert.match(app, /public_diary_comments/);
 assert.match(app, /parent_comment_id:item\.id/);
 assert.match(app, /user_notifications/);
 assert.match(html, /id="messages-panel"/);
-assert.equal((html.match(/class="nav-item"/g)||[]).length, 4);
+assert.equal((html.match(/class="nav-item"/g)||[]).length, 5);
+assert.match(html, /data-tab-target="feedback"/);
+assert.match(html, /id="feedback-form"/);
+assert.match(html, /mailto:emmamaker659@gmail.com/);
+assert.match(styles, /data-tab-target="feedback"\]\{grid-column:4\}/);
 assert.match(html, /id="message-unread-badge"/);
 assert.match(html, /id="mark-all-messages-read"/);
 assert.match(styles, /\.comment-highlight/);
 assert.match(styles, /\.message-unread/);
 assert.match(app, /depth===0/);
-assert.match(styles, /grid-template-columns:repeat\(4,(?:1fr|minmax\(0,1fr\))\)/);
+assert.match(styles, /grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
 
 // Android's bundled web app must stay byte-for-byte aligned with the PWA sources.
 assert.equal(fs.readFileSync("app/src/main/assets/index.html", "utf8"), html);
