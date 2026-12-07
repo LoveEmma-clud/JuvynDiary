@@ -227,3 +227,8 @@ assert.ok(supabaseConfig.includes("verify_jwt = false"));
 assert.match(html, /登录成功\/失败事件和时间/);
 
 assert.match(app, /event\.event_type==="login_failure"\?"登录失败"/);
+
+assert.match(feedbackFunction, /AbortSignal\.timeout\(20000\)/);
+assert.match(feedbackFunction, /AbortSignal\.timeout\(15000\)/);
+assert.match(feedbackFunction, /catch \{\s*return json\(503, \{ error: "AI 审核服务暂不可用/);
+assert.match(feedbackFunction, /catch \{\s*return json\(502, \{ error: "邮件发送暂时失败/);
