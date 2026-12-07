@@ -228,6 +228,25 @@ begin
   limit 1;
   if target_id is null then raise exception 'No matching JuvynDiary account'; end if;
   if target_id = auth.uid() then raise exception 'Cannot add yourself'; end if;
+  if exists (
+    select 1 from public.friendships
+    where user_low = least(auth.uid(), target_id)
+      and user_high = greatest(auth.uid(), target_id)
+  ) then
+    raise exception 'Already friends';
+  end if;
+  if exists (
+    select 1 from public.friend_requests
+    where sender_id = auth.uid() and receiver_id = target_id and status = 'pending'
+  ) then
+    raise exception 'Friend request already sent';
+  end if;
+  if exists (
+    select 1 from public.friend_requests
+    where sender_id = target_id and receiver_id = auth.uid() and status = 'pending'
+  ) then
+    raise exception 'This user has already sent you a request; check incoming requests';
+  end if;
   insert into public.friend_requests(sender_id, receiver_id, status)
   values(auth.uid(), target_id, 'pending')
   on conflict(sender_id, receiver_id) do update
