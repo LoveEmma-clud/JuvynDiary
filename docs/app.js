@@ -398,6 +398,32 @@ async function refreshAdminModeration(){
       dismiss.addEventListener("click",()=>resolve("dismiss",dismiss));
       actions.append(hide,dismiss);card.append(heading,reason,body,detail,actions);adminList.append(card);
     }
+    const pendingList=document.querySelector("#admin-pending-list");
+    const pendingEmpty=document.querySelector("#admin-pending-empty");
+    const {data:pending,error:pendingError}=await client.rpc("get_admin_pending_public_entries",{p_limit:50});
+    if(pendingError)throw pendingError;
+    pendingList.replaceChildren();
+    pendingEmpty.hidden=!!pending?.length;
+    for(const item of pending||[]){
+      const card=document.createElement("article");card.className="entry-card";
+      const heading=document.createElement("h3");heading.textContent=item.diary_title||"无标题公开日记";
+      const body=document.createElement("p");body.className="entry-body";body.textContent=item.diary_body||"（无正文）";
+      const time=document.createElement("p");time.className="hint";time.textContent="提交时间："+formatDate(item.diary_time);
+      const actions=document.createElement("div");actions.className="entry-actions";
+      const approve=document.createElement("button");approve.type="button";approve.textContent="审核通过并公开";
+      const reject=document.createElement("button");reject.type="button";reject.textContent="拒绝并隐藏";
+      async function review(action,button){
+        button.disabled=true;
+        try{
+          const {error}=await client.rpc("resolve_public_diary_review",{p_entry_id:item.entry_id,p_action:action});
+          if(error)throw error;
+          await refreshAdminModeration();await refreshSquare();
+        }catch(error){alert("审核操作失败："+error.message);button.disabled=false;}
+      }
+      approve.addEventListener("click",()=>review("approve",approve));
+      reject.addEventListener("click",()=>review("reject",reject));
+      actions.append(approve,reject);card.append(heading,body,time,actions);pendingList.append(card);
+    }
     const securityList=document.querySelector("#admin-security-list");
     const securityEmpty=document.querySelector("#admin-security-empty");
     const {data:events,error:eventsError}=await client.rpc("get_admin_security_events",{p_limit:100});
