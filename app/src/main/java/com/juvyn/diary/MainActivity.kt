@@ -50,7 +50,7 @@ class MainActivity : Activity() {
                         addCategory(Intent.CATEGORY_OPENABLE)
                         type = "image/*"
                     }
-                    startActivityForResult(Intent.createChooser(intent, "选择日记照片"), fileRequestCode)
+                    startActivityForResult(Intent.createChooser(intent, "选择图片"), fileRequestCode)
                     return true
                 }
 
