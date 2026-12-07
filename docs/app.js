@@ -397,6 +397,18 @@ async function refreshAdminModeration(){
       dismiss.addEventListener("click",()=>resolve("dismiss",dismiss));
       actions.append(hide,dismiss);card.append(heading,reason,body,detail,actions);adminList.append(card);
     }
+    const securityList=document.querySelector("#admin-security-list");
+    const securityEmpty=document.querySelector("#admin-security-empty");
+    const {data:events,error:eventsError}=await client.rpc("get_admin_security_events",{p_limit:100});
+    if(eventsError)throw eventsError;
+    securityList.replaceChildren();
+    securityEmpty.hidden=!!events?.length;
+    for(const event of events||[]){
+      const row=document.createElement("article");row.className="entry-card";
+      const label=document.createElement("p");label.textContent=event.user_code+" · "+(event.event_type==="login_success"?"登录成功":"安全事件");
+      const time=document.createElement("p");time.className="hint";time.textContent=formatDate(event.occurred_at);
+      row.append(label,time);securityList.append(row);
+    }
   }catch(error){adminPanel.hidden=true;console.warn("Admin moderation unavailable:",error);}
 }
 window.addEventListener("juvyn:auth-changed",()=>refreshAdminModeration());
