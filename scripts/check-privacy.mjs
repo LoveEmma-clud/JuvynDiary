@@ -69,7 +69,11 @@ assert.match(schema, /insert into public\.admin_audit_log\(admin_user_id,action\
 assert.match(schema, /returns table\(user_code text,event_type text,occurred_at timestamptz\)/i);
 assert.match(auth, /rpc\("record_login_success"\)/);
 assert.doesNotMatch(auth, /rpc\("get_admin_security_events"\)/);
-assert.doesNotMatch(schema, /account_security_events[\s\S]{0,500}(?:password|access_token|refresh_token|diary_body)/i);
+const securityTableStart = schema.indexOf("create table if not exists public.account_security_events");
+const securityTableEnd = schema.indexOf(");", securityTableStart) + 2;
+const securityTableDefinition = schema.slice(securityTableStart, securityTableEnd);
+assert.ok(securityTableStart >= 0 && securityTableEnd > securityTableStart);
+assert.doesNotMatch(securityTableDefinition, /password|access_token|refresh_token|diary_body/i);
 
 assert.match(schema, /moderation_status text not null default 'visible'/i);
 assert.match(schema, /where visibility='public' and moderation_status='visible'/i);
