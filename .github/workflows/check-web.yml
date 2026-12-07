@@ -1,0 +1,23 @@
+name: Check JuvynDiary web app
+on:
+  pull_request:
+    branches: [ "main" ]
+  push:
+    branches: [ "main", "feature/pwa-foundation" ]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: node --check docs/app.js && node --check docs/sw.js
+      - name: Check required PWA files
+        run: |
+          test -s docs/index.html
+          test -s docs/styles.css
+          test -s docs/manifest.webmanifest
+          test -s docs/sw.js
+          test -s docs/icon.svg
