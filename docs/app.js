@@ -26,7 +26,7 @@ function updateVisibilityControl(){
   const publicOption=visibilitySelect.querySelector('option[value="public"]');
   if(currentUserId){
     privateOption.textContent="仅自己可见（账号云端保存）";
-    publicOption.textContent="公开发布（所有人可见）";
+    publicOption.textContent="公开发布（审核通过后展示）";
   }else{
     privateOption.textContent="仅自己可见（保存在本机）";
     publicOption.textContent="公开发布（登录后上传到云端）";
