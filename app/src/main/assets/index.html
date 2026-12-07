@@ -234,6 +234,8 @@
           }
           enterAuth();
           document.querySelector("#account-title").textContent = choice === "register" ? "创建账号" : "登录账号";
+          document.querySelector("#auth-name").hidden = choice !== "register";
+          document.querySelector('label[for="auth-name"]').hidden = choice !== "register";
           document.querySelector("#auth-password").autocomplete = choice === "register" ? "new-password" : "current-password";
           document.querySelector("#login-button").hidden = choice === "register";
           document.querySelector("#signup-button").hidden = choice === "login";
