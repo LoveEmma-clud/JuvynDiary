@@ -627,7 +627,7 @@ async function refreshAdminModeration(){
     securityEmpty.hidden=!!events?.length;
     for(const event of events||[]){
       const row=document.createElement("article");row.className="entry-card";
-      const label=document.createElement("p");label.textContent=event.user_code+" · "+(event.event_type==="login_success"?"登录成功":"安全事件");
+      const label=document.createElement("p");label.textContent=event.user_code+" · "+(event.event_type==="login_success"?"登录成功":event.event_type==="login_failure"?"登录失败":"安全事件");
       const time=document.createElement("p");time.className="hint";time.textContent=formatDate(event.occurred_at);
       row.append(label,time);securityList.append(row);
     }
