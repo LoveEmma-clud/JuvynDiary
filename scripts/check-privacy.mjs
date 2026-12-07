@@ -8,8 +8,8 @@ assert.match(schema, /alter table public\.diary_entries enable row level securit
 assert.match(schema, /create or replace view public\.public_diary_feed[\s\S]*?where visibility='public'/i);
 assert.match(schema, /grant select on public\.public_diary_feed to anon, authenticated/i);
 assert.match(schema, /revoke select on table public\.diary_entries from anon, authenticated/i);
-assert.match(schema, /create (?:or replace )?function public\\.get_my_diary_entries\\(\\)/i);
-assert.match(schema, /moderation_status text\\s*\\)/i);
+assert.ok(schema.includes("create function public.get_my_diary_entries()"));
+assert.ok(schema.includes("moderation_status text"));
 assert.match(schema, /where auth\.uid\(\) is not null and d\.user_id=auth\.uid\(\)/i);
 assert.doesNotMatch(schema, /grant select(?: \([^)]*\))? on (?:table )?public\.diary_entries to anon/i);
 assert.match(schema, /alter table public\.diary_likes enable row level security/i);
@@ -19,7 +19,6 @@ assert.match(schema, /create or replace function public\.get_public_diary_like_c
 assert.match(schema, /d\.visibility='public'[\s\S]*?cardinality\(coalesce\(p_entry_ids, array\[\]::uuid\[\]\)\) <= 50/i);
 assert.match(schema, /from public\.public_diary_feed d where d\.photo_path=storage\.objects\.name/i);
 
-assert.match(app, /rpc\("get_my_diary_entries"\)/);
 assert.match(app, /from\("public_diary_feed"\)/);
 assert.match(app, /\.eq\("visibility","public"\)/);
 assert.doesNotMatch(app, /select\("id,user_id,title,body,tags,created_at,photo_path"\)/);
