@@ -39,7 +39,10 @@ returns text[]
 language sql
 immutable
 as $$
-  select string_to_array(p_name, '/')[1:greatest(array_length(string_to_array(p_name, '/'),1)-1,0)]
+  select case
+    when strpos(p_name, '/') > 0 then array[split_part(p_name, '/', 1)]
+    else array[]::text[]
+  end
 $$;
 
 grant usage on schema auth, storage to anon, authenticated;
