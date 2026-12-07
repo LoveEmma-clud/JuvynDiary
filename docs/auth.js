@@ -73,14 +73,17 @@
       .eq("receiver_id", currentUser.id).eq("status", "pending")
       .order("created_at", { ascending: false });
     if (error) { list.append(make("p", "hint", "暂时无法读取好友申请。")); return; }
-    if (!requests?.length) { list.append(make("p", "hint", "暂时没有待处理的好友申请。")); return; }
-    const ids = requests.map(item => item.sender_id);
-    const { data: profiles } = await client.from("user_profiles")
-      .select("user_id,display_name,user_code").in("user_id", ids);
-    for (const request of requests) {
+    list.append(make("strong", "", "待处理的好友申请"));
+    if (!requests?.length) list.append(make("p", "hint", "暂无待处理申请。"));
+    const ids = (requests || []).map(item => item.sender_id);
+    const { data: profiles } = ids.length
+      ? await client.from("user_profiles").select("user_id,display_name,user_code").in("user_id", ids)
+      : { data: [] };
+    for (const request of requests || []) {
       const profile = profiles?.find(item => item.user_id === request.sender_id);
       const row = make("div", "friend-request");
       row.append(make("span", "", (profile?.display_name || "Juvyn 用户") + " · " + (profile?.user_code || "")));
+      const controls = make("span", "friend-actions");
       const accept = make("button", "", "接受");
       accept.type = "button";
       accept.addEventListener("click", async () => {
@@ -89,8 +92,33 @@
         if (acceptError) { alert("接受失败：" + acceptError.message); accept.disabled = false; return; }
         await loadFriendRequests();
       });
-      row.append(accept);
+      const decline = make("button", "", "拒绝");
+      decline.type = "button";
+      decline.addEventListener("click", async () => {
+        decline.disabled = true;
+        const { error: declineError } = await client.from("friend_requests")
+          .update({ status: "declined", updated_at: new Date().toISOString() }).eq("id", request.id);
+        if (declineError) { alert("拒绝失败：" + declineError.message); decline.disabled = false; return; }
+        await loadFriendRequests();
+      });
+      controls.append(accept, decline);
+      row.append(controls);
       list.append(row);
+    }
+
+    const { data: links, error: linksError } = await client.from("friendships")
+      .select("user_low,user_high")
+      .or("user_low.eq." + currentUser.id + ",user_high.eq." + currentUser.id);
+    list.append(make("strong", "", "我的好友"));
+    if (linksError || !links?.length) {
+      list.append(make("p", "hint", "还没有已成为好友的联系人。"));
+      return;
+    }
+    const friendIds = links.map(link => link.user_low === currentUser.id ? link.user_high : link.user_low);
+    const { data: friends } = await client.from("user_profiles")
+      .select("user_id,display_name,user_code").in("user_id", friendIds);
+    for (const friend of friends || []) {
+      list.append(make("div", "friend-request", (friend.display_name || "Juvyn 用户") + " · " + friend.user_code));
     }
   }
 
