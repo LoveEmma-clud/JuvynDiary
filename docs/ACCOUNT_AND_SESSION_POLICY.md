@@ -1,0 +1,25 @@
+# JuvynDiary account and session policy
+
+## Sign in once per installation
+
+- After a successful sign-in, keep the authenticated session in persistent device storage.
+- Restore the session automatically when the app opens again. A returning signed-in user should go directly to the main app, not see the welcome/sign-in screen.
+- Refresh expiring access tokens through the authentication provider. Do not ask the user to sign in again on every launch while the session remains valid.
+- Explicit sign-out clears the local session and returns to the welcome screen.
+- Uninstalling the app normally removes its local app data/session. After reinstall, the user signs in again to access the same cloud account and cloud diaries.
+- Clearing browser/site data, using a different browser profile, or revoking the session can also require signing in again.
+- Guest mode remains a local-only experience and is not a registered account. Guest data must not be silently merged into a registered account.
+
+## Account lifetime and credential handling
+
+- A registered account is intended to remain available long-term, across devices and app reinstalls, until the account is explicitly deleted or the authentication service/account is otherwise unavailable.
+- The account's email, public user code, profile, and diary records are server-side account data. Reinstalling the app must not delete them.
+- Passwords must never be stored as readable text by JuvynDiary, in local storage, diary tables, analytics, or administrator screens. The authentication provider stores and verifies password credentials using its password-hashing system.
+- The app stores only the provider-managed session needed to keep the current device signed in. Session tokens are credentials: never log, display, export, or send them to administrators.
+- Successful-login security events may record the account reference, event type, and timestamp only. They must not contain passwords, access tokens, refresh tokens, diary content, or other secrets.
+
+## Implementation notes and limits
+
+The web client explicitly enables persistent sessions and automatic token refresh. Android WebView uses its persistent web storage for the same app origin; the iPhone home-screen web app uses the browser-managed site storage.
+
+Persistent web storage is not equivalent to hardware-backed encrypted storage. Protect the device with its screen lock, do not share an unlocked device, and sign out on a device you no longer control. Account/session persistence still depends on the authentication provider, device storage, network availability, and the provider's current service limits. The zero-fee project policy means availability and retention must not be described as an unconditional lifetime guarantee.
