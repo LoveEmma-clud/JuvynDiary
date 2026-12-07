@@ -184,7 +184,7 @@ assert.ok(feedbackFunction.includes("verdict.allow !== true"));
 assert.ok(feedbackFunction.includes("api.resend.com/emails"));
 assert.ok(feedbackFunction.includes('to: ["emmamaker659@gmail.com"]'));
 assert.ok(!feedbackFunction.includes("service_role"));
-const aiPrompt = feedbackFunction.slice(feedbackFunction.indexOf("const moderationPrompt"), feedbackFunction.indexOf("const aiResponse"));
+const aiPrompt = feedbackFunction.slice(feedbackFunction.indexOf("const moderationPrompt"), feedbackFunction.indexOf("let aiResponse"));
 assert.ok(!aiPrompt.includes("contact"));
 assert.ok(!aiPrompt.includes("user.email"));
 // Android's bundled web app must stay byte-for-byte aligned with the PWA sources.
