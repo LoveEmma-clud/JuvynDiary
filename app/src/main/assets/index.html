@@ -241,18 +241,37 @@
         activateTab(tab);
       });
       const feedbackForm = document.querySelector("#feedback-form");
-      feedbackForm.addEventListener("submit", event => {
+      feedbackForm.addEventListener("submit", async event => {
         event.preventDefault();
+        const status = document.querySelector("#feedback-status");
+        const submit = feedbackForm.querySelector('button[type="submit"]');
+        if (document.body.dataset.guestMode === "true" || !window.JUVYN_AUTH_USER_ID || !window.JUVYN_SUPABASE_CLIENT) {
+          status.textContent = "请先登录正式账号后再提交意见；游客没有此权限。";
+          return;
+        }
         const type = document.querySelector("#feedback-type").value;
         const title = document.querySelector("#feedback-title-input").value.trim();
         const detail = document.querySelector("#feedback-detail").value.trim();
         const contact = document.querySelector("#feedback-contact").value.trim();
-        if (!title || !detail) return;
-        const subject = "[JuvynDiary] " + type + "：" + title;
-        const body = ["反馈类型：" + type, "标题：" + title, "", "详细描述：", detail, "", "联系邮箱：" + (contact || "未填写"), "", "—— 通过 JuvynDiary 意见反馈提交"].join("\n");
-        const mailto = "mailto:emmamaker659@gmail.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-        document.querySelector("#feedback-status").textContent = "正在打开邮件应用……";
-        window.location.href = mailto;
+        if (!title || !detail) { status.textContent = "请填写标题和详细描述。"; return; }
+        submit.disabled = true;
+        status.textContent = "正在进行 AI 内容安全审核……";
+        try {
+          const { data, error } = await window.JUVYN_SUPABASE_CLIENT.functions.invoke("submit-feedback", {
+            body: { type, title, detail, contact }
+          });
+          if (error) {
+            let message = error.message || "提交失败，请稍后重试。";
+            try { const payload = await error.context?.json?.(); if (payload?.error) message = payload.error; } catch {}
+            throw new Error(message);
+          }
+          status.textContent = data?.message || "反馈已安全提交。";
+          feedbackForm.reset();
+        } catch (error) {
+          status.textContent = error.message || "反馈提交失败，请稍后重试。";
+        } finally {
+          submit.disabled = false;
+        }
       });
       const guestExit = document.querySelector("#exit-guest-mode");
       function resetRestrictedVisibility() {
@@ -288,8 +307,8 @@
           const choice = button.dataset.entryChoice;
           if (choice === "guest") {
             enterMain("square");
-            tabs.forEach(tab => { tab.hidden = !["square","feedback"].includes(tab.dataset.tabTarget); });
-            panels.forEach(panel => { panel.hidden = !["square","feedback"].includes(panel.dataset.tabPanel); });
+            document.body.dataset.guestMode = "true";\n            tabs.forEach(tab => { tab.hidden = tab.dataset.tabTarget !== "square"; });
+            panels.forEach(panel => { panel.hidden = panel.dataset.tabPanel !== "square"; });
             guestExit.hidden = false;
             window.dispatchEvent(new CustomEvent("juvyn:guest-mode"));
             return;
@@ -317,12 +336,12 @@
         gate.hidden = false;
       });
       tabs.forEach(tab => tab.addEventListener("click", () => activateTab(tab.dataset.tabTarget)));
-      window.addEventListener("juvyn:authenticated", () => {
+      window.addEventListener("juvyn:authenticated", () => {\n         delete document.body.dataset.guestMode;
          tabs.forEach(tab => { tab.hidden = false; });
          panels.forEach(panel => { panel.hidden = false; });
          enterMain("write");
        });
-      window.addEventListener("juvyn:signed-out", () => {
+      window.addEventListener("juvyn:signed-out", () => {\n        delete document.body.dataset.guestMode;
         app.hidden = true;
         app.removeAttribute("data-entry-mode");
         nav.hidden = true;
