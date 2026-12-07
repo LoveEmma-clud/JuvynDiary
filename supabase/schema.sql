@@ -768,7 +768,7 @@ for update to authenticated
 using(recipient_id=auth.uid())
 with check(recipient_id=auth.uid());
 
-grant select on public.diary_comments to anon, authenticated;
+revoke select on public.diary_comments from anon, authenticated;
 grant insert on public.diary_comments to authenticated;
 grant update (deleted_at) on public.diary_comments to authenticated;
 grant select on public.user_notifications to authenticated;
@@ -886,7 +886,7 @@ for each row execute function public.clear_hidden_diary_notifications();
 
 -- Safe display view: never exposes account UUIDs or notification recipient data.
 create or replace view public.public_diary_comments
-with (security_invoker = true, security_barrier = true) as
+with (security_barrier = true) as
 select c.id,c.entry_id,c.parent_comment_id,
        case when c.deleted_at is null then c.content else '该评论已删除' end as content,
        c.created_at,c.deleted_at,(c.user_id=auth.uid()) as is_mine
@@ -894,6 +894,7 @@ from public.diary_comments c
 where exists (
   select 1 from public.public_diary_feed d where d.id=c.entry_id
 );
+alter view public.public_diary_comments reset (security_invoker);
 grant select on public.public_diary_comments to anon, authenticated;
 
 revoke all on function public.validate_diary_comment() from public, anon, authenticated;
