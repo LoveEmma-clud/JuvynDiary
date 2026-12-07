@@ -26,6 +26,7 @@ Deno.serve(async (request) => {
   try {
     authResponse = await fetch(`${supabaseUrl}/auth/v1/token?grant_type=password`, {
       method: "POST", headers: { apikey: anonKey, "Content-Type": "application/json" },
+      signal: AbortSignal.timeout(15000),
       body: JSON.stringify({ email, password })
     });
   } catch { return json(503, { error: "登录服务暂不可用，请稍后重试。" }); }
@@ -39,6 +40,7 @@ Deno.serve(async (request) => {
       await fetch(`${supabaseUrl}/rest/v1/rpc/record_failed_login`, {
         method: "POST",
         headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}`, "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(5000),
         body: JSON.stringify({ p_email: email })
       });
     } catch { /* Keep account-existence details out of the response. */ }
