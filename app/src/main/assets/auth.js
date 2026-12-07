@@ -421,8 +421,12 @@
       await stopQrScan();
       return;
     }
+    if (!window.jsQR) {
+      message("二维码识别组件未能加载。请检查网络后重试，或手动输入好友数字编码。");
+      return;
+    }
     if (!navigator.mediaDevices?.getUserMedia) {
-      message("当前浏览器不支持摄像头扫码，请手动输入好友数字编码或二维码内容。");
+      message("当前浏览器不支持摄像头扫码，请手动输入好友数字编码或从相册选择二维码图片。");
       return;
     }
     try {
