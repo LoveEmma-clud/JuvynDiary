@@ -25,6 +25,39 @@
       <span class="local-pill">本机日记</span>
     </header>
 
+    <section class="account-panel panel" aria-labelledby="account-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">YOUR ACCOUNT</p><h2 id="account-title">账号与好友</h2></div>
+        <span id="account-state" class="local-pill">尚未连接</span>
+      </div>
+      <p id="backend-notice" class="hint">账号服务尚未配置。现在可以使用本机日记；配置安全后端后才能启用账号、好友和跨设备功能。</p>
+      <form id="auth-form">
+        <label class="field-label" for="auth-name">昵称（注册时填写）</label>
+        <input id="auth-name" type="text" maxlength="40" placeholder="你的昵称">
+        <label class="field-label" for="auth-email">邮箱</label>
+        <input id="auth-email" type="email" autocomplete="email" placeholder="name@example.com" required>
+        <label class="field-label" for="auth-password">密码</label>
+        <input id="auth-password" type="password" autocomplete="current-password" minlength="8" placeholder="至少 8 位" required>
+        <div class="auth-actions">
+          <button class="primary-button" type="submit" id="login-button">邮箱登录</button>
+          <button class="secondary-button" type="button" id="signup-button">注册账号</button>
+        </div>
+      </form>
+      <div id="signed-in-panel" hidden>
+        <p id="signed-in-email" class="hint"></p>
+        <p class="identity-line">专属数字编码：<strong id="user-code">—</strong></p>
+        <div id="qr-code" class="qr-code" aria-label="好友二维码"></div>
+        <p class="hint">二维码只包含随机身份标识，不包含邮箱或密码。</p>
+        <button type="button" class="text-button" id="logout-button">退出登录</button>
+      </div>
+      <div id="friend-tools" hidden>
+        <label class="field-label" for="friend-identity">通过数字编码或二维码身份添加好友</label>
+        <input id="friend-identity" placeholder="输入好友数字编码或扫码内容">
+        <button type="button" class="secondary-button" id="add-friend-button">发送好友申请</button>
+        <div id="friend-request-list" class="friend-request-list"></div>
+      </div>
+    </section>
+
     <section class="editor panel" aria-labelledby="editor-title">
       <div class="section-heading">
         <div>
@@ -84,6 +117,10 @@
       <p id="install-help">可通过浏览器菜单添加到手机主屏幕。</p>
     </footer>
   </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script src="./config.js" defer></script>
   <script src="./app.js" defer></script>
+  <script src="./auth.js" defer></script>
 </body>
 </html>
