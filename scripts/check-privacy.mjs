@@ -245,4 +245,4 @@ assert.match(feedbackFunction, /catch \{\s*return json\(502, \{ error: "邮件�
 assert.match(feedbackFunction, /typeof verdict\.allow !== "boolean"/);
 assert.match(feedbackFunction, /typeof verdict\.category !== "string"/);
 assert.match(feedbackFunction, /typeof verdict\.reason !== "string"/);
-assert.match(feedbackFunction, /safeSubjectTitle = title\.replace\(\/\[\\\\r\\\\n\]\+\/g, " "\)/);
+assert.match(feedbackFunction, /safeSubjectTitle = title\.replaceAll\(String\.fromCharCode\(13\)/);
