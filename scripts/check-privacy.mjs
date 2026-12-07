@@ -16,6 +16,16 @@ assert.match(schema, /alter table public\.diary_likes enable row level security/
 assert.match(schema, /alter table public\.diary_favorites enable row level security/i);
 assert.match(schema, /create policy "users read own favorites"[\s\S]*?using\(user_id=auth\.uid\(\)\)/i);
 assert.match(schema, /create or replace function public\.get_public_diary_like_counts/i);
+const likeFnStart = schema.indexOf("create or replace function public.get_public_diary_like_counts");
+const moderationColumnAt = schema.indexOf("add column if not exists moderation_status");
+const likeFnEnd = schema.indexOf("$;", likeFnStart);
+assert.ok(likeFnStart >= 0 && moderationColumnAt > likeFnStart);
+assert.match(schema.slice(likeFnStart, likeFnEnd), /from public\.public_diary_feed d/i);
+assert.doesNotMatch(schema.slice(likeFnStart, moderationColumnAt), /d\.moderation_status/i);
+const finalFeedAt = schema.lastIndexOf("create or replace view public.public_diary_feed");
+assert.ok(finalFeedAt > moderationColumnAt);
+assert.match(schema.slice(finalFeedAt), /where visibility='public' and moderation_status='visible'/i);
+assert.match(schema, /create or replace function public\.require_public_diary_review\(\)[\s\S]*?as \$\$[\s\S]*?end;\s*\$\$;/i);
 assert.match(schema, /d\.visibility='public'[\s\S]*?cardinality\(coalesce\(p_entry_ids, array\[\]::uuid\[\]\)\) <= 50/i);
 assert.match(schema, /from public\.public_diary_feed d where d\.photo_path=storage\.objects\.name/i);
 assert.ok(schema.includes("where visibility='public' and moderation_status='visible'"));
