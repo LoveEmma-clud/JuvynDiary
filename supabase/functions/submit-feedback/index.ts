@@ -43,8 +43,25 @@ Deno.serve(async (request) => {
   }
   if (!user?.id) return json(401, { error: "无法验证当前账号。" });
 
+  const declaredLength = Number(request.headers.get("Content-Length") || "0");
+  if (Number.isFinite(declaredLength) && declaredLength > 16384) {
+    return json(413, { error: "反馈内容过长，请缩短后重试。" });
+  }
+  let rawPayload: string;
+  try { rawPayload = await request.text(); } catch {
+    return json(400, { error: "反馈内容格式不正确。" });
+  }
+  if (new TextEncoder().encode(rawPayload).byteLength > 16384) {
+    return json(413, { error: "反馈内容过长，请缩短后重试。" });
+  }
   let payload: { type?: string; title?: string; detail?: string; contact?: string };
-  try { payload = await request.json(); } catch { return json(400, { error: "反馈内容格式不正确。" }); }
+  try {
+    const parsed: unknown = JSON.parse(rawPayload);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return json(400, { error: "反馈内容格式不正确。" });
+    }
+    payload = parsed as typeof payload;
+  } catch { return json(400, { error: "反馈内容格式不正确。" }); }
   const allowedTypes = ["功能建议", "问题反馈", "Bug 报告", "其他意见"];
   const type = typeof payload.type === "string" ? payload.type : "";
   const title = typeof payload.title === "string" ? payload.title.trim() : "";
