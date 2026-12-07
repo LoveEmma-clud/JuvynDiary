@@ -91,3 +91,7 @@ input[type=file]{width:100%;font-size:13px;color:var(--muted)}
 .welcome-divider:before,.welcome-divider:after{content:"";height:1px;flex:1;background:var(--line)}
 .guest-choice{border:0;background:transparent;color:var(--accent-dark);font:inherit;font-weight:600;padding:10px 16px;cursor:pointer}
 .welcome-note{font-size:11px!important;line-height:1.6;margin:14px 0 0!important}
+
+/* Keep the account choice step separate from the authenticated app shell. */
+.app-shell[data-entry-mode="auth"]> :not(.account-panel){display:none}
+.app-shell[data-entry-mode="auth"] .account-panel{margin:0 auto;width:min(100%,520px)}
