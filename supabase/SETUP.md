@@ -12,7 +12,7 @@ The browser-only diary stores data on one device. It cannot safely provide accou
 4. Never put the service_role/secret key in website code, GitHub, or chat.
 5. Configure Auth → URL Configuration with the eventual HTTPS site URL and redirect URL.
 6. Configure email/password sign-in. Provider login for WeChat/QQ is not enabled in this first free baseline; it requires provider credentials and must be reviewed separately.
-7. Create a private Storage bucket named `diary-photos`. Add policies so authenticated users can only upload/read/update/delete files under a folder named with their own auth user UUID. Do not make private diary photos public.
+7. The SQL migration creates a private Storage bucket named `diary-photos` and policies: users can upload/read/update/delete their own files; signed reads of photos attached to public diary entries are allowed to authenticated users. Do not make the bucket public.
 8. Test two separate accounts: each must be unable to read or modify the other's private entries or files.
 
 ## User identity
@@ -33,3 +33,12 @@ The web files are in `docs/`. The repository owner must enable GitHub Pages once
 5. On iPhone, open that HTTPS address in Safari → Share → Add to Home Screen. On Android, open it in Chrome → menu → Add to Home screen / Install app.
 
 This workflow has been committed but cannot deploy until Pages is enabled and the pull request is merged. A PWA shortcut is not the same as an App Store app.
+
+## Connect the account screen
+1. After running `schema.sql`, open Project Settings → API.
+2. Copy the Project URL and anon/public key into `docs/config.js` (replace the two placeholder strings).
+3. The anon/public key is intended for browser use; database row-level security is the protection. Never copy the service_role key into `config.js`.
+4. In Authentication → Providers, enable Email. Configure email confirmation and the site's redirect URL. The signup screen expects the user to confirm their email before login if confirmation is enabled.
+5. The account screen supports email/password sign-up and sign-in, displays the unique code and QR token, sends friend requests by code/QR token, and accepts incoming requests.
+6. When signed in, diary entries are synced to the user's account. Public entries can be read by signed-in users; private entries are restricted to their owner by RLS. Photos remain in a private bucket and use short-lived signed URLs.
+7. Test with two separate email accounts before entering personal diary content. Confirm private entries are not visible from the other account and public entries are visible as expected.
