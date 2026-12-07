@@ -18,6 +18,10 @@ assert.match(schema, /create policy "users read own favorites"[\s\S]*?using\(use
 assert.match(schema, /create or replace function public\.get_public_diary_like_counts/i);
 assert.match(schema, /d\.visibility='public'[\s\S]*?cardinality\(coalesce\(p_entry_ids, array\[\]::uuid\[\]\)\) <= 50/i);
 assert.match(schema, /from public\.public_diary_feed d where d\.photo_path=storage\.objects\.name/i);
+assert.ok(schema.includes("where visibility='public' and moderation_status='visible'"));
+assert.ok(schema.includes("from public.public_diary_feed d where d.photo_path=storage.objects.name"));
+assert.ok(schema.includes("drop function if exists public.get_my_diary_entries();\\ncreate function public.get_my_diary_entries()"));
+assert.ok(schema.includes("  moderation_status text\\n)"));
 
 assert.match(app, /rpc\("get_my_diary_entries"\)/);
 assert.match(app, /from\("public_diary_feed"\)/);
