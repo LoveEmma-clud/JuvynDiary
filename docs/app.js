@@ -260,3 +260,74 @@ document.querySelector("#import-backup").addEventListener("change",async event=>
     await refreshEntries();alert("备份导入完成。");
   }catch(error){console.error(error);alert("无法导入这个备份文件，请确认它来自 JuvynDiary。");}
 });
+
+
+const squareList=document.querySelector("#square-list");
+const squareEmpty=document.querySelector("#square-empty");
+const squareCount=document.querySelector("#square-count");
+
+async function refreshSquare(){
+  const client=window.JUVYN_SUPABASE_CLIENT;
+  if(!client){squareList.replaceChildren();squareEmpty.hidden=false;squareEmpty.textContent="连接云端账号服务后即可浏览公开日记广场。";return;}
+  const {data:rows,error}=await client.from("diary_entries")
+    .select("id,user_id,title,body,tags,created_at,photo_path")
+    .eq("visibility","public").order("created_at",{ascending:false}).limit(50);
+  squareList.replaceChildren();
+  if(error){squareEmpty.hidden=false;squareEmpty.textContent="暂时无法加载日记广场，请稍后重试。";console.warn(error);return;}
+  squareCount.textContent=(rows?.length||0)+" 篇公开日记";
+  if(!rows?.length){squareEmpty.hidden=false;squareEmpty.textContent="广场还没有公开日记，来发布第一篇吧。";return;}
+  squareEmpty.hidden=true;
+  const ids=rows.map(row=>row.id);
+  const [countsResult,likesResult,favoritesResult]=await Promise.all([
+    client.rpc("get_public_diary_like_counts",{p_entry_ids:ids}),
+    currentUserId?client.from("diary_likes").select("entry_id").eq("user_id",currentUserId).in("entry_id",ids):Promise.resolve({data:[]}),
+    currentUserId?client.from("diary_favorites").select("entry_id").eq("user_id",currentUserId).in("entry_id",ids):Promise.resolve({data:[]})
+  ]);
+  const counts=new Map((countsResult.data||[]).map(item=>[item.entry_id,Number(item.like_count)]));
+  const liked=new Set((likesResult.data||[]).map(item=>item.entry_id));
+  const saved=new Set((favoritesResult.data||[]).map(item=>item.entry_id));
+  for(const row of rows){
+    const card=document.createElement("article");card.className="entry-card";
+    const title=document.createElement("h3");title.textContent=row.title||"无标题";
+    const author=document.createElement("div");author.className="entry-meta";author.textContent="Juvyn 用户 · "+formatDate(row.created_at);
+    card.append(title,author);
+    if(row.body){const body=document.createElement("p");body.className="entry-body";body.textContent=row.body;card.append(body);}
+    if(row.photo_path){
+      const {data}=await client.storage.from("diary-photos").createSignedUrl(row.photo_path,900);
+      if(data?.signedUrl){const img=document.createElement("img");img.className="entry-photo";img.alt="公开日记照片";img.src=data.signedUrl;card.append(img);}
+    }
+    if(row.tags?.length){const tags=document.createElement("div");tags.className="entry-tags";row.tags.forEach(tag=>tags.append(makeTag(tag)));card.append(tags);}
+    const actions=document.createElement("div");actions.className="entry-actions";
+    const like=document.createElement("button");like.type="button";like.textContent=(liked.has(row.id)?"已赞":"点赞")+" · "+(counts.get(row.id)||0);
+    like.addEventListener("click",async()=>{
+      if(!currentUserId){alert("请先登录，才能点赞。");return;}
+      like.disabled=true;
+      try{
+        if(liked.has(row.id)){const {error}=await client.from("diary_likes").delete().eq("user_id",currentUserId).eq("entry_id",row.id);if(error)throw error;}
+        else{const {error}=await client.from("diary_likes").insert({user_id:currentUserId,entry_id:row.id});if(error)throw error;}
+        await refreshSquare();
+      }catch(error){alert("操作失败："+error.message);like.disabled=false;}
+    });
+    const favorite=document.createElement("button");favorite.type="button";favorite.textContent=saved.has(row.id)?"已收藏":"收藏";
+    favorite.addEventListener("click",async()=>{
+      if(!currentUserId){alert("请先登录，才能收藏。");return;}
+      favorite.disabled=true;
+      try{
+        if(saved.has(row.id)){const {error}=await client.from("diary_favorites").delete().eq("user_id",currentUserId).eq("entry_id",row.id);if(error)throw error;}
+        else{const {error}=await client.from("diary_favorites").insert({user_id:currentUserId,entry_id:row.id});if(error)throw error;}
+        await refreshSquare();
+      }catch(error){alert("操作失败："+error.message);favorite.disabled=false;}
+    });
+    const share=document.createElement("button");share.type="button";share.textContent="分享";
+    share.addEventListener("click",async()=>{
+      const url=new URL(location.href);url.searchParams.set("entry",row.id);
+      const shareData={title:row.title||"JuvynDiary 公开日记",text:row.body||"看看这篇公开日记",url:url.toString()};
+      try{if(navigator.share)await navigator.share(shareData);else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url.toString());alert("公开日记链接已复制。");}else{prompt("复制公开日记链接",url.toString());}}
+      catch(error){if(error.name!=="AbortError")alert("分享失败，请重试。");}
+    });
+    actions.append(like,favorite,share);card.append(actions);squareList.append(card);
+  }
+}
+
+window.addEventListener("juvyn:auth-changed",()=>refreshSquare().catch(console.error));
+refreshSquare().catch(console.error);
