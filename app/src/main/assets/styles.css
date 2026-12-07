@@ -122,4 +122,8 @@ input[type=file]{width:100%;font-size:13px;color:var(--muted)}
 .bottom-nav [data-tab-target="square"]{grid-column:1}
 .bottom-nav [data-tab-target="messages"]{grid-column:2}
 .bottom-nav [data-tab-target="write"]{grid-column:3}
+.bottom-nav [data-tab-target="feedback"]{grid-column:4}
 .bottom-nav [data-tab-target="mine"]{grid-column:5}
+.feedback-form{display:grid;gap:8px}
+.feedback-form .field-label{margin:12px 0 0}
+.feedback-form textarea{min-height:140px}
