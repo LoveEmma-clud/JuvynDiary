@@ -221,9 +221,12 @@ async function deleteEntry(id){
   const target=entries.find(item=>item.id===id);
   if(currentUserId&&target?.ownerId===currentUserId){
     const client=window.JUVYN_SUPABASE_CLIENT;
-    if(target.photoPath){const {error:photoError}=await client.storage.from("diary-photos").remove([target.photoPath]);if(photoError)console.warn(photoError);}
     const {error}=await client.from("diary_entries").delete().eq("id",id);
     if(error){alert("云端删除失败："+error.message);return;}
+    if(target.photoPath){
+      const {error:photoError}=await client.storage.from("diary-photos").remove([target.photoPath]);
+      if(photoError)console.warn("日记已删除，但照片清理失败",photoError);
+    }
   }
   await removeEntry(id);await refreshEntries();
 }
