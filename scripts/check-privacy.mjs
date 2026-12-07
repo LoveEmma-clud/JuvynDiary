@@ -64,3 +64,7 @@ assert.match(schema, /create or replace function public\.resolve_public_diary_re
 assert.match(app, /rpc\("get_admin_pending_public_entries"/);
 assert.match(app, /rpc\("resolve_public_diary_review"/);
 assert.match(app, /公开审核中/);
+
+assert.match(schema, /revoke insert, update on public\.diary_entries from authenticated/i);
+assert.match(schema, /grant insert \(id,user_id,title,body,tags,visibility,photo_path,created_at,updated_at\)[\s\S]*?on public\.diary_entries to authenticated/i);
+assert.doesNotMatch(schema, /grant update \([^)]*moderation_status[^)]*\) on public\.diary_entries/i);
