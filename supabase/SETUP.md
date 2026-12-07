@@ -59,3 +59,12 @@ This workflow has been committed but cannot deploy until Pages is enabled and th
 - Every call to the administrator security-event query is written to `admin_audit_log`.
 - Failed login attempts are not copied into this custom table. Use Supabase Authentication's own security/audit facilities for provider-managed authentication diagnostics.
 - This is a database foundation; a dedicated administrator screen and real-project permission tests are still pending. Never treat this as deployed until the complete schema has been run successfully in Supabase and tested with both an owner account and a non-owner account.
+
+
+## Public-content reports and moderation
+- Signed-in users can report only a currently visible public diary. Report reasons are restricted to illegal content, harassment, threats, spam, privacy violation, or other; optional details are limited to 500 characters.
+- Reports do not create access to private diaries. The owner-only moderation queue returns the content of reported public diaries only, because those entries were explicitly published publicly.
+- The owner can dismiss a report or hide the reported public diary. Hiding sets its moderation status to hidden, so it disappears from the public feed and shared links; the author's private diary area is not exposed to moderators.
+- Moderator queue views and moderation actions are written to the administrator audit log.
+- This feature is not legal advice and cannot guarantee that all unlawful content will be detected. Provide a clear community policy and a user appeal/contact route before public launch.
+- Re-run the complete SQL file in a fresh Supabase project. For an existing deployment, review and run the migration in a controlled maintenance window; do not assume repeated execution is risk-free.
