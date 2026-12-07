@@ -1,0 +1,15 @@
+{
+  "name": "JuvynDiary",
+  "short_name": "JuvynDiary",
+  "lang": "zh-CN",
+  "display": "standalone",
+  "background_color": "#fbf8f4",
+  "theme_color": "#f8f2ec",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
