@@ -8,7 +8,12 @@
 - Explicit sign-out clears the local session and returns to the welcome screen.
 - Uninstalling the app normally removes its local app data/session. After reinstall, the user signs in again to access the same cloud account and cloud diaries.
 - Clearing browser/site data, using a different browser profile, or revoking the session can also require signing in again.
-- Guest mode remains a local-only experience and is not a registered account. Guest data must not be silently merged into a registered account.
+- Guest mode is a temporary local-only experience, not a registered account or persistent user identity.
+- Do not create or retain a guest account profile on the server. Do not generate a public user code, QR identity token, friend identity, or account security-event history for a guest.
+- Do not request or retain guest email, password, or registration details. A guest may use local diary features without creating an account.
+- Guest diary entries may remain stored locally on that device so the user can continue using the diary on that installation; this is local diary content, not a saved guest account/profile. It is not uploaded, synchronized, or merged into a registered account automatically.
+- If the user uninstalls the app or clears its site/app data, guest-only local diaries may be lost. Registered-account cloud diaries remain associated with the registered account.
+- Guest data must not be silently merged into a registered account.
 
 ## Account lifetime and credential handling
 
