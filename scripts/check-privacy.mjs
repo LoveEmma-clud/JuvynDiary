@@ -22,7 +22,7 @@ assert.match(app, /rpc\("get_my_diary_entries"\)/);
 assert.match(app, /from\("public_diary_feed"\)/);
 assert.match(app, /\.eq\("visibility","public"\)/);
 assert.doesNotMatch(app, /select\("id,user_id,title,body,tags,created_at,photo_path"\)/);
-assert.match(app, /visibility:row\.visibility,ownerId:currentUserId/);
+assert.match(app, /visibility:row\.visibility,moderationStatus:row\.moderation_status,ownerId:currentUserId/);
 assert.match(app, /Only remove the previous object after the diary row safely points to its new state/);
 
 console.log("Privacy invariants passed (static source checks only).");
@@ -55,3 +55,12 @@ assert.match(app, /rpc\("get_admin_security_events"/);
 assert.match(app, /textContent=item\.diary_body/);
 assert.match(app, /textContent=event\.user_code/);
 assert.match(app, /adminPanel\.hidden=true/);
+
+assert.match(schema, /check \(moderation_status in \('pending','visible','hidden'\)\)/i);
+assert.match(schema, /create or replace function public\.require_public_diary_review/i);
+assert.match(schema, /new\.moderation_status='pending'/i);
+assert.match(schema, /create or replace function public\.get_admin_pending_public_entries/i);
+assert.match(schema, /create or replace function public\.resolve_public_diary_review/i);
+assert.match(app, /rpc\("get_admin_pending_public_entries"/);
+assert.match(app, /rpc\("resolve_public_diary_review"/);
+assert.match(app, /公开审核中/);
