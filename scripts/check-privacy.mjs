@@ -237,8 +237,14 @@ assert.match(html, /登录成功\/失败事件和时间/);
 
 assert.match(app, /event\.event_type==="login_failure"\?"登录失败"/);
 
+assert.match(feedbackFunction, /AbortSignal\.timeout\(10000\)/);
 assert.match(feedbackFunction, /AbortSignal\.timeout\(20000\)/);
 assert.match(feedbackFunction, /AbortSignal\.timeout\(15000\)/);
+assert.match(feedbackFunction, /quotaAllowed !== true/);
+assert.match(feedbackFunction, /登录验证服务响应异常/);
+assert.match(feedbackFunction, /反馈额度服务响应异常/);
+assert.match(loginGateway, /AbortSignal\.timeout\(15000\)/);
+assert.match(loginGateway, /AbortSignal\.timeout\(5000\)/);
 assert.match(feedbackFunction, /catch \{\s*return json\(503, \{ error: "AI 审核服务暂不可用/);
 assert.match(feedbackFunction, /catch \{\s*return json\(502, \{ error: "邮件发送暂时失败/);
 
