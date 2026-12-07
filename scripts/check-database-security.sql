@@ -92,7 +92,6 @@ $$;
 -- Private Storage must stay private and enforce per-user object paths.
 do $storage_check$
 begin
-begin
   if not exists (
     select 1 from storage.buckets
     where id='diary-photos' and name='diary-photos' and public=false
@@ -144,6 +143,6 @@ begin
     raise exception 'Photo delete policy must require the authenticated owner folder';
   end if;
 end
-$;
+$storage_check$;
 
 select 'Database privilege, RLS, and private Storage assertions passed.' as result;
