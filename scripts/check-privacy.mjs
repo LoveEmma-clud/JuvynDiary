@@ -1,0 +1,103 @@
+import fs from "node:fs";
+import assert from "node:assert/strict";
+
+const schema = fs.readFileSync("supabase/schema.sql", "utf8");
+const app = fs.readFileSync("docs/app.js", "utf8");
+const html = fs.readFileSync("docs/index.html", "utf8");
+const styles = fs.readFileSync("docs/styles.css", "utf8");
+const authSource = fs.readFileSync("docs/auth.js", "utf8");
+
+assert.match(html, /id="welcome-gate"/);
+assert.match(html, /data-entry-choice="login"/);
+assert.match(html, /data-entry-choice="register"/);
+assert.match(html, /data-entry-choice="guest"/);
+assert.match(html, /class="app-shell" hidden/);
+assert.match(html, /class="bottom-nav" aria-label="主导航" hidden/);
+assert.match(html, /window\.addEventListener\("juvyn:authenticated"/);
+assert.match(authSource, /new CustomEvent\("juvyn:authenticated"\)/);
+assert.match(authSource, /new CustomEvent\("juvyn:signed-out"\)/);
+assert.match(styles, /\.welcome-gate/);
+
+
+assert.match(schema, /alter table public\.diary_entries enable row level security/i);
+assert.match(schema, /create or replace view public\.public_diary_feed[\s\S]*?where visibility='public'/i);
+assert.match(schema, /grant select on public\.public_diary_feed to anon, authenticated/i);
+assert.match(schema, /revoke select on table public\.diary_entries from anon, authenticated/i);
+assert.ok(schema.includes("create function public.get_my_diary_entries()"));
+assert.ok(schema.includes("moderation_status text"));
+assert.match(schema, /where auth\.uid\(\) is not null and d\.user_id=auth\.uid\(\)/i);
+assert.doesNotMatch(schema, /grant select(?: \([^)]*\))? on (?:table )?public\.diary_entries to anon/i);
+assert.match(schema, /alter table public\.diary_likes enable row level security/i);
+assert.match(schema, /alter table public\.diary_favorites enable row level security/i);
+assert.match(schema, /create policy "users read own favorites"[\s\S]*?using\(user_id=auth\.uid\(\)\)/i);
+assert.match(schema, /create or replace function public\.get_public_diary_like_counts/i);
+const likeFnStart = schema.indexOf("create or replace function public.get_public_diary_like_counts");
+const moderationColumnAt = schema.indexOf("add column if not exists moderation_status");
+const ownerDiaryRpcAt = schema.indexOf("create function public.get_my_diary_entries()");
+const likeFnEnd = schema.indexOf("$;", likeFnStart);
+assert.ok(moderationColumnAt >= 0 && ownerDiaryRpcAt > moderationColumnAt);
+assert.ok(likeFnStart >= 0);
+assert.match(schema.slice(likeFnStart, likeFnEnd), /from public[.]public_diary_feed d/i);
+assert.doesNotMatch(schema.slice(likeFnStart, likeFnEnd), /d[.]moderation_status/i);
+const finalFeedAt = schema.lastIndexOf("create or replace view public.public_diary_feed");
+assert.ok(finalFeedAt > moderationColumnAt);
+assert.match(schema.slice(finalFeedAt), /where visibility='public' and moderation_status='visible'/i);
+assert.match(schema, /create or replace function public\.require_public_diary_review\(\)[\s\S]*?as \$\$[\s\S]*?end;\s*\$\$;/i);
+assert.match(schema, /d\.visibility='public'[\s\S]*?cardinality\(coalesce\(p_entry_ids, array\[\]::uuid\[\]\)\) <= 50/i);
+assert.match(schema, /from public\.public_diary_feed d where d\.photo_path=storage\.objects\.name/i);
+assert.ok(schema.includes("where visibility='public' and moderation_status='visible'"));
+assert.ok(schema.includes("from public.public_diary_feed d where d.photo_path=storage.objects.name"));
+
+assert.match(app, /rpc\("get_my_diary_entries"\)/);
+assert.match(app, /from\("public_diary_feed"\)/);
+assert.match(app, /\.eq\("visibility","public"\)/);
+assert.doesNotMatch(app, /select\("id,user_id,title,body,tags,created_at,photo_path"\)/);
+assert.match(app, /visibility:row\.visibility,moderationStatus:row\.moderation_status,ownerId:currentUserId/);
+assert.match(app, /Only remove the previous object after the diary row safely points to its new state/);
+
+console.log("Privacy invariants passed (static source checks only).");
+
+const auth = fs.readFileSync("docs/auth.js", "utf8");
+assert.match(schema, /create table if not exists public\.account_security_events/i);
+assert.match(schema, /revoke all on public\.account_security_events from anon, authenticated/i);
+assert.match(schema, /create or replace function public\.record_login_success\(\)/i);
+assert.match(schema, /create or replace function public\.get_admin_security_events\(p_limit integer default 100\)/i);
+assert.match(schema, /if not public\.is_juvyndiary_owner\(\) then raise exception 'Administrator access required'/i);
+assert.match(schema, /insert into public\.admin_audit_log\(admin_user_id,action\)/i);
+assert.match(schema, /returns table\(user_code text,event_type text,occurred_at timestamptz\)/i);
+assert.match(auth, /rpc\("record_login_success"\)/);
+assert.doesNotMatch(auth, /rpc\("get_admin_security_events"\)/);
+assert.doesNotMatch(schema, /account_security_events[\s\S]{0,500}(?:password|access_token|refresh_token|diary_body)/i);
+
+assert.match(schema, /moderation_status text not null default 'visible'/i);
+assert.match(schema, /where visibility='public' and moderation_status='visible'/i);
+assert.match(schema, /create table if not exists public\.diary_reports/i);
+assert.match(schema, /unique\(reporter_id, entry_id\)/i);
+assert.match(schema, /create or replace function public\.submit_diary_report/i);
+assert.match(schema, /create or replace function public\.get_admin_moderation_queue/i);
+assert.match(schema, /create or replace function public\.resolve_diary_report/i);
+assert.match(schema, /if not public\.is_juvyndiary_owner\(\) then raise exception 'Administrator access required'/i);
+assert.match(schema, /check \(action in \('view_security_events','view_moderation_queue','hide_public_diary','dismiss_report'\)\)/i);
+assert.match(app, /rpc\("submit_diary_report"/);
+assert.match(app, /rpc\("get_admin_moderation_queue"/);
+assert.match(app, /rpc\("resolve_diary_report"/);
+assert.match(app, /rpc\("get_admin_security_events"/);
+assert.match(app, /textContent=item\.diary_body/);
+assert.match(app, /textContent=event\.user_code/);
+assert.match(app, /adminPanel\.hidden=true/);
+
+assert.match(schema, /check \(moderation_status in \('pending','visible','hidden'\)\)/i);
+assert.match(schema, /create or replace function public\.require_public_diary_review/i);
+assert.match(schema, /if tg_op='INSERT' then/i);
+assert.match(schema, /if tg_op='INSERT' then/i);
+assert.match(schema, /elsif old\.visibility is distinct from new\.visibility/i);
+assert.match(schema, /new\.moderation_status='pending'/i);
+assert.match(schema, /create or replace function public\.get_admin_pending_public_entries/i);
+assert.match(schema, /create or replace function public\.resolve_public_diary_review/i);
+assert.match(app, /rpc\("get_admin_pending_public_entries"/);
+assert.match(app, /rpc\("resolve_public_diary_review"/);
+assert.match(app, /公开审核中/);
+
+assert.match(schema, /revoke insert, update on public\.diary_entries from authenticated/i);
+assert.match(schema, /grant insert \(id,user_id,title,body,tags,visibility,photo_path,created_at,updated_at\)[\s\S]*?on public\.diary_entries to authenticated/i);
+assert.doesNotMatch(schema, /grant update \([^)]*moderation_status[^)]*\) on public\.diary_entries/i);

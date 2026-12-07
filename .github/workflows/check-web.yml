@@ -1,0 +1,47 @@
+name: Check JuvynDiary web app
+on:
+  pull_request:
+    branches: [ "main" ]
+  push:
+    branches: [ "main", "feature/pwa-foundation" ]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: juvyndiary_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d juvyndiary_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: node --check docs/app.js && node --check docs/sw.js && node --check docs/auth.js
+      - name: Check privacy invariants
+        run: node scripts/check-privacy.mjs
+      - name: Validate Supabase schema on PostgreSQL
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+          export PGPASSWORD=postgres
+          psql -h localhost -U postgres -d juvyndiary_test -v ON_ERROR_STOP=1 -f scripts/supabase-test-bootstrap.sql
+          psql -h localhost -U postgres -d juvyndiary_test -v ON_ERROR_STOP=1 -f supabase/schema.sql
+          psql -h localhost -U postgres -d juvyndiary_test -v ON_ERROR_STOP=1 -f supabase/schema.sql
+      - name: Check required PWA files
+        run: |
+          test -s docs/index.html
+          test -s docs/styles.css
+          test -s docs/manifest.webmanifest
+          test -s docs/sw.js
+          test -s docs/icon.svg
+          test -s docs/icon-512.png
