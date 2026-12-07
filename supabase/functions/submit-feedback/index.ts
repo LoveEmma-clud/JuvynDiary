@@ -32,7 +32,7 @@ Deno.serve(async (request) => {
   });
   if (!userResponse.ok) return json(401, { error: "登录状态已失效，请重新登录。" });
   const user = await userResponse.json();
-  if (!user?.id || !user?.email) return json(401, { error: "无法验证当前账号。" });
+  if (!user?.id) return json(401, { error: "无法验证当前账号。" });
 
   let payload: { type?: string; title?: string; detail?: string; contact?: string };
   try { payload = await request.json(); } catch { return json(400, { error: "反馈内容格式不正确。" }); }
@@ -65,8 +65,7 @@ Deno.serve(async (request) => {
 仅返回 JSON：{"allow":boolean,"category":string,"reason":string}。reason 用简短中文说明。无法确定时 allow=false。
 反馈类型：${type}
 标题：${title}
-详细描述：${detail}
-联系邮箱：${contact || "未填写"}`;
+详细描述：${detail}`;
   const aiResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${geminiKey}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -104,8 +103,6 @@ Deno.serve(async (request) => {
     "JuvynDiary 用户反馈（AI 审核通过）",
     "反馈类型：" + type,
     "标题：" + title,
-    "提交账号：" + user.email,
-    "账号 ID：" + user.id,
     "联系邮箱：" + (contact || "未填写"),
     "AI 审核类别：" + (verdict.category || "normal"),
     "",
