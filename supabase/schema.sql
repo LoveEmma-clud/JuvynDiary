@@ -17,27 +17,35 @@ create or replace function public.make_user_code(p_user_id uuid)
 returns text
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = public, auth, pg_temp
 as $$
 declare
   date_part text;
   candidate text;
-  attempt integer := 0;
+  start_number integer;
+  offset_number integer;
 begin
   select to_char(created_at at time zone 'UTC', 'YYYYMMDD')
     into date_part from auth.users where id=p_user_id;
   if date_part is null then
     date_part := to_char(current_timestamp at time zone 'UTC', 'YYYYMMDD');
   end if;
+  -- Serialize allocation for this registration date to avoid concurrent collisions.
   perform pg_advisory_xact_lock(hashtext(date_part));
-  loop
-    if attempt < 100 then
-      candidate := date_part || lpad(floor(random() * 10000)::int::text, 4, '0');
-    else
-      candidate := date_part || lpad(floor(random() * 100000000)::bigint::text, 8, '0');
+  start_number := floor(random() * 10000)::integer;
+
+  -- Search all 10,000 four-digit combinations before using the overflow format.
+  for offset_number in 0..9999 loop
+    candidate := date_part || lpad(((start_number + offset_number) % 10000)::text, 4, '0');
+    if not exists (select 1 from public.user_profiles where user_code = candidate) then
+      return candidate;
     end if;
+  end loop;
+
+  -- All four-digit combinations for this date are occupied; use an eight-digit suffix.
+  loop
+    candidate := date_part || lpad(floor(random() * 100000000)::bigint::text, 8, '0');
     exit when not exists (select 1 from public.user_profiles where user_code = candidate);
-    attempt := attempt + 1;
   end loop;
   return candidate;
 end;
