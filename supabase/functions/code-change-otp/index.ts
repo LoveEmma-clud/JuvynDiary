@@ -140,7 +140,16 @@ Deno.serve(async (request: Request) => {
 
     const suppliedHash = await hashCode(hashSecret, id, code);
     if (!safeEqual(suppliedHash, challenge.code_hash)) {
-      await admin.from("code_change_otp_challenges").update({ attempts: challenge.attempts + 1 }).eq("id", id).is("consumed_at", null);
+      const { data: attemptCount, error: attemptError } = await admin.rpc(
+        "increment_code_change_otp_attempt",
+        { p_challenge_id: id },
+      );
+      if (attemptError || attemptCount == null) {
+        return json(410, { message: "This approval code has expired or has already been used." });
+      }
+      if (attemptCount >= 5) {
+        return json(429, { message: "Too many incorrect codes. Request a new approval code." });
+      }
       return json(400, { message: "Incorrect code. Check the email and try again." });
     }
 
