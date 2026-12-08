@@ -6,7 +6,7 @@ This project uses Supabase for authentication, database access, and private phot
 
 - The SQL schema is in `supabase/schema.sql`.
 - The web client is in `web/` and bundles its Supabase SDK locally; it does not need a third-party runtime JavaScript CDN.
-- Account creation, email/password sign-in, public diary reading, private diary CRUD, and photo upload are wired in the client.
+- Account creation, email/password sign-in, public diary reading, private diary CRUD, and photo upload are wired in the client. The registration screen also exposes a resend-confirmation action; it calls Supabase Auth `resend({ type: "signup", email })` and does not bypass email confirmation.
 - WeChat and QQ sign-in are placeholders until OAuth applications and callback URLs are configured.
 - The administrator panel is role-gated by a server-side RPC. It can read security events and public-content reports, update report status through an audited RPC, and read its own action log. It has no policy for private diaries.
 - The feedback screen calls the `submit-feedback` Edge Function. It checks the authenticated user, atomically reserves one of at most five daily submissions per account, runs AI moderation, and sends approved feedback through Resend. Rejected and moderation-failed attempts remain recorded and count toward the daily limit. If moderation is unavailable or any required secret is missing, it fails closed and sends no email.
@@ -17,28 +17,29 @@ This project uses Supabase for authentication, database access, and private phot
 1. Create a Supabase project only after reviewing its current free-tier limits and data region. Do not upgrade to a paid plan without the owner's explicit approval.
 2. Open the project's SQL Editor and run `schema.sql`.
 3. In the same SQL Editor session, run `migrations/202612080001_harden_friend_requests.sql` to apply the additional friend-request authorization constraints.
-3. In Authentication settings, configure the site URL and allowed redirect URLs for the eventual production domain.
-4. Enable email confirmation and configure the email templates. Test registration and sign-in using test accounts first.
-5. In the web build environment, set:
+4. Then run `migrations/202612080002_harden_content_reports.sql` to reject blank report reasons, prevent self-reporting, and limit duplicate reports.
+4. In Authentication settings, configure the site URL and allowed redirect URLs for the eventual production domain.
+5. Enable email confirmation and configure the email templates. Test registration, resend-confirmation, and sign-in using test accounts first. Supabase default SMTP is restricted to pre-authorized team addresses; configure a custom SMTP provider such as the existing Resend account before expecting public users to receive confirmation emails.
+6. In the web build environment, set:
    - `VITE_SUPABASE_URL`: the project URL
    - `VITE_SUPABASE_ANON_KEY`: the anon/public key
-6. The Supabase function settings in `config.toml` disable JWT verification only for the failed-login audit endpoint; feedback submission continues to require a valid JWT.
-7. Deploy the failed-login audit function (it records only a masked email identifier, never a password or token):
+7. The Supabase function settings in `config.toml` disable JWT verification only for the failed-login audit endpoint; feedback submission continues to require a valid JWT.
+8. Deploy the failed-login audit function (it records only a masked email identifier, never a password or token):
    `supabase functions deploy record-login-failure`
-8. Deploy the feedback Edge Function only after explicitly approving the AI moderation API usage and confirming the expected cost:
+9. Deploy the feedback Edge Function only after explicitly approving the AI moderation API usage and confirming the expected cost:
    ```sh
    supabase functions deploy submit-feedback
    supabase secrets set OPENAI_API_KEY=... RESEND_API_KEY=... RESEND_FROM_EMAIL=... FEEDBACK_TO_EMAIL=...
    ```
    Also verify the current OpenAI API pricing and the Resend free-tier limits before enabling it. Do not configure an API key that could create unapproved charges.
-9. Build the web app from `web/` with `npm install` and `npm run build`.
-10. Before storing real diaries, verify row-level security with at least two independent user accounts:
+10. Build the web app from `web/` with `npm install` and `npm run build`.
+11. Before storing real diaries, verify row-level security with at least two independent user accounts:
    - User A can read and edit A's private diary.
    - User B and an anonymous visitor cannot read A's private diary.
    - User B and anonymous visitors can read only public diaries.
    - User B cannot create, update, or delete A's diary or photos.
    - A public diary photo is readable only while it is linked to a public diary.
-11. Add an administrator to `public.admin_users` only from the SQL Editor after verifying the correct account UUID. Admin access is deliberately limited to registration/login security events and public-content moderation records; failed sign-ins store only a masked email identifier. Admin access does not grant access to private diaries, passwords, or login tokens.
+12. Add an administrator to `public.admin_users` only from the SQL Editor after verifying the correct account UUID. Admin access is deliberately limited to registration/login security events and public-content moderation records; failed sign-ins store only a masked email identifier. Admin access does not grant access to private diaries, passwords, or login tokens.
 
 ## Identity code and QR
 
@@ -79,8 +80,6 @@ Either inbox may approve a request. A six-digit code is sent separately to both 
    - `JUVYN_OTP_WEBHOOK_SECRET`: the same value as Supabase `OTP_WEBHOOK_SECRET`.
 5. Add the GitHub Actions secrets above. The `pull_request_target` workflow is already present on `main`. For the currently open PR #2, after adding the secrets, push a new commit to its feature branch (or otherwise synchronize the PR) to trigger a fresh approval request for that exact head SHA; do not rely on re-running a push-triggered workflow. Future PRs request codes automatically through `pull_request_target`. In GitHub Settings → Rules → Rulesets (or Branches → Branch protection rules), protect `main`, require pull requests and require the status check named exactly `JuvynDiary/email-otp`. Also require the backend SQL validation and Edge Functions validation checks. Do not allow bypass for ordinary contributors. GitHub administrator access is required; the current connected GitHub integration cannot configure repository administration settings.
 6. The approval link in the email opens the Edge Function's own approval page (`/functions/v1/code-change-otp?challenge=...`); the current function does not depend on the web app's `/approve.html` page. The web app still needs `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` for its normal client functions. The public anon key is not a secret; never expose the service-role key.
-7. Test with a non-production PR: both inboxes receive the same request code, either inbox can submit it at `/approve.html`, wrong codes fail, a code expires, replay fails, and changing the PR head SHA requires a new code. Confirm that the required status stays pending until verification and becomes success only for the verified SHA.
+7. Test with a non-production PR: both authorized inboxes receive the approval email, either inbox can open the function-hosted approval page at `/functions/v1/code-change-otp?challenge=...` and submit the code, wrong codes fail, a code expires, replay fails, and changing the PR head SHA requires a new code. Confirm that the required status stays pending until verification and becomes success only for the verified SHA.
 
 The request workflow uses `pull_request_target` but does not check out or execute PR code. Keep it that way. Do not add checkout or run untrusted PR scripts to this workflow. Until all steps above are completed and tested, the email approval gate must be treated as **not enabled** and no claim should be made that main is protected by it.
-
-4. Run `migrations/202612080002_harden_content_reports.sql` after the friend-request migration. It rejects blank/whitespace-only report reasons, prevents users reporting their own diaries, and limits each reporter to one report per diary.
