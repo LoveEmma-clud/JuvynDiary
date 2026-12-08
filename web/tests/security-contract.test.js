@@ -144,3 +144,24 @@ test("every SECURITY DEFINER function pins search_path and revokes default publi
     );
   }
 });
+
+test("every public application table enables row-level security", () => {
+  const tables = [...schema.matchAll(/create table if not exists public\.([a-z0-9_]+)/gi)]
+    .map(([, name]) => name);
+  assert.ok(tables.length >= 9, "expected all application tables to be covered");
+  for (const name of tables) {
+    assert.match(
+      schema,
+      new RegExp("alter table public\\." + name + " enable row level security", "i"),
+      name + " must enable RLS"
+    );
+  }
+});
+
+test("feedback records are inaccessible to browser roles and use private photo storage", () => {
+  assert.match(schema, /revoke all on public\.feedback_submissions from public, anon, authenticated/i);
+  assert.match(schema, /grant select, insert, update on public\.feedback_submissions to service_role/i);
+  assert.match(schema, /values \('diary-photos', 'diary-photos', false,/);
+  assert.match(schema, /storage\.foldername\(name\)\)\[1\] = auth\.uid\(\)::text/);
+  assert.match(schema, /d\.visibility = 'public' and name = any\(d\.photo_paths\)/);
+});
