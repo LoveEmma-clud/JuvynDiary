@@ -3,6 +3,7 @@
 -- transition a pending request to accepted (through the RPC) or declined.
 
 drop policy if exists "sender creates friend request" on public.friend_requests;
+drop policy if exists "sender creates pending friend request" on public.friend_requests;
 create policy "sender creates pending friend request" on public.friend_requests
 for insert to authenticated
 with check (sender_id = auth.uid() and status = 'pending');
