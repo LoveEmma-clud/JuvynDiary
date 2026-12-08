@@ -2,7 +2,7 @@
 
 Updated: 2026-12-09 (UTC+8)
 Working branch: `feature/pwa-cross-platform-foundation`
-Latest branch commit at update: `7d2b48aa9a1e980fc7a7c19cb627c42dbec1f903`
+Latest synchronized code commit: `d9bd77c0a3cfbc056564f845191b080ec4b5d3df`
 Pull request: [#2](https://github.com/LoveEmma-clud/JuvynDiary/pull/2) — open, draft, not merged.
 
 ## Completed in recent development sessions
@@ -10,7 +10,8 @@ Pull request: [#2](https://github.com/LoveEmma-clud/JuvynDiary/pull/2) — open,
 - Repaired the malformed `record_login_failure` PL/pgSQL function in `supabase/schema.sql`, including masked-email validation, transaction locking, and per-identifier hourly rate limiting.
 - Added migration `202612090002_repair_login_failure_function.sql` so an existing database can receive the same repair after the initial schema.
 - Removed the obsolete email-OTP code-change approval implementation from the feature branch, including its Edge Function, approval page, migration, bootstrap instructions, and workflow configuration.
-- Removed the obsolete email-OTP approval-request and validation workflows from `main` after the owner had cancelled the email-OTP code-change gate. The feature branch was synchronized with those two main-branch deletion commits; no force push was used.
+- Removed the obsolete email-OTP approval-request and validation workflows, bootstrap guide, Edge Function, migration, and configuration from both `main` and the feature branch after the owner cancelled the email-OTP code-change gate. No OTP-related source files remain in either branch.
+- Changed the APK workflow to manual dispatch only. It will not automatically build APK artifacts on every push; APK generation can be explicitly started when release testing is appropriate.
 - Added Node's built-in test runner and 17 privacy, access-control, PWA, and cleanup contract tests under `web/tests/`.
 - Added the tests to the PWA build workflow and documented `npm test`.
 - Lazy-loaded QR generation and camera-scanning libraries. The initial JavaScript bundle is about 254 KB (gzip about 68 KB); QR scanning and QR generation load separately.
@@ -28,7 +29,7 @@ For code commit `cd5f53bfd38ac15639a3dbd22a7ffbeeb7b50072`:
 - Supabase SQL parser and PL/pgSQL/feedback-privacy regression checks: passed.
 - Deno type-check of both Edge Functions: passed.
 
-The subsequent merge commit `7d2b48aa9a1e980fc7a7c19cb627c42dbec1f903` only incorporates the two already-applied main-branch OTP-workflow removals. GitHub Actions will validate the synchronized branch head separately. No live Supabase integration test, browser/device test, or deployment has been performed. The test suite contains source-contract checks; it does not replace live RLS testing.
+The subsequent merge commits synchronize the feature branch with the OTP removals and manual-only APK workflow from `main`. The PWA, SQL, and Edge Function checks passed on the immediately preceding synchronized code commit; the newest merge commit contains no application logic changes. No live Supabase integration test, browser/device test, or deployment has been performed. The test suite contains source-contract checks; it does not replace live RLS testing.
 
 ## Outstanding release gates
 
