@@ -1,6 +1,4 @@
 import { createClient } from "@supabase/supabase-js";
-import QRCode from "qrcode";
-import { BrowserQRCodeReader } from "@zxing/browser";
 
 (() => {
   "use strict";
@@ -21,7 +19,7 @@ import { BrowserQRCodeReader } from "@zxing/browser";
   let selectedPhotos = [];
   let editingDiary = null;
   let profile = null;
-  const qrReader = new BrowserQRCodeReader();
+  let qrReader = null;
   let qrControls = null;
 
   const setText = (selector, value) => { $(selector).textContent = value || ""; };
@@ -430,6 +428,7 @@ import { BrowserQRCodeReader } from "@zxing/browser";
     qr.replaceChildren();
     const canvas = document.createElement("canvas");
     qr.append(canvas);
+    const { default: QRCode } = await import("qrcode");
     QRCode.toCanvas(canvas, data.qr_token, { width: 132, margin: 1 }, error => {
       if (error) qr.textContent = "二维码生成失败";
     });
@@ -565,6 +564,10 @@ import { BrowserQRCodeReader } from "@zxing/browser";
     try {
       show("#qr-scan-video", true);
       $("#scan-friend-qr").textContent = "停止扫描";
+      if (!qrReader) {
+        const { BrowserQRCodeReader } = await import("@zxing/browser");
+        qrReader = new BrowserQRCodeReader();
+      }
       qrControls = await qrReader.decodeFromVideoDevice(undefined, $("#qr-scan-video"), (result) => {
         if (!result) return;
         $("#friend-identity").value = result.getText().trim();
