@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import QRCode from "qrcode";
+import { BrowserQRCodeReader } from "@zxing/browser";
 
 (() => {
   "use strict";
@@ -19,6 +20,8 @@ import QRCode from "qrcode";
   let isGuest = false;
   let selectedPhotos = [];
   let profile = null;
+  const qrReader = new BrowserQRCodeReader();
+  let qrControls = null;
 
   const setText = (selector, value) => { $(selector).textContent = value || ""; };
   const show = (selector, visible) => $(selector).classList.toggle("hidden", !visible);
@@ -71,6 +74,7 @@ import QRCode from "qrcode";
       button.classList.toggle("active", button.dataset.view === name));
     $("#view-root").focus({ preventScroll: true });
     if (name === "square") loadSquare();
+    if (name === "messages") loadSocialConnections();
     if (name === "me") loadMyDiaries();
   }
 
@@ -192,6 +196,82 @@ import QRCode from "qrcode";
     entries.forEach(entry => list.append(entryCard(entry, true)));
   }
 
+  async function loadSocialConnections() {
+    if (!client || !currentUser || isGuest) return;
+    const requests = $("#friend-requests");
+    const friends = $("#friend-list");
+    requests.replaceChildren();
+    friends.replaceChildren();
+    const { data, error } = await client.rpc("get_my_social_connections");
+    if (error) {
+      requests.textContent = "暂时无法读取好友信息，请确认已执行最新数据库脚本。";
+      console.error(error);
+      return;
+    }
+    const incoming = (data || []).filter(item => item.kind === "request");
+    const connected = (data || []).filter(item => item.kind === "friend");
+    if (!incoming.length) requests.append(Object.assign(document.createElement("div"), {
+      className: "empty-state", textContent: "暂无待处理好友申请。"
+    }));
+    incoming.forEach(item => {
+      const row = document.createElement("div");
+      row.className = "friend-row";
+      const info = document.createElement("div");
+      const name = document.createElement("strong");
+      name.textContent = item.display_name || "Juvyn 用户";
+      const code = document.createElement("small");
+      code.textContent = "编码：" + item.user_code;
+      info.append(name, code);
+      const actions = document.createElement("div");
+      const accept = document.createElement("button");
+      accept.type = "button";
+      accept.textContent = "接受";
+      accept.addEventListener("click", async () => {
+        accept.disabled = true;
+        const { error: acceptError } = await client.rpc("accept_friend_request", { p_request_id: item.request_id });
+        if (acceptError) announce("#friend-message", "接受失败，请稍后重试。");
+        await loadSocialConnections();
+      });
+      const decline = document.createElement("button");
+      decline.type = "button";
+      decline.className = "danger";
+      decline.textContent = "拒绝";
+      decline.addEventListener("click", async () => {
+        decline.disabled = true;
+        const { error: declineError } = await client.from("friend_requests")
+          .update({ status: "declined", updated_at: new Date().toISOString() })
+          .eq("id", item.request_id);
+        if (declineError) announce("#friend-message", "拒绝失败，请稍后重试。");
+        await loadSocialConnections();
+      });
+      actions.append(accept, decline);
+      row.append(info, actions);
+      requests.append(row);
+    });
+    if (!connected.length) friends.append(Object.assign(document.createElement("div"), {
+      className: "empty-state", textContent: "还没有好友。"
+    }));
+    connected.forEach(item => {
+      const row = document.createElement("div");
+      row.className = "friend-row";
+      const info = document.createElement("div");
+      const name = document.createElement("strong");
+      name.textContent = item.display_name || "Juvyn 用户";
+      const code = document.createElement("small");
+      code.textContent = "编码：" + item.user_code;
+      info.append(name, code);
+      row.append(info);
+      friends.append(row);
+    });
+  }
+
+  async function stopQrScanner() {
+    if (qrControls) qrControls.stop();
+    qrControls = null;
+    show("#qr-scan-video", false);
+    $("#scan-friend-qr").textContent = "扫描好友二维码";
+  }
+
   async function loadProfile(user) {
     if (!client || !user) return;
     const { data, error } = await client.from("user_profiles")
@@ -275,6 +355,49 @@ import QRCode from "qrcode";
       button.disabled = false;
     }
   });
+
+  $("#add-friend-button").addEventListener("click", async () => {
+    if (!client || !currentUser || isGuest) return;
+    const identity = $("#friend-identity").value.trim();
+    if (!identity) {
+      announce("#friend-message", "请先输入好友数字编码或二维码身份标识。");
+      return;
+    }
+    const button = $("#add-friend-button");
+    button.disabled = true;
+    try {
+      const { error } = await client.rpc("send_friend_request_by_identity", { p_identity: identity });
+      if (error) throw error;
+      $("#friend-identity").value = "";
+      announce("#friend-message", "好友申请已发送。");
+      loadSocialConnections();
+    } catch (error) {
+      announce("#friend-message", "发送失败：" + (error.message || "请检查编码是否正确。"));
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  $("#scan-friend-qr").addEventListener("click", async () => {
+    if (qrControls) {
+      await stopQrScanner();
+      return;
+    }
+    try {
+      show("#qr-scan-video", true);
+      $("#scan-friend-qr").textContent = "停止扫描";
+      qrControls = await qrReader.decodeFromVideoDevice(undefined, $("#qr-scan-video"), (result) => {
+        if (!result) return;
+        $("#friend-identity").value = result.getText().trim();
+        stopQrScanner();
+        announce("#friend-message", "二维码识别成功，请点击“发送好友申请”确认。");
+      });
+    } catch (error) {
+      await stopQrScanner();
+      announce("#friend-message", "无法打开摄像头，请检查浏览器权限，或手动输入好友编码。");
+    }
+  });
+  window.addEventListener("pagehide", stopQrScanner);
 
   $("#diary-photos").addEventListener("change", event => {
     selectedPhotos = [...event.target.files].slice(0, 6);
