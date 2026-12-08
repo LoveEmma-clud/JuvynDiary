@@ -28,6 +28,8 @@ jobs:
           node-version: "22"
       - name: Install dependencies
         run: npm install
+      - name: Run privacy and access-control tests
+        run: npm test
       - name: Build production PWA
         run: npm run build
       - name: Upload PWA build
