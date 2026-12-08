@@ -1,2 +1,5 @@
-[functions.code-change-otp]
+[functions.record-login-failure]
 verify_jwt = false
+
+[functions.submit-feedback]
+verify_jwt = true
