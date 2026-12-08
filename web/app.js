@@ -80,7 +80,7 @@ import { BrowserQRCodeReader } from "@zxing/browser";
     $("#view-root").focus({ preventScroll: true });
     if (name === "square") loadSquare();
     if (name === "messages") loadSocialConnections();
-    if (name === "me") loadMyDiaries();
+    if (name === "me") { loadMyDiaries(); loadAdminPanel(); }
   }
 
   function entryCard(entry, mine = false) {
@@ -233,6 +233,103 @@ import { BrowserQRCodeReader } from "@zxing/browser";
       return;
     }
     entries.forEach(entry => list.append(entryCard(entry, true)));
+  }
+
+  async function loadAdminPanel() {
+    if (!client || !currentUser || isGuest) return;
+    const { data: isAdmin, error: roleError } = await client.rpc("is_current_user_admin");
+    if (roleError || !isAdmin) {
+      show("#admin-panel", false);
+      return;
+    }
+    show("#admin-panel", true);
+    const securityList = $("#admin-security-list");
+    const reportList = $("#admin-reports-list");
+    const actionList = $("#admin-actions-list");
+    securityList.replaceChildren();
+    reportList.replaceChildren();
+    actionList.replaceChildren();
+
+    const { data: events, error: eventsError } = await client.from("login_security_events")
+      .select("id,user_id,event_type,created_at,details").order("created_at", { ascending: false }).limit(100);
+    if (eventsError) {
+      securityList.textContent = "无法读取安全记录。";
+    } else if (!events?.length) {
+      securityList.textContent = "暂无安全记录。";
+    } else {
+      events.forEach(event => {
+        const row = document.createElement("div");
+        row.className = "friend-row";
+        const label = document.createElement("div");
+        const title = document.createElement("strong");
+        title.textContent = event.event_type === "register_success" ? "注册成功" :
+          event.event_type === "login_success" ? "登录成功" :
+          event.event_type === "login_failure" ? "登录失败" : "安全异常";
+        const detail = document.createElement("small");
+        detail.textContent = (event.user_id || event.details?.identifier || "未知账号") + " · " +
+          new Date(event.created_at).toLocaleString("zh-CN");
+        label.append(title, detail);
+        row.append(label);
+        securityList.append(row);
+      });
+    }
+
+    const { data: reports, error: reportsError } = await client.from("content_reports")
+      .select("id,reporter_id,diary_id,reason,status,created_at")
+      .order("created_at", { ascending: false }).limit(100);
+    if (reportsError) {
+      reportList.textContent = "无法读取举报记录。";
+    } else if (!reports?.length) {
+      reportList.textContent = "暂无举报记录。";
+    } else {
+      for (const report of reports) {
+        const { data: diary } = await client.from("public_diaries")
+          .select("title,body").eq("id", report.diary_id).maybeSingle();
+        const row = document.createElement("div");
+        row.className = "friend-row admin-report";
+        const info = document.createElement("div");
+        const title = document.createElement("strong");
+        title.textContent = (diary?.title || "公开日记") + " · " + report.status;
+        const detail = document.createElement("small");
+        detail.textContent = report.reason + " · " + new Date(report.created_at).toLocaleString("zh-CN");
+        info.append(title, detail);
+        const actions = document.createElement("div");
+        [["reviewing","处理中"],["resolved","已处理"],["rejected","驳回"]].forEach(([status,label]) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = label;
+          button.disabled = report.status === status;
+          button.addEventListener("click", async () => {
+            button.disabled = true;
+            const { error } = await client.rpc("admin_update_report_status", {
+              p_report_id: report.id, p_status: status
+            });
+            if (error) announce("#diary-message", "更新举报状态失败。");
+            await loadAdminPanel();
+          });
+          actions.append(button);
+        });
+        row.append(info, actions);
+        reportList.append(row);
+      }
+    }
+
+    const { data: actions, error: actionsError } = await client.from("admin_action_logs")
+      .select("id,action,target_type,target_id,created_at,details")
+      .order("created_at", { ascending: false }).limit(100);
+    if (actionsError) {
+      actionList.textContent = "无法读取管理操作记录。";
+    } else if (!actions?.length) {
+      actionList.textContent = "暂无管理操作记录。";
+    } else {
+      actions.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "friend-row";
+        row.textContent = item.action + " · " + item.target_type + " · " +
+          new Date(item.created_at).toLocaleString("zh-CN");
+        actionList.append(row);
+      });
+    }
   }
 
   async function loadSocialConnections() {
