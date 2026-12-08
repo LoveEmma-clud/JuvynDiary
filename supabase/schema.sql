@@ -549,7 +549,7 @@ declare
   recent_count integer;
 begin
   if p_identifier is null or char_length(p_identifier) not between 3 and 254
-     or p_identifier !~ '^[^@]+\\*{3}@[^@]+
+     or p_identifier !~ '^[^@]+\*{3}@[^@]+
 -- No client role receives access; only the Edge Function service role may read/write.
 create table if not exists public.code_change_otp_challenges (
   id uuid primary key default gen_random_uuid(),
