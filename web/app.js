@@ -1,12 +1,15 @@
+import { createClient } from "@supabase/supabase-js";
+import QRCode from "qrcode";
+
 (() => {
   "use strict";
   const $ = (selector) => document.querySelector(selector);
-  const config = window.JUVYN_SUPABASE_CONFIG || {};
+  const config = { url: import.meta.env.VITE_SUPABASE_URL || "", anonKey: import.meta.env.VITE_SUPABASE_ANON_KEY || "" };
   const configured = /^https:\/\//.test(config.url || "") &&
     typeof config.anonKey === "string" && config.anonKey.length > 20 &&
     !/YOUR[-_]/i.test(config.url + config.anonKey);
-  const client = configured && window.supabase?.createClient
-    ? window.supabase.createClient(config.url, config.anonKey, {
+  const client = configured
+    ? createClient(config.url, config.anonKey, {
         auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
       })
     : null;
@@ -210,11 +213,11 @@
     setText("#profile-code", "专属编码：" + data.user_code);
     const qr = $("#profile-qr");
     qr.replaceChildren();
-    if (window.QRCode) {
-      new QRCode(qr, { text: data.qr_token, width: 132, height: 132, correctLevel: QRCode.CorrectLevel.M });
-    } else {
-      qr.textContent = "二维码组件尚未加载";
-    }
+    const canvas = document.createElement("canvas");
+    qr.append(canvas);
+    QRCode.toCanvas(canvas, data.qr_token, { width: 132, margin: 1 }, error => {
+      if (error) qr.textContent = "二维码生成失败";
+    });
   }
 
   async function uploadPhotos(files, diaryId) {
