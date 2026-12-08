@@ -37,7 +37,7 @@ This project uses Supabase for authentication, database access, and private phot
 
 ## Identity code and QR
 
-The database trigger creates a unique user code from the UTC database date (`YYYYMMDD`) plus a four-digit random number (`0000–9999`). A uniqueness constraint prevents duplicates. The QR token is a separate random UUID and contains no email, password, or access token.
+The database trigger creates a unique user code from the database registration date (`YYYYMMDD`) plus a four-digit random number (`0000–9999`). It checks all 10,000 values in a randomized order and serializes concurrent allocation. If all values for that date are exhausted, it uses a documented fallback format `YYYYMMDD-XXXX-000001` with a global sequence suffix. A unique constraint remains the final guard. The QR token is a separate random UUID and contains no email, password, or access token.
 
 ## Important release gates
 
