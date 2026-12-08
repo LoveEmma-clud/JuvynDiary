@@ -121,7 +121,7 @@ Deno.serve(async (request: Request) => {
   const emailText = [
     "JuvynDiary 用户反馈",
     `类型：${kind}`,
-    `用户 ID：${userData.user.id}`,
+    "用户：已登录用户（身份信息仅保存在站内反馈记录中）",
     `联系邮箱：${replyEmail || "未提供"}`,
     "",
     content,
