@@ -550,7 +550,7 @@ declare
 begin
   if p_identifier is null
      or char_length(p_identifier) not between 3 and 254
-     or p_identifier !~ '^[^@]+\\*{3}@[^@]+$' then
+     or p_identifier !~ '^[^@]+\*{3}@[^@]+$' then
     raise exception 'Invalid masked login identifier';
   end if;
 
@@ -609,6 +609,7 @@ declare
   recent_count integer;
 begin
   if p_id is null
+     or p_repository is null
      or p_repository <> 'LoveEmma-clud/JuvynDiary'
      or p_pull_request_number is null or p_pull_request_number < 1
      or p_head_sha is null or p_head_sha !~ '^[0-9a-f]{40}$'
