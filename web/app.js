@@ -179,8 +179,12 @@ import { createClient } from "@supabase/supabase-js";
           return;
         }
         if (entry.photo_paths?.length) {
-          const { error: cleanupError } = await client.storage.from("diary-photos").remove(entry.photo_paths);
-          if (cleanupError) announce("#diary-message", "日记已删除，但部分照片清理失败；请联系管理员处理。");
+          try {
+            const { error: cleanupError } = await client.storage.from("diary-photos").remove(entry.photo_paths);
+            if (cleanupError) announce("#diary-message", "日记已删除，但部分照片清理失败；请联系管理员处理。");
+          } catch {
+            announce("#diary-message", "日记已删除，但照片清理请求失败；请联系管理员处理。");
+          }
         }
         loadMyDiaries();
       });
@@ -463,7 +467,14 @@ import { createClient } from "@supabase/supabase-js";
       }
       return paths;
     } catch (error) {
-      if (paths.length) await client.storage.from("diary-photos").remove(paths);
+      if (paths.length) {
+        try {
+          const { error: cleanupError } = await client.storage.from("diary-photos").remove(paths);
+          if (cleanupError) console.warn("照片上传失败后的清理未完成：", cleanupError);
+        } catch (cleanupError) {
+          console.warn("照片上传失败后的清理请求异常：", cleanupError);
+        }
+      }
       throw error;
     }
   }
@@ -650,7 +661,14 @@ import { createClient } from "@supabase/supabase-js";
       loadMyDiaries();
       loadSquare();
     } catch (error) {
-      if (newPhotoPaths.length) await client.storage.from("diary-photos").remove(newPhotoPaths);
+      if (newPhotoPaths.length) {
+        try {
+          const { error: cleanupError } = await client.storage.from("diary-photos").remove(newPhotoPaths);
+          if (cleanupError) console.warn("日记保存失败后的照片清理未完成：", cleanupError);
+        } catch (cleanupError) {
+          console.warn("日记保存失败后的照片清理请求异常：", cleanupError);
+        }
+      }
       announce("#diary-message", "保存失败：" + (error.message || "请稍后重试。"));
     } finally {
       button.disabled = false;
