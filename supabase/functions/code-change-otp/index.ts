@@ -83,21 +83,22 @@ Deno.serve(async (request: Request) => {
     }
     if (!(await checkPullRequest(pr, sha, githubToken))) return json(409, { message: "Pull request head changed or is not an open PR targeting main." });
 
-    const since = new Date(Date.now() - 10 * 60 * 1000).toISOString();
-    const { count, error: rateError } = await admin.from("code_change_otp_challenges")
-      .select("id", { count: "exact", head: true })
-      .eq("repository", REPOSITORY).eq("pull_request_number", pr).gte("created_at", since);
-    if (rateError) return json(503, { message: "Could not verify approval rate limit." });
-    if ((count || 0) >= 3) return json(429, { message: "Too many approval-code requests. Try again later." });
-
     const code = makeCode();
     const id = crypto.randomUUID();
     const codeHash = await hashCode(hashSecret, id, code);
-    const { error: insertError } = await admin.from("code_change_otp_challenges").insert({
-      id, repository: REPOSITORY, pull_request_number: pr, head_sha: sha,
-      code_hash: codeHash, expires_at: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
-    });
+    const { data: createdChallenge, error: insertError } = await admin.rpc(
+      "create_code_change_otp_challenge",
+      {
+        p_id: id,
+        p_repository: REPOSITORY,
+        p_pull_request_number: pr,
+        p_head_sha: sha,
+        p_code_hash: codeHash,
+        p_expires_at: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
+      },
+    );
     if (insertError) return json(503, { message: "Could not create approval challenge." });
+    if (!createdChallenge) return json(429, { message: "Too many approval-code requests. Try again later." });
 
     if (!(await setCommitStatus(sha, "pending", "Waiting for owner email verification", githubToken))) {
       await admin.from("code_change_otp_challenges").update({ consumed_at: new Date().toISOString() }).eq("id", id);
