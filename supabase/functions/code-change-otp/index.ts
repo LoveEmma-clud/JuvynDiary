@@ -112,7 +112,7 @@ Deno.serve(async (request: Request) => {
           from: fromEmail,
           to: [email],
           subject: `[JuvynDiary] PR #${pr} 代码修改审批验证码`,
-          text: `JuvynDiary 收到一个代码修改审批请求。\n仓库：${REPOSITORY}\nPR：#${pr}\n提交版本：${sha}\n\n验证码：${code}\n有效期：10 分钟。\n任意一个指定邮箱验证成功即可批准此提交版本。若不是你发起的请求，请忽略此邮件。\n\n请勿转发验证码。`,
+          text: `JuvynDiary 收到一个代码修改审批请求。\n仓库：${REPOSITORY}\nPR：#${pr}\n提交版本：${sha}\n审批挑战编号：${id}\n\n验证码：${code}\n有效期：10 分钟。\n任意一个指定邮箱验证成功即可批准此提交版本。若不是你发起的请求，请忽略此邮件。\n\n请勿转发验证码。`,
         }),
       });
       return response.ok;
