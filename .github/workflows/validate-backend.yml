@@ -41,3 +41,41 @@ jobs:
               parse_sql(path.read_text(encoding="utf-8"))
               print(f"SQL syntax OK: {path}")
           PY
+
+      - name: Guard against interleaved PL/pgSQL function bodies
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+
+          sql = Path("supabase/schema.sql").read_text(encoding="utf-8")
+          match = re.search(
+              r"create\\s+or\\s+replace\\s+function\\s+public\\.record_login_failure\\s*\\([^)]*\\).*?as\\s+\\$login_failure\\$(.*?)\\$login_failure\\$;",
+              sql,
+              re.IGNORECASE | re.DOTALL,
+          )
+          if not match:
+              raise SystemExit("record_login_failure function body is missing or unterminated")
+
+          body = match.group(1)
+          if re.search(r"(?im)^\\s*(create|alter|drop|grant|revoke)\\s+", body):
+              raise SystemExit("Unexpected DDL inside record_login_failure function body")
+          for required in (
+              "pg_advisory_xact_lock",
+              "insert into public.login_security_events",
+              "return false",
+              "return true",
+          ):
+              if required not in body.lower():
+                  raise SystemExit(f"record_login_failure is missing: {required}")
+
+          pattern_match = re.search(r"p_identifier\\s*!~\\s*'([^']+)'", body)
+          if not pattern_match:
+              raise SystemExit("Masked identifier validation pattern is missing")
+          identifier_pattern = re.compile(pattern_match.group(1))
+          if not identifier_pattern.fullmatch("ab***@example.com"):
+              raise SystemExit("Masked email validation rejects a valid masked identifier")
+          if identifier_pattern.fullmatch("ab@example.com"):
+              raise SystemExit("Masked email validation accepts an unmasked identifier")
+          print("PL/pgSQL body integrity and masked-email checks passed")
+          PY
