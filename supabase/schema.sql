@@ -509,7 +509,7 @@ returns integer
 language sql
 security definer
 set search_path = ''
-as $
+as $otp$
   update public.code_change_otp_challenges
   set attempts = attempts + 1
   where id = p_challenge_id
@@ -517,7 +517,7 @@ as $
     and expires_at > now()
     and attempts < 5
   returning attempts;
-$;
+$otp$;
 
 revoke all on function public.increment_code_change_otp_attempt(uuid) from public, anon, authenticated;
 grant execute on function public.increment_code_change_otp_attempt(uuid) to service_role;
