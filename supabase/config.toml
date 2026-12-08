@@ -3,3 +3,6 @@ verify_jwt = false
 
 [functions.submit-feedback]
 verify_jwt = true
+
+[functions.code-change-otp]
+verify_jwt = false
