@@ -1,0 +1,43 @@
+# JuvynDiary Supabase setup
+
+This project uses Supabase for authentication, database access, and private photo storage. The browser may contain only the project URL and the anon/public key. **Never put the service_role key in web code, GitHub Pages, an APK, or a public repository.**
+
+## Current status
+
+- The SQL schema is in `supabase/schema.sql`.
+- The web client is in `web/` and bundles its Supabase SDK locally; it does not need a third-party runtime JavaScript CDN.
+- Account creation, email/password sign-in, public diary reading, private diary CRUD, and photo upload are wired in the client.
+- WeChat and QQ sign-in are placeholders until OAuth applications and callback URLs are configured.
+- The feedback screen calls an Edge Function named `submit-feedback`; that function and the AI moderation/email delivery secrets must be configured before feedback can be delivered.
+- No production credentials are stored in this repository.
+
+## Setup sequence
+
+1. Create a Supabase project only after reviewing its current free-tier limits and data region. Do not upgrade to a paid plan without the owner's explicit approval.
+2. Open the project's SQL Editor and run `schema.sql`.
+3. In Authentication settings, configure the site URL and allowed redirect URLs for the eventual production domain.
+4. Enable email confirmation and configure the email templates. Test registration and sign-in using test accounts first.
+5. In the web build environment, set:
+   - `VITE_SUPABASE_URL`: the project URL
+   - `VITE_SUPABASE_ANON_KEY`: the anon/public key
+6. Build the web app from `web/` with `npm install` and `npm run build`.
+7. Before storing real diaries, verify row-level security with at least two independent user accounts:
+   - User A can read and edit A's private diary.
+   - User B and an anonymous visitor cannot read A's private diary.
+   - User B and anonymous visitors can read only public diaries.
+   - User B cannot create, update, or delete A's diary or photos.
+   - A public diary photo is readable only while it is linked to a public diary.
+8. Add an administrator to `public.admin_users` only from the SQL Editor after verifying the correct account UUID. Admin access is deliberately limited to security events and moderation records; it does not grant access to private diaries, passwords, or login tokens.
+
+## Identity code and QR
+
+The database trigger creates a unique user code from the UTC database date (`YYYYMMDD`) plus a four-digit random number (`0000–9999`). A uniqueness constraint prevents duplicates. The QR token is a separate random UUID and contains no email, password, or access token.
+
+## Important release gates
+
+- A successful build does not mean the service is ready for public launch.
+- Verify the exact legal requirements for the real operator, user-generated-content community, and each intended user region before deployment.
+- A foreign server does not guarantee fast or uninterrupted access from mainland China. Test direct access on multiple mainland carriers; do not use evasion or circumvention techniques.
+- Configure and test AI feedback moderation before enabling feedback delivery. If moderation is unavailable or errors, fail closed: do not send the feedback email.
+- Configure Resend only with the free plan initially. Do not subscribe or exceed the previously approved budget without explicit consent.
+- Do not store real private diary content until the two-account isolation tests pass.
