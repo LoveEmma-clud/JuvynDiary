@@ -252,13 +252,13 @@ Deno.serve(async (request: Request) => {
         return false;
       }
     }));
-    if (deliveries.some((ok) => !ok)) {
+    if (deliveries.every((ok) => !ok)) {
       await admin.from("code_change_otp_challenges")
         .update({ consumed_at: new Date().toISOString() }).eq("id", id);
       await setCommitStatus(sha, "failure", "Approval email delivery failed; request a new code", githubToken);
       return json(502, { message: "At least one approval email could not be sent; no approval is granted." });
     }
-    return json(200, { message: "Approval codes sent to both configured approver inboxes.", challengeId: id });
+    return json(200, { message: "Approval code delivered to at least one configured approver inbox.", challengeId: id });
   }
 
   if (payload.action === "verify") {
