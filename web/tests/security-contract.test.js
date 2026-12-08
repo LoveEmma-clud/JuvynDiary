@@ -128,18 +128,19 @@ test("admin report status changes are checked server-side and written to an audi
   assert.match(schema, /revoke all on function public\.admin_update_report_status\(uuid, text\) from public, anon/);
 });
 
+
 test("every SECURITY DEFINER function pins search_path and revokes default public execution", () => {
   const functions = [...schema.matchAll(
-    /create or replace function public\\.([a-z0-9_]+)\\(([^)]*)\\)([\\s\\S]*?)\\$\\$;/gi
+    /create or replace function public\.([a-z0-9_]+)\(([^)]*)\)([\s\S]*?)\$\$;/gi
   )].filter(([, , , definition]) => /security definer/i.test(definition));
 
   assert.ok(functions.length >= 8, "expected to audit the privileged database functions");
   for (const [, name, , definition] of functions) {
-    assert.match(definition, /set search_path\\s*=\\s*''/i, `${name} must pin an empty search_path`);
+    assert.match(definition, /set search_path\s*=\s*''/i, name + " must pin an empty search_path");
     assert.match(
       schema,
-      new RegExp(`revoke all on function public\\\\.${name}\\\\(`, "i"),
-      `${name} must revoke PostgreSQL's default PUBLIC execute privilege`
+      new RegExp("revoke all on function public\\." + name + "\\(", "i"),
+      name + " must revoke PostgreSQL's default PUBLIC execute privilege"
     );
   }
 });
