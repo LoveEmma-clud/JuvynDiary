@@ -22,6 +22,8 @@ declare
 begin
   loop
     candidate := to_char(current_date, 'YYYYMMDD') || lpad(floor(random() * 10000)::int::text, 4, '0');
+    -- Serialize identical candidates so concurrent registrations cannot race the uniqueness check.
+    perform pg_advisory_xact_lock(hashtext(candidate));
     if not exists (select 1 from public.user_profiles where user_code = candidate) then
       return candidate;
     end if;
@@ -174,8 +176,9 @@ create policy "sender creates friend request" on public.friend_requests
 for insert to authenticated with check (sender_id = auth.uid());
 
 drop policy if exists "receiver updates friend request" on public.friend_requests;
-create policy "receiver updates friend request" on public.friend_requests
-for update to authenticated using (receiver_id = auth.uid()) with check (receiver_id = auth.uid());
+create policy "receiver declines friend request" on public.friend_requests
+for update to authenticated using (receiver_id = auth.uid() and status = 'pending')
+with check (receiver_id = auth.uid() and status = 'declined');
 
 drop policy if exists "friendship participants read" on public.friendships;
 create policy "friendship participants read" on public.friendships
@@ -313,3 +316,34 @@ grant execute on function public.accept_friend_request(uuid) to authenticated;
 
 -- Add the project owner to admin_users manually from SQL Editor only after verifying the account UUID.
 -- Do not grant administrators access to private diary rows, passwords, or auth tokens.
+
+
+create or replace function public.get_my_social_connections()
+returns table(
+  kind text,
+  request_id uuid,
+  connected_user_id uuid,
+  display_name text,
+  user_code text,
+  created_at timestamptz
+)
+language sql
+security definer
+set search_path = ''
+as $$
+  select 'request'::text, fr.id, p.user_id, p.display_name, p.user_code, fr.created_at
+  from public.friend_requests fr
+  join public.user_profiles p on p.user_id = fr.sender_id
+  where fr.receiver_id = auth.uid() and fr.status = 'pending'
+  union all
+  select 'friend'::text, null::uuid,
+    case when f.user_low = auth.uid() then f.user_high else f.user_low end,
+    p.display_name, p.user_code, f.created_at
+  from public.friendships f
+  join public.user_profiles p
+    on p.user_id = case when f.user_low = auth.uid() then f.user_high else f.user_low end
+  where f.user_low = auth.uid() or f.user_high = auth.uid()
+  order by 1, 6 desc;
+$$;
+
+grant execute on function public.get_my_social_connections() to authenticated;
