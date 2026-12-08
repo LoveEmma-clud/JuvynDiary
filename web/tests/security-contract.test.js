@@ -57,3 +57,8 @@ test("PWA manifest resolves correctly after Vite moves it into the assets direct
   assert.deepEqual(manifest.icons.map(icon => icon.sizes).sort(), ["192x192", "512x512"]);
   assert.ok(manifest.icons.every(icon => icon.src.startsWith("../icons/")));
 });
+
+test("failed diary writes clean up newly uploaded photo objects", () => {
+  assert.match(app, /if \(paths\.length\) await client\.storage\.from\("diary-photos"\)\.remove\(paths\)/);
+  assert.match(app, /if \(newPhotoPaths\.length\) await client\.storage\.from\("diary-photos"\)\.remove\(newPhotoPaths\)/);
+});
