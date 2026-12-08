@@ -36,6 +36,7 @@ import { BrowserQRCodeReader } from "@zxing/browser";
     $("#display-name").required = mode === "signup";
     $("#display-name").setAttribute("aria-required", mode === "signup" ? "true" : "false");
     show("#terms-consent", mode === "signup");
+    show("#resend-confirmation", mode === "signup");
     $("#accept-terms").required = mode === "signup";
     if (mode !== "signup") $("#accept-terms").checked = false;
     show("#guest-enter", mode === "guest");
@@ -454,6 +455,30 @@ import { BrowserQRCodeReader } from "@zxing/browser";
     button.addEventListener("click", () => switchAuthMode(button.dataset.authMode)));
   document.querySelectorAll("[data-view]").forEach(button =>
     button.addEventListener("click", () => switchView(button.dataset.view)));
+
+  $("#resend-confirmation").addEventListener("click", async () => {
+    if (!client) {
+      announce("#auth-message", "账号服务尚未配置，暂时无法发送验证邮件。");
+      return;
+    }
+    const email = $("#email").value.trim();
+    if (!email) {
+      announce("#auth-message", "请先填写注册时使用的邮箱。");
+      $("#email").focus();
+      return;
+    }
+    const button = $("#resend-confirmation");
+    button.disabled = true;
+    try {
+      const { error } = await client.auth.resend({ type: "signup", email });
+      if (error) throw error;
+      announce("#auth-message", "验证邮件已重新发送，请检查收件箱和垃圾邮件文件夹。");
+    } catch (error) {
+      announce("#auth-message", "发送失败：" + (error.message || "请稍后重试。"));
+    } finally {
+      button.disabled = false;
+    }
+  });
 
   $("#guest-enter").addEventListener("click", () => openApp(true));
 
