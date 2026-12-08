@@ -154,20 +154,13 @@ import QRCode from "qrcode";
     }
     const { data, error } = await client.from("public_diaries")
       .select("id,user_id,title,body,tags,photo_paths,created_at,author_name")
-      .eq("visibility", "public").order("created_at", { ascending: false }).limit(50);
+      .order("created_at", { ascending: false }).limit(50);
     if (error) {
       list.textContent = "暂时无法加载日记广场，请稍后重试。";
       console.error(error);
       return;
     }
-    const ids = [...new Set((data || []).map(item => item.user_id))];
-    const { data: people } = ids.length
-      ? await client.from("user_profiles").select("user_id,display_name").in("user_id", ids)
-      : { data: [] };
-    const names = new Map((people || []).map(person => [person.user_id, person.display_name]));
-    const entries = await attachPhotoUrls((data || []).map(item => ({
-      ...item, author_name: names.get(item.user_id) || "Juvyn 用户"
-    })));
+    const entries = await attachPhotoUrls(data || []);
     if (!entries.length) {
       list.append(Object.assign(document.createElement("div"), {
         className: "empty-state", textContent: "广场还没有公开日记，期待第一篇分享。"
@@ -271,6 +264,8 @@ import QRCode from "qrcode";
         const { data, error } = await client.auth.signInWithPassword({ email, password });
         if (error) throw error;
         currentUser = data.user;
+        const { error: auditError } = await client.rpc("record_login_success");
+        if (auditError) console.warn("登录安全记录写入失败：", auditError);
         await loadProfile(currentUser);
         openApp(false);
       }
