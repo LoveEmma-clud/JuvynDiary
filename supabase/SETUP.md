@@ -51,3 +51,33 @@ The database trigger creates a unique user code from the database registration d
 - Configure and test AI feedback moderation before enabling feedback delivery. If moderation is unavailable or errors, fail closed: do not send the feedback email.
 - Configure Resend only with the free plan initially. Do not subscribe or exceed the previously approved budget without explicit consent.
 - Do not store real private diary content until the two-account isolation tests pass.
+
+## Owner email approval for GitHub code changes
+
+The repository now contains the implementation, but this gate is **not active until the external secrets and GitHub main-branch rules are configured**. The two authorized inboxes are fixed in the Edge Function:
+- `emmamaker659@gmail.com`
+- `2601705048@qq.com`
+
+Either inbox may approve a request. A six-digit code is sent separately to both inboxes. It expires after 10 minutes, allows at most five attempts, and is single-use. The challenge is bound to the exact PR head SHA. A new commit requires a new challenge. The function re-reads the PR from GitHub before accepting the code and writes the `JuvynDiary/email-otp` commit status only after successful verification.
+
+### Required setup (no secrets in source control or chat)
+
+1. Deploy the schema update by running the latest `supabase/schema.sql` in the Supabase SQL Editor. The OTP table has RLS enabled and no client-role policies or grants.
+2. Deploy the function:
+   `supabase functions deploy code-change-otp`
+3. In Supabase Edge Function secrets, configure:
+   - `RESEND_API_KEY`: existing Resend API key (start on the free plan; do not upgrade without approval).
+   - `RESEND_FROM_EMAIL`: verified sender address in Resend.
+   - `OTP_WEBHOOK_SECRET`: a newly generated high-entropy random secret.
+   - `OTP_HASH_SECRET`: a separate newly generated high-entropy random secret.
+   - `GITHUB_STATUS_TOKEN`: a GitHub fine-grained token limited to this repository, with Pull requests: read-only and Commit statuses: read/write.
+   - `APPROVAL_PAGE_URL`: the deployed JuvynDiary site origin, without a trailing slash.
+   Supabase supplies `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to Edge Functions. Never put the service-role key in the browser.
+4. In GitHub repository Settings → Secrets and variables → Actions → New repository secret, configure:
+   - `JUVYN_OTP_FUNCTION_URL`: `https://YOUR_PROJECT_REF.supabase.co/functions/v1/code-change-otp`
+   - `JUVYN_OTP_WEBHOOK_SECRET`: the same value as Supabase `OTP_WEBHOOK_SECRET`.
+5. In GitHub Settings → Rules → Rulesets (or Branches → Branch protection rules), protect `main), require pull requests and require the status check named exactly `JuvynDiary/email-otp`. Also require the backend SQL validation check. Do not allow bypass for ordinary contributors. GitHub administrator access is required; the current connected GitHub integration cannot configure repository administration settings.
+6. Deploy the web app with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` configured so the `/approve.html` page can call the verification endpoint. The public anon key is not a secret; never expose the service-role key.
+7. Test with a non-production PR: both inboxes receive the same request code, either inbox can submit it at `/approve.html`, wrong codes fail, a code expires, replay fails, and changing the PR head SHA requires a new code. Confirm that the required status stays pending until verification and becomes success only for the verified SHA.
+
+The request workflow uses `pull_request_target` but does not check out or execute PR code. Keep it that way. Do not add checkout or run untrusted PR scripts to this workflow. Until all steps above are completed and tested, the email approval gate must be treated as **not enabled** and no claim should be made that main is protected by it.
