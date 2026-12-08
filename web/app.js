@@ -161,7 +161,7 @@ import { BrowserQRCodeReader } from "@zxing/browser";
       const paths = Array.isArray(entry.photo_paths) ? entry.photo_paths : [];
       const urls = [];
       for (const path of paths) {
-        const { data } = await client.storage.from("diary-photos").createSignedUrl(path, 900);
+        const { data } = await client.storage.from("diary-photos").createSignedUrl(path, 60);
         if (data?.signedUrl) urls.push(data.signedUrl);
       }
       return { ...entry, photo_urls: urls };
