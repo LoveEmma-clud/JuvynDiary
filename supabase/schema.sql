@@ -50,7 +50,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $trigger$
 declare
   requested_name text;
 begin
@@ -70,7 +70,7 @@ begin
   values (new.id, 'register_success');
   return new;
 end;
-$;
+$trigger$;
 
 drop trigger if exists on_auth_user_created_juvyn on auth.users;
 create trigger on_auth_user_created_juvyn
