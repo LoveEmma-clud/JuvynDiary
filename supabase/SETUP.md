@@ -82,3 +82,5 @@ Either inbox may approve a request. A six-digit code is sent separately to both 
 7. Test with a non-production PR: both inboxes receive the same request code, either inbox can submit it at `/approve.html`, wrong codes fail, a code expires, replay fails, and changing the PR head SHA requires a new code. Confirm that the required status stays pending until verification and becomes success only for the verified SHA.
 
 The request workflow uses `pull_request_target` but does not check out or execute PR code. Keep it that way. Do not add checkout or run untrusted PR scripts to this workflow. Until all steps above are completed and tested, the email approval gate must be treated as **not enabled** and no claim should be made that main is protected by it.
+
+4. Run `migrations/202612080002_harden_content_reports.sql` after the friend-request migration. It rejects blank/whitespace-only report reasons, prevents users reporting their own diaries, and limits each reporter to one report per diary.
