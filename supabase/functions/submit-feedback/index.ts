@@ -92,19 +92,25 @@ Deno.serve(async (request: Request) => {
       checked_at: new Date().toISOString(),
     };
     if (item.flagged) {
-      await admin.from("feedback_submissions").update({
+      const { error: rejectUpdateError } = await admin.from("feedback_submissions").update({
         moderation_status: "rejected",
         moderation_result: moderation,
         delivery_status: "not_sent",
       }).eq("id", recordId);
+      if (rejectUpdateError) {
+        return json(503, { message: "审核已拒绝该反馈，邮件未发送；审核记录暂时无法保存。" });
+      }
       return json(400, { message: "反馈未通过内容安全审核，因此没有发送邮件。请修改内容后再提交。" });
     }
   } catch {
-    await admin.from("feedback_submissions").update({
+    const { error: failureUpdateError } = await admin.from("feedback_submissions").update({
       moderation_status: "failed",
       moderation_result: { error: "moderation_unavailable", checked_at: new Date().toISOString() },
       delivery_status: "not_sent",
     }).eq("id", recordId);
+    if (failureUpdateError) {
+      return json(503, { message: "内容安全审核不可用，邮件未发送；失败状态暂时无法保存。" });
+    }
     return json(503, { message: "内容安全审核暂时不可用，反馈未发送。请稍后重试。" });
   }
 
@@ -143,10 +149,18 @@ Deno.serve(async (request: Request) => {
       }),
     });
     if (!response.ok) throw new Error("Email delivery failed");
-    await admin.from("feedback_submissions").update({ delivery_status: "sent" }).eq("id", recordId);
+    const { error: sentUpdateError } = await admin.from("feedback_submissions")
+      .update({ delivery_status: "sent" }).eq("id", recordId);
+    if (sentUpdateError) {
+      return json(502, { message: "反馈邮件可能已发送，但发送状态未能保存。请勿重复提交相同内容。" });
+    }
     return json(200, { message: "反馈已通过 AI 内容审核并发送，感谢你的建议。" });
   } catch {
-    await admin.from("feedback_submissions").update({ delivery_status: "failed" }).eq("id", recordId);
+    const { error: deliveryUpdateError } = await admin.from("feedback_submissions")
+      .update({ delivery_status: "failed" }).eq("id", recordId);
+    if (deliveryUpdateError) {
+      return json(502, { message: "反馈已通过审核，但邮件发送失败且状态未能保存。" });
+    }
     return json(502, { message: "反馈已通过审核并保存，但邮件发送失败。请稍后重试。" });
   }
 });
