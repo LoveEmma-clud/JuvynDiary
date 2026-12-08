@@ -24,9 +24,10 @@ cp .env.example .env
 npm install
 npm test
 npm run build
+npm run check:dist
 ```
 
-The production files are generated in `web/dist/`. `npm test` runs the privacy and access-control contract checks before the production build.
+The production files are generated in `web/dist/`. `npm test` runs the privacy and access-control contract checks before the production build. `npm run check:dist` scans the generated bundle for server-side secret names and Supabase service-role JWTs.
 
 ## Backend setup
 
