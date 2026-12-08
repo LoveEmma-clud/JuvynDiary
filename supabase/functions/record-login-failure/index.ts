@@ -42,20 +42,10 @@ Deno.serve(async (request: Request) => {
   const admin = createClient(url, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-  const { count, error } = await admin.from("login_security_events")
-    .select("id", { count: "exact", head: true })
-    .eq("event_type", "login_failure")
-    .eq("details->>identifier", identifier)
-    .gte("created_at", since);
-  if (error) return json(503, { message: "Security event service unavailable" });
-  if ((count || 0) >= 10) return json(429, { message: "Too many attempts" });
-
-  const { error: insertError } = await admin.from("login_security_events").insert({
-    user_id: null,
-    event_type: "login_failure",
-    details: { identifier },
+  const { data: recorded, error } = await admin.rpc("record_login_failure", {
+    p_identifier: identifier,
   });
-  if (insertError) return json(503, { message: "Security event service unavailable" });
+  if (error) return json(503, { message: "Security event service unavailable" });
+  if (!recorded) return json(429, { message: "Too many attempts" });
   return json(200, { recorded: true });
 });
