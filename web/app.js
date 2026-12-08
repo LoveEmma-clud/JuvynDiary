@@ -19,6 +19,7 @@ import { BrowserQRCodeReader } from "@zxing/browser";
   let currentUser = null;
   let isGuest = false;
   let selectedPhotos = [];
+  let editingDiary = null;
   let profile = null;
   const qrReader = new BrowserQRCodeReader();
   let qrControls = null;
@@ -51,12 +52,16 @@ import { BrowserQRCodeReader } from "@zxing/browser";
       button.classList.toggle("hidden", guest && restricted);
     });
     if (guest) {
+      $("#header-account").textContent = "登录";
+      $("#header-account").setAttribute("aria-label", "退出游客模式并登录");
       show("#messages-view", false);
       show("#write-view", false);
       show("#feedback-view", false);
       show("#me-view", false);
       setText("#header-subtitle", "游客浏览 · 仅可查看公开日记");
     } else {
+      $("#header-account").textContent = "♡";
+      $("#header-account").setAttribute("aria-label", "我的账号");
       setText("#header-subtitle", profile?.display_name || currentUser?.email || "每一篇日记，都是生活的收藏。");
       setText("#profile-name", profile?.display_name || currentUser?.email || "Juvyn 用户");
       setText("#profile-code", profile?.user_code ? "专属编码：" + profile.user_code : "正在读取专属编码…");
@@ -118,17 +123,33 @@ import { BrowserQRCodeReader } from "@zxing/browser";
     if (mine) {
       const actions = document.createElement("div");
       actions.className = "entry-tags";
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "text-button";
+      edit.textContent = "编辑";
+      edit.addEventListener("click", () => {
+        editingDiary = entry;
+        $("#diary-title").value = entry.title || "";
+        $("#diary-body").value = entry.body || "";
+        $("#diary-tags").value = (entry.tags || []).join("，");
+        document.querySelector('input[name="visibility"][value="' + entry.visibility + '"]').checked = true;
+        $("#diary-submit").textContent = "保存修改";
+        show("#cancel-edit", true);
+        switchView("write");
+        announce("#diary-message", "正在编辑这篇日记。");
+      });
       const remove = document.createElement("button");
       remove.type = "button";
       remove.className = "text-button";
       remove.textContent = "删除";
       remove.addEventListener("click", async () => {
         if (!confirm("确定删除这篇日记吗？")) return;
+        if (entry.photo_paths?.length) await client.storage.from("diary-photos").remove(entry.photo_paths);
         const { error } = await client.from("diaries").delete().eq("id", entry.id);
         if (error) announce("#diary-message", "删除失败，请稍后重试。");
         else loadMyDiaries();
       });
-      actions.append(remove);
+      actions.append(edit, remove);
       card.append(actions);
     }
     return card;
@@ -417,33 +438,49 @@ import { BrowserQRCodeReader } from "@zxing/browser";
     if (!client || !currentUser || isGuest) return;
     const title = $("#diary-title").value.trim();
     const body = $("#diary-body").value.trim();
-    if (!title && !body && !selectedPhotos.length) {
+    if (!title && !body && !selectedPhotos.length && !editingDiary) {
       announce("#diary-message", "请至少填写文字或选择照片。");
       return;
     }
-    const button = event.submitter;
+    const button = $("#diary-submit");
     button.disabled = true;
-    const diaryId = crypto.randomUUID();
+    const diaryId = editingDiary?.id || crypto.randomUUID();
     try {
-      const photoPaths = await uploadPhotos(selectedPhotos, diaryId);
+      const newPhotoPaths = await uploadPhotos(selectedPhotos, diaryId);
       const tags = $("#diary-tags").value.split(/[，,]/).map(tag => tag.trim()).filter(Boolean).slice(0, 10);
       const visibility = document.querySelector('input[name="visibility"]:checked').value;
-      const { error } = await client.from("diaries").insert({
-        id: diaryId, user_id: currentUser.id, title: title || "无标题",
-        body, tags, visibility, photo_paths: photoPaths
-      });
-      if (error) throw error;
+      const payload = {
+        title: title || "无标题", body, tags, visibility,
+        photo_paths: [...(editingDiary?.photo_paths || []), ...newPhotoPaths]
+      };
+      const result = editingDiary
+        ? await client.from("diaries").update(payload).eq("id", diaryId).eq("user_id", currentUser.id)
+        : await client.from("diaries").insert({ id: diaryId, user_id: currentUser.id, ...payload });
+      if (result.error) throw result.error;
       $("#diary-form").reset();
       selectedPhotos = [];
+      editingDiary = null;
       $("#photo-preview").replaceChildren();
+      $("#diary-submit").textContent = "保存日记";
+      show("#cancel-edit", false);
       announce("#diary-message", "日记已保存。");
       loadMyDiaries();
-      if (visibility === "public") loadSquare();
+      loadSquare();
     } catch (error) {
       announce("#diary-message", "保存失败：" + (error.message || "请稍后重试。"));
     } finally {
       button.disabled = false;
     }
+  });
+
+  $("#cancel-edit").addEventListener("click", () => {
+    editingDiary = null;
+    selectedPhotos = [];
+    $("#diary-form").reset();
+    $("#photo-preview").replaceChildren();
+    $("#diary-submit").textContent = "保存日记";
+    show("#cancel-edit", false);
+    announce("#diary-message", "");
   });
 
   $("#feedback-form").addEventListener("submit", async event => {
@@ -478,7 +515,16 @@ import { BrowserQRCodeReader } from "@zxing/browser";
     show("#auth-screen", true);
     switchAuthMode("login");
   });
-  $("#header-account").addEventListener("click", () => switchView("me"));
+  $("#header-account").addEventListener("click", () => {
+    if (isGuest) {
+      isGuest = false;
+      show("#app-screen", false);
+      show("#auth-screen", true);
+      switchAuthMode("login");
+    } else {
+      switchView("me");
+    }
+  });
 
   document.querySelectorAll("[data-provider]").forEach(button => {
     button.addEventListener("click", () => announce("#auth-message", "微信和 QQ 登录需要先在服务商控制台开通 OAuth 凭据，配置完成后再启用。"));
