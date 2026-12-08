@@ -50,7 +50,7 @@ jobs:
 
           sql = Path("supabase/schema.sql").read_text(encoding="utf-8")
           match = re.search(
-              r"create\\s+or\\s+replace\\s+function\\s+public\\.record_login_failure\\s*\\([^)]*\\).*?as\\s+\\$login_failure\\$(.*?)\\$login_failure\\$;",
+              r"create\s+or\s+replace\s+function\s+public\.record_login_failure\s*\([^)]*\).*?as\s+\$login_failure\$(.*?)\$login_failure\$;",
               sql,
               re.IGNORECASE | re.DOTALL,
           )
@@ -58,7 +58,7 @@ jobs:
               raise SystemExit("record_login_failure function body is missing or unterminated")
 
           body = match.group(1)
-          if re.search(r"(?im)^\\s*(create|alter|drop|grant|revoke)\\s+", body):
+          if re.search(r"(?im)^\s*(create|alter|drop|grant|revoke)\s+", body):
               raise SystemExit("Unexpected DDL inside record_login_failure function body")
           for required in (
               "pg_advisory_xact_lock",
@@ -69,7 +69,7 @@ jobs:
               if required not in body.lower():
                   raise SystemExit(f"record_login_failure is missing: {required}")
 
-          pattern_match = re.search(r"p_identifier\\s*!~\\s*'([^']+)'", body)
+          pattern_match = re.search(r"p_identifier\s*!~\s*'([^']+)'", body)
           if not pattern_match:
               raise SystemExit("Masked identifier validation pattern is missing")
           identifier_pattern = re.compile(pattern_match.group(1))
