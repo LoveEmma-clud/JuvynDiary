@@ -88,7 +88,7 @@ create or replace function public.validate_diary_content()
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $$
 declare
   photo_path text;
 begin
@@ -111,7 +111,7 @@ begin
   new.updated_at := now();
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists validate_diary_content_before_write on public.diaries;
 create trigger validate_diary_content_before_write
