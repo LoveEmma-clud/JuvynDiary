@@ -211,6 +211,10 @@ alter table public.admin_action_logs enable row level security;
 alter table public.login_security_events enable row level security;
 alter table public.content_reports enable row level security;
 alter table public.feedback_submissions enable row level security;
+-- Feedback content is processed only by the trusted Edge Function; it is not exposed to admin/client roles.
+drop policy if exists "admin reads feedback submissions" on public.feedback_submissions;
+revoke all on public.feedback_submissions from public, anon, authenticated;
+grant select, insert, update on public.feedback_submissions to service_role;
 
 drop policy if exists "profile owner reads own profile" on public.user_profiles;
 create policy "profile owner reads own profile" on public.user_profiles
@@ -432,7 +436,6 @@ grant select on public.admin_users to authenticated;
 grant select on public.login_security_events to authenticated;
 grant select, insert on public.content_reports to authenticated;
 grant select on public.admin_action_logs to authenticated;
-grant select on public.feedback_submissions to authenticated;
 grant select on public.public_diaries to anon, authenticated;
 
 -- Keep privileged helper functions unavailable to anonymous callers.
