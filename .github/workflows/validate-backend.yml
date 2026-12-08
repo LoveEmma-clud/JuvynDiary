@@ -1,0 +1,43 @@
+name: Validate JuvynDiary backend SQL
+
+on:
+  push:
+    branches: ["main", "feature/pwa-cross-platform-foundation"]
+    paths:
+      - "supabase/**"
+      - ".github/workflows/validate-backend.yml"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "supabase/**"
+      - ".github/workflows/validate-backend.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sql-parse:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PostgreSQL parser
+        run: python -m pip install --disable-pip-version-check pglast
+      - name: Parse every Supabase SQL migration
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from pglast import parse_sql
+
+          files = sorted(Path("supabase").rglob("*.sql"))
+          if not files:
+              raise SystemExit("No SQL files found under supabase/")
+          for path in files:
+              parse_sql(path.read_text(encoding="utf-8"))
+              print(f"SQL syntax OK: {path}")
+          PY
