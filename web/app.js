@@ -131,7 +131,7 @@ import { BrowserQRCodeReader } from "@zxing/browser";
         const { error } = await client.from("content_reports").insert({
           reporter_id: currentUser.id, diary_id: entry.id, reason: reason.trim().slice(0, 1000)
         });
-        announce("#friend-message", error ? "举报提交失败，请稍后重试。" : "举报已提交，感谢你帮助维护社区环境。");
+        announce("#square-message", error ? "举报提交失败，请稍后重试。" : "举报已提交，感谢你帮助维护社区环境。");
       });
       const actions = document.createElement("div");
       actions.className = "entry-tags";
