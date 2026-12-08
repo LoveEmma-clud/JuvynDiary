@@ -104,7 +104,7 @@ Deno.serve(async (request: Request) => {
       return json(502, { message: "Could not set the required pending commit status." });
     }
 
-    const deliveries = await Promise.all(APPROVER_EMAILS.map(async (email) => {
+    const approvalPageUrl = Deno.env.get("APPROVAL_PAGE_URL") || "";\n    const approvalLink = approvalPageUrl ? `${approvalPageUrl.replace(/\\/$/, "")}/approve.html?challenge=${id}` : "请打开已部署的 JuvynDiary 网站 /approve.html";\n    const deliveries = await Promise.all(APPROVER_EMAILS.map(async (email) => {
       const response = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { "Authorization": `Bearer ${resendKey}`, "Content-Type": "application/json" },
