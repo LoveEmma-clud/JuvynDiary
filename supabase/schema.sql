@@ -210,6 +210,12 @@ for select to authenticated using (exists (
   select 1 from public.admin_users a where a.user_id = auth.uid()
 ));
 
+drop policy if exists "admin updates content reports" on public.content_reports;
+create policy "admin updates content reports" on public.content_reports
+for update to authenticated
+using (exists (select 1 from public.admin_users a where a.user_id = auth.uid()))
+with check (exists (select 1 from public.admin_users a where a.user_id = auth.uid()));
+
 drop policy if exists "users create reports for public diaries" on public.content_reports;
 create policy "users create reports for public diaries" on public.content_reports
 for insert to authenticated with check (
@@ -356,4 +362,29 @@ as $$
   order by 1, 6 desc;
 $$;
 
+grant execute on function public.get_my_social_connections() to authenticated;
+
+
+-- Explicit table grants; row-level security remains the authorization boundary.
+grant select on public.user_profiles to authenticated;
+grant select on public.diaries to anon, authenticated;
+grant insert, update, delete on public.diaries to authenticated;
+grant select, insert, update on public.friend_requests to authenticated;
+grant select on public.friendships to authenticated;
+grant select on public.admin_users to authenticated;
+grant select on public.login_security_events to authenticated;
+grant select, insert, update on public.content_reports to authenticated;
+grant select on public.feedback_submissions to authenticated;
+grant select on public.public_diaries to anon, authenticated;
+
+-- Keep privileged helper functions unavailable to anonymous callers.
+revoke all on function public.make_user_code() from public, anon, authenticated;
+revoke all on function public.handle_new_user() from public, anon, authenticated;
+revoke all on function public.record_login_success() from public, anon;
+revoke all on function public.send_friend_request_by_identity(text) from public, anon;
+revoke all on function public.accept_friend_request(uuid) from public, anon;
+revoke all on function public.get_my_social_connections() from public, anon;
+grant execute on function public.record_login_success() to authenticated;
+grant execute on function public.send_friend_request_by_identity(text) to authenticated;
+grant execute on function public.accept_friend_request(uuid) to authenticated;
 grant execute on function public.get_my_social_connections() to authenticated;
