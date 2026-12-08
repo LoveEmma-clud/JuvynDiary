@@ -59,6 +59,8 @@ begin
     public.make_user_code(),
     gen_random_uuid()
   );
+  insert into public.login_security_events(user_id, event_type)
+  values (new.id, 'register_success');
   return new;
 end;
 $$;
@@ -110,7 +112,7 @@ create table if not exists public.admin_users (
 create table if not exists public.login_security_events (
   id bigint generated always as identity primary key,
   user_id uuid references auth.users(id) on delete set null,
-  event_type text not null check (event_type in ('login_success','security_exception')),
+  event_type text not null check (event_type in ('register_success','login_success','login_failure','security_exception')),
   created_at timestamptz not null default now(),
   details jsonb not null default '{}'::jsonb
 );
