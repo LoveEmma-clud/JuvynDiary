@@ -33,6 +33,8 @@ import { BrowserQRCodeReader } from "@zxing/browser";
     document.querySelectorAll("[data-auth-mode]").forEach(button =>
       button.classList.toggle("active", button.dataset.authMode === mode));
     show("#name-label", mode === "signup");
+    $("#display-name").required = mode === "signup";
+    $("#display-name").setAttribute("aria-required", mode === "signup" ? "true" : "false");
     show("#terms-consent", mode === "signup");
     $("#accept-terms").required = mode === "signup";
     if (mode !== "signup") $("#accept-terms").checked = false;
@@ -471,7 +473,12 @@ import { BrowserQRCodeReader } from "@zxing/browser";
           announce("#auth-message", "请先阅读并同意隐私政策与社区规范。");
           return;
         }
-        const displayName = $("#display-name").value.trim() || "Juvyn 用户";
+        const displayName = $("#display-name").value.trim();
+        if (!displayName || displayName.length > 24) {
+          announce("#auth-message", "注册时请填写 1 至 24 个字符的昵称。");
+          $("#display-name").focus();
+          return;
+        }
         const { data, error } = await client.auth.signUp({
           email, password, options: { data: { display_name: displayName } }
         });
@@ -612,7 +619,8 @@ import { BrowserQRCodeReader } from "@zxing/browser";
   $("#feedback-form").addEventListener("submit", async event => {
     event.preventDefault();
     if (!client || !currentUser || isGuest) return;
-    const button = event.submitter;
+    const button = $("#feedback-form button[type=\"submit\"]");
+    if (button.disabled) return;
     button.disabled = true;
     try {
       const { data, error } = await client.functions.invoke("submit-feedback", {
