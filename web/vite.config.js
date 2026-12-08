@@ -5,6 +5,9 @@ export default defineConfig({
   build: {
     outDir: "dist",
     emptyOutDir: true,
-    sourcemap: false
+    sourcemap: false,
+    rollupOptions: {
+      input: ["index.html", "privacy.html", "community-rules.html"]
+    }
   }
 });
