@@ -1,0 +1,50 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const app = readFileSync(new URL("../app.js", import.meta.url), "utf8");
+const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const schema = readFileSync(new URL("../../supabase/schema.sql", import.meta.url), "utf8");
+const feedback = readFileSync(new URL("../../supabase/functions/submit-feedback/index.ts", import.meta.url), "utf8");
+
+test("guest mode is read-only and limited to the public square", () => {
+  assert.match(app, /const restricted = \["messages", "write", "feedback", "me"\]/);
+  assert.match(app, /if \(isGuest && name !== "square"\) return/);
+  assert.match(app, /if \(!client \|\| !currentUser \|\| isGuest\) return/);
+  assert.match(app, /function openApp\(guest\)/);
+  assert.match(html, /游客只能浏览日记广场/);
+});
+
+test("admin UI is gated by a server-side role check and never queries private diaries", () => {
+  assert.match(app, /client\.rpc\("is_current_user_admin"\)/);
+  assert.match(app, /client\.from\("public_diaries"\)/);
+  assert.doesNotMatch(app, /admin[^\n]*from\(["']diaries["']\)/i);
+  assert.match(schema, /create policy "diary owner or public can read"[\s\S]*?visibility = 'public' or user_id = auth\.uid\(\)/);
+  assert.match(schema, /if auth\.uid\(\) is null or not public\.is_current_user_admin\(\) then/);
+  assert.match(schema, /insert into public\.admin_action_logs/);
+});
+
+test("QR identity contains only the dedicated random token, not account credentials", () => {
+  assert.match(app, /QRCode\.toCanvas\(canvas, data\.qr_token/);
+  assert.doesNotMatch(app, /QRCode\.toCanvas\([^\n]*(?:user\.email|password)/i);
+  assert.match(schema, /qr_token uuid not null unique default gen_random_uuid\(\)/);
+});
+
+test("feedback requires an authenticated user and fails closed when moderation is unavailable", () => {
+  assert.match(feedback, /userClient\.auth\.getUser\(\)/);
+  assert.match(feedback, /if \(userError \|\| !userData\.user\)/);
+  assert.match(feedback, /if \(!supabaseUrl \|\| !anonKey \|\| !serviceRoleKey \|\| !openAiKey \|\| !resendKey/);
+  assert.match(feedback, /if \(!response\.ok\) throw new Error\("Moderation service unavailable"\)/);
+  assert.match(feedback, /内容安全审核暂时不可用，反馈未发送/);
+  assert.match(schema, /grant execute on function public\.reserve_feedback_submission\(uuid, text, text, text\) to service_role/);
+});
+
+test("browser bundle never contains the Supabase service-role secret", () => {
+  assert.doesNotMatch(app, /SUPABASE_SERVICE_ROLE_KEY|service_role/i);
+  assert.match(app, /VITE_SUPABASE_ANON_KEY/);
+});
+
+test("public square is backed by a view that filters private diaries", () => {
+  assert.match(schema, /create or replace view public\.public_diaries[\s\S]*?where d\.visibility = 'public'/);
+  assert.match(app, /from\("public_diaries"\)/);
+});
