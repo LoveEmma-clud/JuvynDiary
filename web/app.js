@@ -33,6 +33,9 @@ import { BrowserQRCodeReader } from "@zxing/browser";
     document.querySelectorAll("[data-auth-mode]").forEach(button =>
       button.classList.toggle("active", button.dataset.authMode === mode));
     show("#name-label", mode === "signup");
+    show("#terms-consent", mode === "signup");
+    $("#accept-terms").required = mode === "signup";
+    if (mode !== "signup") $("#accept-terms").checked = false;
     show("#guest-enter", mode === "guest");
     show("#auth-form", mode !== "guest");
     show("#oauth-actions", mode !== "guest");
@@ -464,6 +467,10 @@ import { BrowserQRCodeReader } from "@zxing/browser";
     const password = $("#password").value;
     try {
       if (authMode === "signup") {
+        if (!$("#accept-terms").checked) {
+          announce("#auth-message", "请先阅读并同意隐私政策与社区规范。");
+          return;
+        }
         const displayName = $("#display-name").value.trim() || "Juvyn 用户";
         const { data, error } = await client.auth.signUp({
           email, password, options: { data: { display_name: displayName } }
