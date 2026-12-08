@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "JuvynDiary",
+  "short_name": "JuvynDiary",
+  "description": "记录生活，珍藏每一个重要时刻。",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf7f2",
+  "theme_color": "#f8f3ed",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
