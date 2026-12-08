@@ -60,13 +60,17 @@ Deno.serve(async (request: Request) => {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-  const { count, error: countError } = await admin.from("feedback_submissions")
-    .select("id", { count: "exact", head: true })
-    .eq("user_id", userData.user.id)
-    .gte("created_at", since);
-  if (countError) return json(503, { message: "暂时无法提交反馈，请稍后重试。" });
-  if ((count || 0) >= 5) return json(429, { message: "每天最多提交 5 条反馈，请明天再试。" });
+  const { data: recordId, error: reserveError } = await admin.rpc(
+    "reserve_feedback_submission",
+    {
+      p_user_id: userData.user.id,
+      p_feedback_type: type,
+      p_content: content,
+      p_reply_email: replyEmail,
+    },
+  );
+  if (reserveError) return json(503, { message: "暂时无法提交反馈，请稍后重试。" });
+  if (!recordId) return json(429, { message: "每天最多提交 5 条反馈，请明天再试。" });
 
   let moderation: Record<string, unknown>;
   try {
@@ -88,34 +92,30 @@ Deno.serve(async (request: Request) => {
       checked_at: new Date().toISOString(),
     };
     if (item.flagged) {
-      await admin.from("feedback_submissions").insert({
-        user_id: userData.user.id,
-        feedback_type: type,
-        content,
-        reply_email: replyEmail,
+      await admin.from("feedback_submissions").update({
         moderation_status: "rejected",
         moderation_result: moderation,
         delivery_status: "not_sent",
-      });
+      }).eq("id", recordId);
       return json(400, { message: "反馈未通过内容安全审核，因此没有发送邮件。请修改内容后再提交。" });
     }
   } catch {
+    await admin.from("feedback_submissions").update({
+      moderation_status: "failed",
+      moderation_result: { error: "moderation_unavailable", checked_at: new Date().toISOString() },
+      delivery_status: "not_sent",
+    }).eq("id", recordId);
     return json(503, { message: "内容安全审核暂时不可用，反馈未发送。请稍后重试。" });
   }
 
-  const { data: record, error: insertError } = await admin.from("feedback_submissions")
-    .insert({
-      user_id: userData.user.id,
-      feedback_type: type,
-      content,
-      reply_email: replyEmail,
+  const { error: approvalUpdateError } = await admin.from("feedback_submissions")
+    .update({
       moderation_status: "approved",
       moderation_result: moderation,
       delivery_status: "not_sent",
     })
-    .select("id")
-    .single();
-  if (insertError || !record) return json(503, { message: "反馈暂时无法保存，请稍后重试。" });
+    .eq("id", recordId);
+  if (approvalUpdateError) return json(503, { message: "反馈审核结果保存失败，邮件未发送。" });
 
   const kind = type === "suggestion" ? "产品建议" : type === "bug" ? "问题 / Bug" : "其他";
   const emailText = [
@@ -143,10 +143,10 @@ Deno.serve(async (request: Request) => {
       }),
     });
     if (!response.ok) throw new Error("Email delivery failed");
-    await admin.from("feedback_submissions").update({ delivery_status: "sent" }).eq("id", record.id);
+    await admin.from("feedback_submissions").update({ delivery_status: "sent" }).eq("id", recordId);
     return json(200, { message: "反馈已通过 AI 内容审核并发送，感谢你的建议。" });
   } catch {
-    await admin.from("feedback_submissions").update({ delivery_status: "failed" }).eq("id", record.id);
+    await admin.from("feedback_submissions").update({ delivery_status: "failed" }).eq("id", recordId);
     return json(502, { message: "反馈已通过审核并保存，但邮件发送失败。请稍后重试。" });
   }
 });
