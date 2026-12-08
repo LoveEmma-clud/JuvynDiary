@@ -28,6 +28,5 @@ jobs:
           deno-version: v2.x
       - name: Type-check Edge Functions
         run: |
-          deno check supabase/functions/code-change-otp/index.ts
           deno check supabase/functions/submit-feedback/index.ts
           deno check supabase/functions/record-login-failure/index.ts
