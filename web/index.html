@@ -66,7 +66,21 @@
 
       <section id="messages-view" class="view hidden">
         <div class="section-heading"><div><p class="eyebrow">MESSAGES</p><h2>消息</h2></div></div>
-        <div id="message-content" class="panel empty-state">好友申请和互动消息将在此显示。</div>
+        <div id="message-content" class="panel">
+          <label class="field">通过专属编码或二维码身份标识添加好友
+            <input id="friend-identity" maxlength="64" placeholder="输入好友数字编码或二维码内容">
+          </label>
+          <div class="friend-tools">
+            <button id="add-friend-button" class="primary-button" type="button">发送好友申请</button>
+            <button id="scan-friend-qr" class="secondary-button" type="button">扫描好友二维码</button>
+          </div>
+          <video id="qr-scan-video" class="qr-video hidden" playsinline muted></video>
+          <p id="friend-message" class="notice" role="status"></p>
+          <h3 class="subheading">好友申请</h3>
+          <div id="friend-requests" class="entry-list"><div class="empty-state">暂无待处理申请。</div></div>
+          <h3 class="subheading">我的好友</h3>
+          <div id="friend-list" class="entry-list"><div class="empty-state">还没有好友。</div></div>
+        </div>
       </section>
 
       <section id="write-view" class="view hidden">
