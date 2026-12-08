@@ -60,8 +60,8 @@ test("PWA manifest resolves correctly after Vite moves it into the assets direct
 });
 
 test("failed diary writes clean up newly uploaded photo objects", () => {
-  assert.match(app, /if \(paths\.length\) await client\.storage\.from\("diary-photos"\)\.remove\(paths\)/);
-  assert.match(app, /if \(newPhotoPaths\.length\) await client\.storage\.from\("diary-photos"\)\.remove\(newPhotoPaths\)/);
+  assert.match(app, /if \(paths\.length\) \{[\s\S]*?client\.storage\.from\("diary-photos"\)\.remove\(paths\)/);
+  assert.match(app, /if \(newPhotoPaths\.length\) \{[\s\S]*?client\.storage\.from\("diary-photos"\)\.remove\(newPhotoPaths\)/);
 });
 
 test("iOS home-screen installation metadata is present", () => {
@@ -82,4 +82,48 @@ test("offline cache is limited to static same-origin GET assets", () => {
 test("photo preview object URLs are revoked when previews are cleared", () => {
   assert.match(app, /function clearPhotoPreview\(\)[\s\S]*?photoPreviewUrls\.forEach\(url => URL\.revokeObjectURL\(url\)\)/);
   assert.match(app, /photoPreviewUrls\.push\(previewUrl\)/);
+});
+
+test("registration requires a display name and explicit policy consent", () => {
+  assert.match(app, /if \(!\$\("#accept-terms"\)\.checked\)/);
+  assert.match(app, /const displayName = \$\("#display-name"\)\.value\.trim\(\)/);
+  assert.match(app, /options: \{ data: \{ display_name: displayName \} \}/);
+  assert.match(html, /隐私政策/);
+  assert.match(html, /社区规范/);
+});
+
+test("login failure auditing sends only the email identifier and never the password", () => {
+  assert.match(app, /client\.functions\.invoke\("record-login-failure", \{ body: \{ email \} \}\)/);
+  assert.doesNotMatch(app, /record-login-failure[^\n]*(?:password|token)/i);
+  assert.match(schema, /grant execute on function public\.record_login_failure\(text\) to service_role/);
+  assert.match(schema, /revoke all on function public\.record_login_failure\(text\) from public, anon, authenticated/);
+});
+
+test("guest mode hides all restricted navigation and guards data mutations", () => {
+  assert.match(app, /const restricted = \["messages", "write", "feedback", "me"\]/);
+  assert.match(app, /if \(isGuest && name !== "square"\) return/);
+  assert.match(app, /if \(!client \|\| !currentUser \|\| isGuest\) return/);
+  assert.match(app, /if \(!client \|\| !currentUser \|\| isGuest\) return;[\s\S]*?submit-feedback/);
+  assert.match(app, /退出游客模式并登录/);
+});
+
+test("content reports cannot target the reporter's own diary and are unique per diary", () => {
+  const migration = readFileSync(new URL("../../supabase/migrations/202612080002_harden_content_reports.sql", import.meta.url), "utf8");
+  assert.match(migration, /d\.user_id <> auth\.uid\(\)/);
+  assert.match(migration, /unique index if not exists content_reports_one_per_reporter_diary_idx/);
+  assert.match(migration, /char_length\(btrim\(reason\)\) between 1 and 1000/);
+});
+
+test("friend request transitions preserve participants and require the recipient", () => {
+  const migration = readFileSync(new URL("../../supabase/migrations/202612080001_harden_friend_requests.sql", import.meta.url), "utf8");
+  assert.match(migration, /new\.sender_id is distinct from old\.sender_id/);
+  assert.match(migration, /new\.receiver_id is distinct from old\.receiver_id/);
+  assert.match(migration, /auth\.uid\(\) is distinct from old\.receiver_id/);
+  assert.match(migration, /new\.status not in \('accepted', 'declined'\)/);
+});
+
+test("admin report status changes are checked server-side and written to an audit log", () => {
+  assert.match(schema, /if auth\.uid\(\) is null or not public\.is_current_user_admin\(\) then/);
+  assert.match(schema, /insert into public\.admin_action_logs\(admin_user_id, action, target_type, target_id, details\)/);
+  assert.match(schema, /revoke all on function public\.admin_update_report_status\(uuid, text\) from public, anon/);
 });
