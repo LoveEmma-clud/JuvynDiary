@@ -20,7 +20,9 @@ This project uses Supabase for authentication, database access, and private phot
 5. In the web build environment, set:
    - `VITE_SUPABASE_URL`: the project URL
    - `VITE_SUPABASE_ANON_KEY`: the anon/public key
-6. Deploy the failed-login audit function (it records only a masked email identifier, never a password or token):\n   `supabase functions deploy record-login-failure`\n7. Deploy the feedback Edge Function only after explicitly approving the AI moderation API usage and confirming the expected cost:
+6. Deploy the failed-login audit function (it records only a masked email identifier, never a password or token):
+   `supabase functions deploy record-login-failure`
+7. Deploy the feedback Edge Function only after explicitly approving the AI moderation API usage and confirming the expected cost:
    ```sh
    supabase functions deploy submit-feedback
    supabase secrets set OPENAI_API_KEY=... RESEND_API_KEY=... RESEND_FROM_EMAIL=... FEEDBACK_TO_EMAIL=...
