@@ -374,6 +374,8 @@ end;
 $$;
 
 grant select on public.public_diaries to anon, authenticated;
+grant select on storage.objects to anon, authenticated;
+grant insert, update, delete on storage.objects to authenticated;
 grant execute on function public.record_login_success() to authenticated;
 grant execute on function public.send_friend_request_by_identity(text) to authenticated;
 grant execute on function public.accept_friend_request(uuid) to authenticated;
