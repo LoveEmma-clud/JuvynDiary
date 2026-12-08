@@ -1,12 +1,6 @@
 name: Request owner email approval for code changes
 
 on:
-  push:
-    branches: ["feature/pwa-cross-platform-foundation"]
-    paths:
-      - "supabase/**"
-      - "web/**"
-      - ".github/workflows/**"
   pull_request_target:
     types: [opened, reopened, synchronize, ready_for_review]
     branches: ["main"]
@@ -24,30 +18,18 @@ jobs:
           OTP_FUNCTION_URL: ${{ secrets.JUVYN_OTP_FUNCTION_URL }}
           OTP_WEBHOOK_SECRET: ${{ secrets.JUVYN_OTP_WEBHOOK_SECRET }}
           REPOSITORY: ${{ github.repository }}
-          EVENT_NAME: ${{ github.event_name }}
-          EVENT_PR_NUMBER: ${{ github.event.pull_request.number }}
-          EVENT_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-          HEAD_SHA: ${{ github.sha }}
-          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         shell: bash
         run: |
           set -euo pipefail
-          PR_NUMBER="${EVENT_PR_NUMBER:-}"
-          if [[ "${EVENT_NAME}" == "push" ]]; then
-            PR_NUMBER="$(gh api "repos/${REPOSITORY}/commits/${HEAD_SHA}/pulls" --jq '[.[] | select(.state == "open" and .base.ref == "main")][0].number // empty')"
-          fi
-          if [[ -z "${PR_NUMBER}" ]]; then
-            echo "No open PR targeting main is associated with this commit; no approval request is needed."
-            exit 0
-          fi
           if [[ -z "${OTP_FUNCTION_URL}" || -z "${OTP_WEBHOOK_SECRET}" ]]; then
             echo "::error::Email OTP is not configured. The required approval must remain blocked."
             exit 1
           fi
-          if [[ "${EVENT_NAME}" == "push" ]]; then APPROVAL_SHA="${HEAD_SHA}"; else APPROVAL_SHA="${EVENT_HEAD_SHA}"; fi
-          export PR_NUMBER APPROVAL_SHA
+          export PR_NUMBER HEAD_SHA REPOSITORY
           curl --fail-with-body --silent --show-error \
             -X POST "${OTP_FUNCTION_URL}" \
             -H "Content-Type: application/json" \
             -H "x-otp-webhook-secret: ${OTP_WEBHOOK_SECRET}" \
-            --data "$(python -c 'import json,os; print(json.dumps({"action":"request","repository":os.environ["REPOSITORY"],"pullRequest":int(os.environ["PR_NUMBER"]),"headSha":os.environ["APPROVAL_SHA"]}))')"
+            --data "$(python -c 'import json,os; print(json.dumps({"action":"request","repository":os.environ["REPOSITORY"],"pullRequest":int(os.environ["PR_NUMBER"]),"headSha":os.environ["HEAD_SHA"]}))')"
