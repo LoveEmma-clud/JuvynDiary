@@ -22,10 +22,11 @@ cd web
 cp .env.example .env
 # Fill VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY only after creating/configuring Supabase.
 npm install
+npm test
 npm run build
 ```
 
-The production files are generated in `web/dist/`.
+The production files are generated in `web/dist/`. `npm test` runs the privacy and access-control contract checks before the production build.
 
 ## Backend setup
 
