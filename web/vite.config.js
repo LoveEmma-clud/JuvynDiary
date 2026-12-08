@@ -7,7 +7,7 @@ export default defineConfig({
     emptyOutDir: true,
     sourcemap: false,
     rollupOptions: {
-      input: ["index.html", "privacy.html", "community-rules.html", "approve.html"]
+      input: ["index.html", "privacy.html", "community-rules.html"]
     }
   }
 });
