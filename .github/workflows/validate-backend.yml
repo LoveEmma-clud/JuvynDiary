@@ -77,5 +77,11 @@ jobs:
               raise SystemExit("Masked email validation rejects a valid masked identifier")
           if identifier_pattern.fullmatch("ab@example.com"):
               raise SystemExit("Masked email validation accepts an unmasked identifier")
-          print("PL/pgSQL body integrity and masked-email checks passed")
+          if re.search(r'create\s+policy\s+"admin reads feedback submissions"', sql, re.IGNORECASE):
+              raise SystemExit("Feedback submissions must not be readable through an admin RLS policy")
+          if re.search(r'grant\s+select\s+on\s+public\.feedback_submissions\s+to\s+authenticated', sql, re.IGNORECASE):
+              raise SystemExit("Feedback submissions must not be readable by authenticated clients")
+          if not re.search(r'grant\s+select,\s*insert,\s*update\s+on\s+public\.feedback_submissions\s+to\s+service_role', sql, re.IGNORECASE):
+              raise SystemExit("Trusted Edge Function service-role access to feedback submissions is missing")
+          print("PL/pgSQL body, masked-email, and feedback privacy checks passed")
           PY
