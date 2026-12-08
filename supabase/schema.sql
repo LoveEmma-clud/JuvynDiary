@@ -485,6 +485,51 @@ grant execute on function public.is_current_user_admin() to authenticated;
 grant execute on function public.admin_update_report_status(uuid, text) to authenticated;
 
 
+
+-- Reserve feedback rows under a per-user transaction lock so concurrent requests
+-- cannot bypass the daily limit. Every attempt (including rejected/failed review)
+-- consumes one of the five daily slots.
+create or replace function public.reserve_feedback_submission(
+  p_user_id uuid,
+  p_feedback_type text,
+  p_content text,
+  p_reply_email text
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $feedback$
+declare
+  new_id uuid;
+  recent_count integer;
+begin
+  if p_user_id is null
+     or p_feedback_type not in ('suggestion', 'bug', 'other')
+     or p_content is null
+     or char_length(p_content) not between 1 and 5000 then
+    raise exception 'Invalid feedback submission';
+  end if;
+
+  perform pg_advisory_xact_lock(hashtextextended('feedback:' || p_user_id::text, 0));
+  select count(*) into recent_count
+  from public.feedback_submissions
+  where user_id = p_user_id
+    and created_at >= now() - interval '24 hours';
+  if recent_count >= 5 then
+    return null;
+  end if;
+
+  insert into public.feedback_submissions(user_id, feedback_type, content, reply_email)
+  values (p_user_id, p_feedback_type, p_content, p_reply_email)
+  returning id into new_id;
+  return new_id;
+end;
+$feedback$;
+
+revoke all on function public.reserve_feedback_submission(uuid, text, text, text) from public, anon, authenticated;
+grant execute on function public.reserve_feedback_submission(uuid, text, text, text) to service_role;
+
 -- Email approval challenges for protected GitHub code changes.
 -- No client role receives access; only the Edge Function service role may read/write.
 create table if not exists public.code_change_otp_challenges (
@@ -502,6 +547,72 @@ create index if not exists code_change_otp_lookup_idx
   on public.code_change_otp_challenges(repository, pull_request_number, head_sha, created_at desc);
 alter table public.code_change_otp_challenges enable row level security;
 revoke all on public.code_change_otp_challenges from public, anon, authenticated;
+
+
+-- Atomically enforce the per-PR OTP request limit and create its challenge.
+create or replace function public.create_code_change_otp_challenge(
+  p_id uuid,
+  p_repository text,
+  p_pull_request_number integer,
+  p_head_sha text,
+  p_code_hash text,
+  p_expires_at timestamptz
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $otp_create$
+declare
+  recent_count integer;
+begin
+  if p_repository is null or p_pull_request_number < 1
+     or p_head_sha !~ '^[0-9a-f]{40}
+create or replace function public.increment_code_change_otp_attempt(p_challenge_id uuid)
+returns integer
+language sql
+security definer
+set search_path = ''
+as $otp$
+  update public.code_change_otp_challenges
+  set attempts = attempts + 1
+  where id = p_challenge_id
+    and consumed_at is null
+    and expires_at > now()
+    and attempts < 5
+  returning attempts;
+$otp$;
+
+revoke all on function public.increment_code_change_otp_attempt(uuid) from public, anon, authenticated;
+grant execute on function public.increment_code_change_otp_attempt(uuid) to service_role;
+ or p_code_hash is null
+     or p_expires_at <= now() then
+    raise exception 'Invalid code approval challenge';
+  end if;
+
+  perform pg_advisory_xact_lock(hashtextextended(
+    p_repository || ':' || p_pull_request_number::text, 0
+  ));
+  select count(*) into recent_count
+  from public.code_change_otp_challenges
+  where repository = p_repository
+    and pull_request_number = p_pull_request_number
+    and created_at >= now() - interval '10 minutes';
+  if recent_count >= 3 then
+    return null;
+  end if;
+
+  insert into public.code_change_otp_challenges(
+    id, repository, pull_request_number, head_sha, code_hash, expires_at
+  ) values (
+    p_id, p_repository, p_pull_request_number, p_head_sha, p_code_hash, p_expires_at
+  );
+  return p_id;
+end;
+$otp_create$;
+
+revoke all on function public.create_code_change_otp_challenge(uuid, text, integer, text, text, timestamptz) from public, anon, authenticated;
+grant execute on function public.create_code_change_otp_challenge(uuid, text, integer, text, text, timestamptz) to service_role;
 
 -- Atomically consume one failed OTP attempt so concurrent requests cannot bypass the limit.
 create or replace function public.increment_code_change_otp_attempt(p_challenge_id uuid)
