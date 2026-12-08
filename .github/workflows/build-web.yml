@@ -1,0 +1,38 @@
+name: Build JuvynDiary PWA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+    paths:
+      - "web/**"
+      - ".github/workflows/build-web.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install dependencies
+        run: npm install
+      - name: Build production PWA
+        run: npm run build
+      - name: Upload PWA build
+        uses: actions/upload-artifact@v4
+        with:
+          name: JuvynDiary-PWA
+          path: web/dist/
+          if-no-files-found: error
