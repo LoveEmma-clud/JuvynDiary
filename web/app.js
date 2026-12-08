@@ -30,7 +30,7 @@ import { createClient } from "@supabase/supabase-js";
   function clearPhotoPreview() {
     photoPreviewUrls.forEach(url => URL.revokeObjectURL(url));
     photoPreviewUrls = [];
-    clearPhotoPreview();
+    $("#photo-preview").replaceChildren();
   }
 
   function switchAuthMode(mode) {
@@ -661,7 +661,7 @@ import { createClient } from "@supabase/supabase-js";
     editingDiary = null;
     selectedPhotos = [];
     $("#diary-form").reset();
-    $("#photo-preview").replaceChildren();
+    clearPhotoPreview();
     $("#diary-submit").textContent = "保存日记";
     show("#cancel-edit", false);
     announce("#diary-message", "");
