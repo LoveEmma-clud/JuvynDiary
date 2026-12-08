@@ -483,3 +483,22 @@ revoke all on function public.is_current_user_admin() from public, anon;
 revoke all on function public.admin_update_report_status(uuid, text) from public, anon;
 grant execute on function public.is_current_user_admin() to authenticated;
 grant execute on function public.admin_update_report_status(uuid, text) to authenticated;
+
+
+-- Email approval challenges for protected GitHub code changes.
+-- No client role receives access; only the Edge Function service role may read/write.
+create table if not exists public.code_change_otp_challenges (
+  id uuid primary key default gen_random_uuid(),
+  repository text not null,
+  pull_request_number integer not null check (pull_request_number > 0),
+  head_sha text not null check (head_sha ~ '^[0-9a-f]{40}$'),
+  code_hash text not null,
+  expires_at timestamptz not null,
+  attempts integer not null default 0 check (attempts between 0 and 5),
+  consumed_at timestamptz,
+  created_at timestamptz not null default now()
+);
+create index if not exists code_change_otp_lookup_idx
+  on public.code_change_otp_challenges(repository, pull_request_number, head_sha, created_at desc);
+alter table public.code_change_otp_challenges enable row level security;
+revoke all on public.code_change_otp_challenges from public, anon, authenticated;
