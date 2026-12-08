@@ -128,6 +128,17 @@
           <p class="hint">二维码仅包含随机身份标识，不包含邮箱或密码。</p>
           <button id="logout-button" class="secondary-button" type="button">退出登录</button>
         </div>
+        <section id="admin-panel" class="hidden">
+          <h3 class="subheading">管理员中心</h3>
+          <div class="panel admin-panel">
+            <h4>账号安全记录</h4>
+            <div id="admin-security-list" class="entry-list"><div class="empty-state">暂无记录。</div></div>
+            <h4>公开内容举报</h4>
+            <div id="admin-reports-list" class="entry-list"><div class="empty-state">暂无举报。</div></div>
+            <h4>管理操作记录</h4>
+            <div id="admin-actions-list" class="entry-list"><div class="empty-state">暂无操作。</div></div>
+          </div>
+        </section>
         <h3 class="subheading">我的日记</h3>
         <div id="my-diaries" class="entry-list"><div class="empty-state">登录后查看自己的日记。</div></div>
       </section>
