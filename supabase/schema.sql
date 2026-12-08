@@ -50,12 +50,19 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $$
+as $
+declare
+  requested_name text;
 begin
+  requested_name := trim(coalesce(new.raw_user_meta_data ->> 'display_name', ''));
+  if char_length(requested_name) not between 1 and 24 then
+    raise exception 'A display name between 1 and 24 characters is required';
+  end if;
+
   insert into public.user_profiles(user_id, display_name, user_code, qr_token)
   values (
     new.id,
-    coalesce(nullif(left(trim(new.raw_user_meta_data ->> 'display_name'), 24), ''), 'Juvyn 用户'),
+    requested_name,
     public.make_user_code(),
     gen_random_uuid()
   );
@@ -63,7 +70,7 @@ begin
   values (new.id, 'register_success');
   return new;
 end;
-$$;
+$;
 
 drop trigger if exists on_auth_user_created_juvyn on auth.users;
 create trigger on_auth_user_created_juvyn
