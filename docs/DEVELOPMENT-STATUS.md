@@ -14,6 +14,7 @@ Pull request: [#2](https://github.com/LoveEmma-clud/JuvynDiary/pull/2) — open,
 - Changed the APK workflow to manual dispatch only. It will not automatically build APK artifacts on every push; APK generation can be explicitly started when release testing is appropriate.
 - Added Node's built-in test runner and 17 privacy, access-control, PWA, and cleanup contract tests under `web/tests/`.
 - Added the tests to the PWA build workflow and documented `npm test`.
+- Added a production-bundle secret scanner that rejects server-secret environment names and Supabase service-role JWTs; it runs automatically after every PWA production build.
 - Lazy-loaded QR generation and camera-scanning libraries. The initial JavaScript bundle is about 254 KB (gzip about 68 KB); QR scanning and QR generation load separately.
 - Fixed diary-photo cleanup when an upload or diary write fails. Cleanup failures are now non-blocking and logged for diagnosis; diary deletion reports if photo cleanup could not complete. Temporary preview object URLs are revoked when previews are cleared.
 - Corrected the PWA manifest paths for Vite's hashed manifest asset and removed a duplicate stale public manifest.
@@ -26,6 +27,7 @@ For code commit `cd5f53bfd38ac15639a3dbd22a7ffbeeb7b50072`:
 
 - `npm test`: 17 tests passed, 0 failed.
 - `npm run build`: passed; production PWA artifact uploaded by GitHub Actions.
+- Production bundle secret scan: passed on the latest PWA workflow run.
 - Supabase SQL parser and PL/pgSQL/feedback-privacy regression checks: passed.
 - Deno type-check of both Edge Functions: passed.
 
