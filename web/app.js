@@ -17,6 +17,7 @@ import { createClient } from "@supabase/supabase-js";
   let currentUser = null;
   let isGuest = false;
   let selectedPhotos = [];
+  let photoPreviewUrls = [];
   let editingDiary = null;
   let profile = null;
   let qrReader = null;
@@ -25,6 +26,12 @@ import { createClient } from "@supabase/supabase-js";
   const setText = (selector, value) => { $(selector).textContent = value || ""; };
   const show = (selector, visible) => $(selector).classList.toggle("hidden", !visible);
   const announce = (selector, value) => setText(selector, value);
+
+  function clearPhotoPreview() {
+    photoPreviewUrls.forEach(url => URL.revokeObjectURL(url));
+    photoPreviewUrls = [];
+    clearPhotoPreview();
+  }
 
   function switchAuthMode(mode) {
     authMode = mode;
@@ -594,12 +601,14 @@ import { createClient } from "@supabase/supabase-js";
 
   $("#diary-photos").addEventListener("change", event => {
     selectedPhotos = [...event.target.files].slice(0, 6);
+    clearPhotoPreview();
     const preview = $("#photo-preview");
-    preview.replaceChildren();
     selectedPhotos.forEach(file => {
       const img = document.createElement("img");
       img.alt = "待上传照片预览";
-      img.src = URL.createObjectURL(file);
+      const previewUrl = URL.createObjectURL(file);
+      photoPreviewUrls.push(previewUrl);
+      img.src = previewUrl;
       preview.append(img);
     });
     if (event.target.files.length > 6) announce("#diary-message", "最多选择 6 张照片。");
@@ -634,7 +643,7 @@ import { createClient } from "@supabase/supabase-js";
       $("#diary-form").reset();
       selectedPhotos = [];
       editingDiary = null;
-      $("#photo-preview").replaceChildren();
+      clearPhotoPreview();
       $("#diary-submit").textContent = "保存日记";
       show("#cancel-edit", false);
       announce("#diary-message", "日记已保存。");
