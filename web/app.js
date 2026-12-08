@@ -166,10 +166,16 @@ import { createClient } from "@supabase/supabase-js";
       remove.textContent = "删除";
       remove.addEventListener("click", async () => {
         if (!confirm("确定删除这篇日记吗？")) return;
-        if (entry.photo_paths?.length) await client.storage.from("diary-photos").remove(entry.photo_paths);
         const { error } = await client.from("diaries").delete().eq("id", entry.id);
-        if (error) announce("#diary-message", "删除失败，请稍后重试。");
-        else loadMyDiaries();
+        if (error) {
+          announce("#diary-message", "删除失败，请稍后重试。");
+          return;
+        }
+        if (entry.photo_paths?.length) {
+          const { error: cleanupError } = await client.storage.from("diary-photos").remove(entry.photo_paths);
+          if (cleanupError) announce("#diary-message", "日记已删除，但部分照片清理失败；请联系管理员处理。");
+        }
+        loadMyDiaries();
       });
       actions.append(edit, remove);
       card.append(actions);
@@ -436,18 +442,23 @@ import { createClient } from "@supabase/supabase-js";
 
   async function uploadPhotos(files, diaryId) {
     const paths = [];
-    for (const file of files) {
-      if (!file.type.startsWith("image/")) throw new Error("只能上传图片文件。");
-      if (file.size > 8 * 1024 * 1024) throw new Error("单张照片不能超过 8 MB。");
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-80);
-      const path = currentUser.id + "/" + diaryId + "/" + crypto.randomUUID() + "-" + safeName;
-      const { error } = await client.storage.from("diary-photos").upload(path, file, {
-        cacheControl: "3600", upsert: false, contentType: file.type
-      });
-      if (error) throw error;
-      paths.push(path);
+    try {
+      for (const file of files) {
+        if (!file.type.startsWith("image/")) throw new Error("只能上传图片文件。");
+        if (file.size > 8 * 1024 * 1024) throw new Error("单张照片不能超过 8 MB。");
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-80);
+        const path = currentUser.id + "/" + diaryId + "/" + crypto.randomUUID() + "-" + safeName;
+        const { error } = await client.storage.from("diary-photos").upload(path, file, {
+          cacheControl: "3600", upsert: false, contentType: file.type
+        });
+        if (error) throw error;
+        paths.push(path);
+      }
+      return paths;
+    } catch (error) {
+      if (paths.length) await client.storage.from("diary-photos").remove(paths);
+      throw error;
     }
-    return paths;
   }
 
   document.querySelectorAll("[data-auth-mode]").forEach(button =>
@@ -606,8 +617,9 @@ import { createClient } from "@supabase/supabase-js";
     const button = $("#diary-submit");
     button.disabled = true;
     const diaryId = editingDiary?.id || crypto.randomUUID();
+    let newPhotoPaths = [];
     try {
-      const newPhotoPaths = await uploadPhotos(selectedPhotos, diaryId);
+      newPhotoPaths = await uploadPhotos(selectedPhotos, diaryId);
       const tags = $("#diary-tags").value.split(/[，,]/).map(tag => tag.trim()).filter(Boolean).slice(0, 10);
       const visibility = document.querySelector('input[name="visibility"]:checked').value;
       const payload = {
@@ -618,6 +630,7 @@ import { createClient } from "@supabase/supabase-js";
         ? await client.from("diaries").update(payload).eq("id", diaryId).eq("user_id", currentUser.id)
         : await client.from("diaries").insert({ id: diaryId, user_id: currentUser.id, ...payload });
       if (result.error) throw result.error;
+      newPhotoPaths = [];
       $("#diary-form").reset();
       selectedPhotos = [];
       editingDiary = null;
@@ -628,6 +641,7 @@ import { createClient } from "@supabase/supabase-js";
       loadMyDiaries();
       loadSquare();
     } catch (error) {
+      if (newPhotoPaths.length) await client.storage.from("diary-photos").remove(newPhotoPaths);
       announce("#diary-message", "保存失败：" + (error.message || "请稍后重试。"));
     } finally {
       button.disabled = false;
