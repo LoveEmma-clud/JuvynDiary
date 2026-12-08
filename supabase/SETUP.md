@@ -25,23 +25,23 @@ This project uses Supabase for authentication, database access, and private phot
 9. In the web build environment, set:
    - `VITE_SUPABASE_URL`: the project URL
    - `VITE_SUPABASE_ANON_KEY`: the anon/public key
-9. The Supabase function settings in `config.toml` disable JWT verification only for the failed-login audit endpoint; feedback submission continues to require a valid JWT.
-10. Deploy the failed-login audit function (it records only a masked email identifier, never a password or token):
+10. The Supabase function settings in `config.toml` disable JWT verification only for the failed-login audit endpoint; feedback submission continues to require a valid JWT.
+11. Deploy the failed-login audit function (it records only a masked email identifier, never a password or token):
    `supabase functions deploy record-login-failure`
-11. Deploy the feedback Edge Function only after explicitly approving the AI moderation API usage and confirming the expected cost:
+12. Deploy the feedback Edge Function only after explicitly approving the AI moderation API usage and confirming the expected cost:
    ```sh
    supabase functions deploy submit-feedback
    supabase secrets set OPENAI_API_KEY=... RESEND_API_KEY=... RESEND_FROM_EMAIL=... FEEDBACK_TO_EMAIL=...
    ```
    Also verify the current OpenAI API pricing and the Resend free-tier limits before enabling it. Do not configure an API key that could create unapproved charges.
-12. Build the web app from `web/` with `npm install` and `npm run build`.
-13. Before storing real diaries, verify row-level security with at least two independent user accounts:
+13. Build the web app from `web/` with `npm install` and `npm run build`.
+14. Before storing real diaries, verify row-level security with at least two independent user accounts:
    - User A can read and edit A's private diary.
    - User B and an anonymous visitor cannot read A's private diary.
    - User B and anonymous visitors can read only public diaries.
    - User B cannot create, update, or delete A's diary or photos.
    - A public diary photo is readable only while it is linked to a public diary.
-14. Add an administrator to `public.admin_users` only from the SQL Editor after verifying the correct account UUID. Admin access is deliberately limited to registration/login security events and public-content moderation records; failed sign-ins store only a masked email identifier. Admin access does not grant access to private diaries, passwords, or login tokens.
+15. Add an administrator to `public.admin_users` only from the SQL Editor after verifying the correct account UUID. Admin access is deliberately limited to registration/login security events and public-content moderation records; failed sign-ins store only a masked email identifier. Admin access does not grant access to private diaries, passwords, or login tokens.
 
 ## Identity code and QR
 
