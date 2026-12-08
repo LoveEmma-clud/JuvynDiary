@@ -284,10 +284,6 @@ for insert to authenticated with check (
 );
 
 drop policy if exists "admin reads feedback submissions" on public.feedback_submissions;
-create policy "admin reads feedback submissions" on public.feedback_submissions
-for select to authenticated using (exists (
-  select 1 from public.admin_users a where a.user_id = auth.uid()
-));
 
 -- Private photo bucket. Public diary photos are readable only when linked to a public diary.
 insert into storage.buckets(id, name, public, file_size_limit, allowed_mime_types)
