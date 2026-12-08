@@ -144,6 +144,16 @@ create table if not exists public.admin_users (
   created_at timestamptz not null default now()
 );
 
+create table if not exists public.admin_action_logs (
+  id bigint generated always as identity primary key,
+  admin_user_id uuid not null references auth.users(id) on delete restrict,
+  action text not null,
+  target_type text not null,
+  target_id uuid,
+  created_at timestamptz not null default now(),
+  details jsonb not null default '{}'::jsonb
+);
+
 create table if not exists public.login_security_events (
   id bigint generated always as identity primary key,
   user_id uuid references auth.users(id) on delete set null,
@@ -190,6 +200,7 @@ alter table public.diaries enable row level security;
 alter table public.friend_requests enable row level security;
 alter table public.friendships enable row level security;
 alter table public.admin_users enable row level security;
+alter table public.admin_action_logs enable row level security;
 alter table public.login_security_events enable row level security;
 alter table public.content_reports enable row level security;
 alter table public.feedback_submissions enable row level security;
@@ -235,6 +246,12 @@ drop policy if exists "admin users cannot be managed by clients" on public.admin
 create policy "admin users cannot be managed by clients" on public.admin_users
 for select to authenticated using (user_id = auth.uid());
 
+drop policy if exists "admin reads action logs" on public.admin_action_logs;
+create policy "admin reads action logs" on public.admin_action_logs
+for select to authenticated using (exists (
+  select 1 from public.admin_users a where a.user_id = auth.uid()
+));
+
 drop policy if exists "admin reads security events" on public.login_security_events;
 create policy "admin reads security events" on public.login_security_events
 for select to authenticated using (exists (
@@ -246,12 +263,6 @@ create policy "admin reads content reports" on public.content_reports
 for select to authenticated using (exists (
   select 1 from public.admin_users a where a.user_id = auth.uid()
 ));
-
-drop policy if exists "admin updates content reports" on public.content_reports;
-create policy "admin updates content reports" on public.content_reports
-for update to authenticated
-using (exists (select 1 from public.admin_users a where a.user_id = auth.uid()))
-with check (exists (select 1 from public.admin_users a where a.user_id = auth.uid()));
 
 drop policy if exists "users create reports for public diaries" on public.content_reports;
 create policy "users create reports for public diaries" on public.content_reports
@@ -410,7 +421,8 @@ grant select, insert, update on public.friend_requests to authenticated;
 grant select on public.friendships to authenticated;
 grant select on public.admin_users to authenticated;
 grant select on public.login_security_events to authenticated;
-grant select, insert, update on public.content_reports to authenticated;
+grant select, insert on public.content_reports to authenticated;
+grant select on public.admin_action_logs to authenticated;
 grant select on public.feedback_submissions to authenticated;
 grant select on public.public_diaries to anon, authenticated;
 
@@ -425,3 +437,47 @@ grant execute on function public.record_login_success() to authenticated;
 grant execute on function public.send_friend_request_by_identity(text) to authenticated;
 grant execute on function public.accept_friend_request(uuid) to authenticated;
 grant execute on function public.get_my_social_connections() to authenticated;
+
+
+create or replace function public.is_current_user_admin()
+returns boolean
+language sql
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.admin_users a where a.user_id = auth.uid()
+  );
+$$;
+
+create or replace function public.admin_update_report_status(p_report_id uuid, p_status text)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  changed_id uuid;
+begin
+  if auth.uid() is null or not public.is_current_user_admin() then
+    raise exception 'Administrator permission required';
+  end if;
+  if p_status not in ('reviewing','resolved','rejected') then
+    raise exception 'Invalid report status';
+  end if;
+  update public.content_reports
+    set status = p_status
+    where id = p_report_id
+    returning id into changed_id;
+  if changed_id is null then
+    raise exception 'Report not found';
+  end if;
+  insert into public.admin_action_logs(admin_user_id, action, target_type, target_id, details)
+  values (auth.uid(), 'update_report_status', 'content_report', changed_id, jsonb_build_object('status', p_status));
+end;
+$$;
+
+revoke all on function public.is_current_user_admin() from public, anon;
+revoke all on function public.admin_update_report_status(uuid, text) from public, anon;
+grant execute on function public.is_current_user_admin() to authenticated;
+grant execute on function public.admin_update_report_status(uuid, text) to authenticated;
