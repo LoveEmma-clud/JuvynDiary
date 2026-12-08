@@ -62,3 +62,10 @@ test("failed diary writes clean up newly uploaded photo objects", () => {
   assert.match(app, /if \(paths\.length\) await client\.storage\.from\("diary-photos"\)\.remove\(paths\)/);
   assert.match(app, /if \(newPhotoPaths\.length\) await client\.storage\.from\("diary-photos"\)\.remove\(newPhotoPaths\)/);
 });
+
+test("iOS home-screen installation metadata is present", () => {
+  assert.match(html, /apple-mobile-web-app-capable" content="yes"/);
+  assert.match(html, /apple-mobile-web-app-status-bar-style/);
+  assert.match(html, /apple-mobile-web-app-title" content="JuvynDiary"/);
+  assert.match(html, /rel="apple-touch-icon"/);
+});
