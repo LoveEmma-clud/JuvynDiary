@@ -16,6 +16,7 @@ This project uses Supabase for authentication, database access, and private phot
 
 1. Create a Supabase project only after reviewing its current free-tier limits and data region. Do not upgrade to a paid plan without the owner's explicit approval.
 2. Open the project's SQL Editor and run `schema.sql`.
+3. In the same SQL Editor session, run `migrations/202612080001_harden_friend_requests.sql` to apply the additional friend-request authorization constraints.
 3. In Authentication settings, configure the site URL and allowed redirect URLs for the eventual production domain.
 4. Enable email confirmation and configure the email templates. Test registration and sign-in using test accounts first.
 5. In the web build environment, set:
