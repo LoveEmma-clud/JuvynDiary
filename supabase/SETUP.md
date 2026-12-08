@@ -20,7 +20,7 @@ This project uses Supabase for authentication, database access, and private phot
 5. In the web build environment, set:
    - `VITE_SUPABASE_URL`: the project URL
    - `VITE_SUPABASE_ANON_KEY`: the anon/public key
-6. Deploy the Edge Function only after explicitly approving the AI moderation API usage and confirming the expected cost:
+6. Deploy the failed-login audit function (it records only a masked email identifier, never a password or token):\n   `supabase functions deploy record-login-failure`\n7. Deploy the feedback Edge Function only after explicitly approving the AI moderation API usage and confirming the expected cost:
    ```sh
    supabase functions deploy submit-feedback
    supabase secrets set OPENAI_API_KEY=... RESEND_API_KEY=... RESEND_FROM_EMAIL=... FEEDBACK_TO_EMAIL=...
@@ -33,7 +33,7 @@ This project uses Supabase for authentication, database access, and private phot
    - User B and anonymous visitors can read only public diaries.
    - User B cannot create, update, or delete A's diary or photos.
    - A public diary photo is readable only while it is linked to a public diary.
-9. Add an administrator to `public.admin_users` only from the SQL Editor after verifying the correct account UUID. Admin access is deliberately limited to security events and moderation records; it does not grant access to private diaries, passwords, or login tokens.
+9. Add an administrator to `public.admin_users` only from the SQL Editor after verifying the correct account UUID. Admin access is deliberately limited to registration/login security events and public-content moderation records; failed sign-ins store only a masked email identifier. Admin access does not grant access to private diaries, passwords, or login tokens.
 
 ## Identity code and QR
 
