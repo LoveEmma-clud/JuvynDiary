@@ -550,7 +550,7 @@ declare
 begin
   if p_identifier is null
      or char_length(p_identifier) not between 3 and 254
-     or p_identifier !~ '^[^@]+[*]{3}@[^@]+[.][^@]+
+     or p_identifier !~ '^[^@]+[*]{3}@[^@]+[.][^@]+$' then
     raise exception 'Invalid masked login identifier';
   end if;
 
