@@ -6,6 +6,7 @@ const app = readFileSync(new URL("../app.js", import.meta.url), "utf8");
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const schema = readFileSync(new URL("../../supabase/schema.sql", import.meta.url), "utf8");
 const feedback = readFileSync(new URL("../../supabase/functions/submit-feedback/index.ts", import.meta.url), "utf8");
+const manifest = JSON.parse(readFileSync(new URL("../manifest.webmanifest", import.meta.url), "utf8"));
 
 test("guest mode is read-only and limited to the public square", () => {
   assert.match(app, /const restricted = \["messages", "write", "feedback", "me"\]/);
@@ -47,4 +48,12 @@ test("browser bundle never contains the Supabase service-role secret", () => {
 test("public square is backed by a view that filters private diaries", () => {
   assert.match(schema, /create or replace view public\.public_diaries[\s\S]*?where d\.visibility = 'public'/);
   assert.match(app, /from\("public_diaries"\)/);
+});
+
+test("PWA manifest resolves correctly after Vite moves it into the assets directory", () => {
+  assert.equal(manifest.id, "../");
+  assert.equal(manifest.start_url, "../");
+  assert.equal(manifest.scope, "../");
+  assert.deepEqual(manifest.icons.map(icon => icon.sizes).sort(), ["192x192", "512x512"]);
+  assert.ok(manifest.icons.every(icon => icon.src.startsWith("../icons/")));
 });
