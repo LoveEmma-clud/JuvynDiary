@@ -32,6 +32,8 @@ jobs:
         run: npm test
       - name: Build production PWA
         run: npm run build
+      - name: Scan production bundle for server secrets
+        run: npm run check:dist
       - name: Upload PWA build
         uses: actions/upload-artifact@v4
         with:
