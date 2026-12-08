@@ -19,6 +19,7 @@ create index if not exists code_change_otp_lookup_idx
 
 alter table public.code_change_otp_challenges enable row level security;
 revoke all on public.code_change_otp_challenges from public, anon, authenticated;
+grant select, insert, update on public.code_change_otp_challenges to service_role;
 
 create or replace function public.create_code_change_otp_challenge(
   p_id uuid,
