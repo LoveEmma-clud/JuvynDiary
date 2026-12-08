@@ -371,6 +371,10 @@ import { BrowserQRCodeReader } from "@zxing/browser";
         openApp(false);
       }
     } catch (error) {
+      if (authMode === "login" && client) {
+        // Record only a masked account identifier; never send or store the password.
+        client.functions.invoke("record-login-failure", { body: { email } }).catch(() => {});
+      }
       announce("#auth-message", "操作失败：" + (error.message || "请检查输入和网络。"));
     } finally {
       button.disabled = false;
