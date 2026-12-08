@@ -19,9 +19,10 @@ This project uses Supabase for authentication, database access, and private phot
 3. In the same SQL Editor session, run `migrations/202612080001_harden_friend_requests.sql` to apply the additional friend-request authorization constraints.
 4. Then run `migrations/202612080002_harden_content_reports.sql` to reject blank report reasons, prevent self-reporting, and limit duplicate reports.
 5. Run `migrations/202612090001_revoke_public_rls_auto_enable.sql` to ensure the Supabase RLS auto-enable helper cannot be invoked directly by API roles. Confirm the function exists in the target Supabase project before applying it.
-6. In Authentication settings, configure the site URL and allowed redirect URLs for the eventual production domain.
-7. Enable email confirmation and configure the email templates. Test registration, resend-confirmation, and sign-in using test accounts first. Supabase default SMTP is restricted to pre-authorized team addresses; configure a custom SMTP provider such as the existing Resend account before expecting public users to receive confirmation emails.
-8. In the web build environment, set:
+6. Run `migrations/202612090002_repair_login_failure_function.sql` to install the corrected masked-login audit function, especially if the initial schema was applied before this repair.
+7. In Authentication settings, configure the site URL and allowed redirect URLs for the eventual production domain.
+8. Enable email confirmation and configure the email templates. Test registration, resend-confirmation, and sign-in using test accounts first. Supabase default SMTP is restricted to pre-authorized team addresses; configure a custom SMTP provider such as the existing Resend account before expecting public users to receive confirmation emails.
+9. In the web build environment, set:
    - `VITE_SUPABASE_URL`: the project URL
    - `VITE_SUPABASE_ANON_KEY`: the anon/public key
 9. The Supabase function settings in `config.toml` disable JWT verification only for the failed-login audit endpoint; feedback submission continues to require a valid JWT.
