@@ -152,8 +152,8 @@ import QRCode from "qrcode";
       }));
       return;
     }
-    const { data, error } = await client.from("diaries")
-      .select("id,user_id,title,body,tags,photo_paths,created_at")
+    const { data, error } = await client.from("public_diaries")
+      .select("id,user_id,title,body,tags,photo_paths,created_at,author_name")
       .eq("visibility", "public").order("created_at", { ascending: false }).limit(50);
     if (error) {
       list.textContent = "暂时无法加载日记广场，请稍后重试。";
