@@ -502,3 +502,22 @@ create index if not exists code_change_otp_lookup_idx
   on public.code_change_otp_challenges(repository, pull_request_number, head_sha, created_at desc);
 alter table public.code_change_otp_challenges enable row level security;
 revoke all on public.code_change_otp_challenges from public, anon, authenticated;
+
+-- Atomically consume one failed OTP attempt so concurrent requests cannot bypass the limit.
+create or replace function public.increment_code_change_otp_attempt(p_challenge_id uuid)
+returns integer
+language sql
+security definer
+set search_path = ''
+as $
+  update public.code_change_otp_challenges
+  set attempts = attempts + 1
+  where id = p_challenge_id
+    and consumed_at is null
+    and expires_at > now()
+    and attempts < 5
+  returning attempts;
+$;
+
+revoke all on function public.increment_code_change_otp_attempt(uuid) from public, anon, authenticated;
+grant execute on function public.increment_code_change_otp_attempt(uuid) to service_role;
