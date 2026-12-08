@@ -84,6 +84,41 @@ create table if not exists public.diaries (
 create index if not exists diaries_public_created_idx on public.diaries(created_at desc) where visibility = 'public';
 create index if not exists diaries_owner_created_idx on public.diaries(user_id, created_at desc);
 
+create or replace function public.validate_diary_content()
+returns trigger
+language plpgsql
+set search_path = ''
+as $
+declare
+  photo_path text;
+begin
+  if cardinality(new.photo_paths) > 6 then
+    raise exception 'A diary can contain at most six photos';
+  end if;
+  if cardinality(new.tags) > 10 then
+    raise exception 'A diary can contain at most ten tags';
+  end if;
+  if exists (select 1 from unnest(new.tags) as tag where char_length(tag) > 30) then
+    raise exception 'Diary tags must be 30 characters or fewer';
+  end if;
+  foreach photo_path in array new.photo_paths loop
+    if split_part(photo_path, '/', 1) <> new.user_id::text
+       or split_part(photo_path, '/', 2) <> new.id::text
+       or split_part(photo_path, '/', 3) = '' then
+      raise exception 'Diary photo path must belong to this user and diary';
+    end if;
+  end loop;
+  new.updated_at := now();
+  return new;
+end;
+$;
+
+drop trigger if exists validate_diary_content_before_write on public.diaries;
+create trigger validate_diary_content_before_write
+before insert or update on public.diaries
+for each row execute function public.validate_diary_content();
+
+
 create table if not exists public.friend_requests (
   id uuid primary key default gen_random_uuid(),
   sender_id uuid not null references auth.users(id) on delete cascade,
