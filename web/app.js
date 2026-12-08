@@ -1,0 +1,383 @@
+(() => {
+  "use strict";
+  const $ = (selector) => document.querySelector(selector);
+  const config = window.JUVYN_SUPABASE_CONFIG || {};
+  const configured = /^https:\/\//.test(config.url || "") &&
+    typeof config.anonKey === "string" && config.anonKey.length > 20 &&
+    !/YOUR[-_]/i.test(config.url + config.anonKey);
+  const client = configured && window.supabase?.createClient
+    ? window.supabase.createClient(config.url, config.anonKey, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      })
+    : null;
+
+  let authMode = "login";
+  let currentUser = null;
+  let isGuest = false;
+  let selectedPhotos = [];
+  let profile = null;
+
+  const setText = (selector, value) => { $(selector).textContent = value || ""; };
+  const show = (selector, visible) => $(selector).classList.toggle("hidden", !visible);
+  const announce = (selector, value) => setText(selector, value);
+
+  function switchAuthMode(mode) {
+    authMode = mode;
+    document.querySelectorAll("[data-auth-mode]").forEach(button =>
+      button.classList.toggle("active", button.dataset.authMode === mode));
+    show("#name-label", mode === "signup");
+    show("#guest-enter", mode === "guest");
+    show("#auth-form", mode !== "guest");
+    show("#oauth-actions", mode !== "guest");
+    $("#auth-submit").textContent = mode === "signup" ? "创建账号" : "登录";
+    $("#password").autocomplete = mode === "signup" ? "new-password" : "current-password";
+    announce("#auth-message", mode === "guest"
+      ? "游客模式仅能浏览公开日记，不能发布、留言或提交意见。"
+      : mode === "signup" ? "注册后请按提示完成邮箱验证。" : "欢迎回来，请登录你的账号。");
+  }
+
+  function openApp(guest) {
+    isGuest = guest;
+    show("#auth-screen", false);
+    show("#app-screen", true);
+    document.querySelectorAll(".nav-item").forEach(button => {
+      const restricted = ["messages", "write", "feedback", "me"].includes(button.dataset.view);
+      button.classList.toggle("hidden", guest && restricted);
+    });
+    if (guest) {
+      show("#messages-view", false);
+      show("#write-view", false);
+      show("#feedback-view", false);
+      show("#me-view", false);
+      setText("#header-subtitle", "游客浏览 · 仅可查看公开日记");
+    } else {
+      setText("#header-subtitle", profile?.display_name || currentUser?.email || "每一篇日记，都是生活的收藏。");
+      setText("#profile-name", profile?.display_name || currentUser?.email || "Juvyn 用户");
+      setText("#profile-code", profile?.user_code ? "专属编码：" + profile.user_code : "正在读取专属编码…");
+    }
+    switchView("square");
+    loadSquare();
+    if (!guest) loadMyDiaries();
+  }
+
+  function switchView(name) {
+    if (isGuest && name !== "square") return;
+    document.querySelectorAll(".view").forEach(view => view.classList.add("hidden"));
+    $("#" + name + "-view").classList.remove("hidden");
+    document.querySelectorAll(".nav-item").forEach(button =>
+      button.classList.toggle("active", button.dataset.view === name));
+    $("#view-root").focus({ preventScroll: true });
+    if (name === "square") loadSquare();
+    if (name === "me") loadMyDiaries();
+  }
+
+  function entryCard(entry, mine = false) {
+    const card = document.createElement("article");
+    card.className = "entry-card";
+    const heading = document.createElement("h3");
+    heading.textContent = entry.title || "无标题";
+    const meta = document.createElement("div");
+    meta.className = "entry-meta";
+    const date = entry.created_at ? new Date(entry.created_at).toLocaleString("zh-CN") : "";
+    meta.textContent = (entry.author_name || "Juvyn 用户") + " · " + date +
+      (mine ? (entry.visibility === "private" ? " · 仅自己可见" : " · 公开") : "");
+    const body = document.createElement("p");
+    body.className = "entry-body";
+    body.textContent = entry.body || "";
+    card.append(heading, meta, body);
+    if (Array.isArray(entry.tags) && entry.tags.length) {
+      const tags = document.createElement("div");
+      tags.className = "entry-tags";
+      entry.tags.forEach(value => {
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = "#" + value;
+        tags.append(tag);
+      });
+      card.append(tags);
+    }
+    if (Array.isArray(entry.photo_urls) && entry.photo_urls.length) {
+      const photos = document.createElement("div");
+      photos.className = "entry-photos";
+      entry.photo_urls.forEach(url => {
+        const img = document.createElement("img");
+        img.src = url;
+        img.alt = "日记照片";
+        img.loading = "lazy";
+        photos.append(img);
+      });
+      card.append(photos);
+    }
+    if (mine) {
+      const actions = document.createElement("div");
+      actions.className = "entry-tags";
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "text-button";
+      remove.textContent = "删除";
+      remove.addEventListener("click", async () => {
+        if (!confirm("确定删除这篇日记吗？")) return;
+        const { error } = await client.from("diaries").delete().eq("id", entry.id);
+        if (error) announce("#diary-message", "删除失败，请稍后重试。");
+        else loadMyDiaries();
+      });
+      actions.append(remove);
+      card.append(actions);
+    }
+    return card;
+  }
+
+  async function attachPhotoUrls(entries) {
+    if (!client || !entries.length) return entries;
+    return Promise.all(entries.map(async entry => {
+      const paths = Array.isArray(entry.photo_paths) ? entry.photo_paths : [];
+      const urls = [];
+      for (const path of paths) {
+        const { data } = await client.storage.from("diary-photos").createSignedUrl(path, 900);
+        if (data?.signedUrl) urls.push(data.signedUrl);
+      }
+      return { ...entry, photo_urls: urls };
+    }));
+  }
+
+  async function loadSquare() {
+    const list = $("#square-list");
+    list.replaceChildren();
+    if (!client) {
+      list.append(Object.assign(document.createElement("div"), {
+        className: "empty-state", textContent: "云端服务尚未配置。完成 Supabase 配置后，这里会显示公开日记。"
+      }));
+      return;
+    }
+    const { data, error } = await client.from("diaries")
+      .select("id,user_id,title,body,tags,photo_paths,created_at")
+      .eq("visibility", "public").order("created_at", { ascending: false }).limit(50);
+    if (error) {
+      list.textContent = "暂时无法加载日记广场，请稍后重试。";
+      console.error(error);
+      return;
+    }
+    const ids = [...new Set((data || []).map(item => item.user_id))];
+    const { data: people } = ids.length
+      ? await client.from("user_profiles").select("user_id,display_name").in("user_id", ids)
+      : { data: [] };
+    const names = new Map((people || []).map(person => [person.user_id, person.display_name]));
+    const entries = await attachPhotoUrls((data || []).map(item => ({
+      ...item, author_name: names.get(item.user_id) || "Juvyn 用户"
+    })));
+    if (!entries.length) {
+      list.append(Object.assign(document.createElement("div"), {
+        className: "empty-state", textContent: "广场还没有公开日记，期待第一篇分享。"
+      }));
+      return;
+    }
+    entries.forEach(entry => list.append(entryCard(entry)));
+  }
+
+  async function loadMyDiaries() {
+    if (!client || !currentUser || isGuest) return;
+    const list = $("#my-diaries");
+    list.replaceChildren();
+    const { data, error } = await client.from("diaries")
+      .select("id,user_id,title,body,tags,visibility,photo_paths,created_at")
+      .eq("user_id", currentUser.id).order("created_at", { ascending: false }).limit(100);
+    if (error) {
+      list.textContent = "暂时无法读取你的日记。";
+      console.error(error);
+      return;
+    }
+    const entries = await attachPhotoUrls(data || []);
+    if (!entries.length) {
+      list.append(Object.assign(document.createElement("div"), {
+        className: "empty-state", textContent: "还没有日记，写下第一篇吧。"
+      }));
+      return;
+    }
+    entries.forEach(entry => list.append(entryCard(entry, true)));
+  }
+
+  async function loadProfile(user) {
+    if (!client || !user) return;
+    const { data, error } = await client.from("user_profiles")
+      .select("display_name,user_code,qr_token").eq("user_id", user.id).single();
+    if (error || !data) {
+      announce("#profile-code", "个人资料尚未就绪，请检查数据库初始化。");
+      console.error(error);
+      return;
+    }
+    profile = data;
+    setText("#profile-name", data.display_name || user.email);
+    setText("#profile-code", "专属编码：" + data.user_code);
+    const qr = $("#profile-qr");
+    qr.replaceChildren();
+    if (window.QRCode) {
+      new QRCode(qr, { text: data.qr_token, width: 132, height: 132, correctLevel: QRCode.CorrectLevel.M });
+    } else {
+      qr.textContent = "二维码组件尚未加载";
+    }
+  }
+
+  async function uploadPhotos(files, diaryId) {
+    const paths = [];
+    for (const file of files) {
+      if (!file.type.startsWith("image/")) throw new Error("只能上传图片文件。");
+      if (file.size > 8 * 1024 * 1024) throw new Error("单张照片不能超过 8 MB。");
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-80);
+      const path = currentUser.id + "/" + diaryId + "/" + crypto.randomUUID() + "-" + safeName;
+      const { error } = await client.storage.from("diary-photos").upload(path, file, {
+        cacheControl: "3600", upsert: false, contentType: file.type
+      });
+      if (error) throw error;
+      paths.push(path);
+    }
+    return paths;
+  }
+
+  document.querySelectorAll("[data-auth-mode]").forEach(button =>
+    button.addEventListener("click", () => switchAuthMode(button.dataset.authMode)));
+  document.querySelectorAll("[data-view]").forEach(button =>
+    button.addEventListener("click", () => switchView(button.dataset.view)));
+
+  $("#guest-enter").addEventListener("click", () => openApp(true));
+
+  $("#auth-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!client) {
+      announce("#auth-message", "账号服务尚未配置，暂时无法注册或登录。");
+      return;
+    }
+    const button = $("#auth-submit");
+    button.disabled = true;
+    const email = $("#email").value.trim();
+    const password = $("#password").value;
+    try {
+      if (authMode === "signup") {
+        const displayName = $("#display-name").value.trim() || "Juvyn 用户";
+        const { data, error } = await client.auth.signUp({
+          email, password, options: { data: { display_name: displayName } }
+        });
+        if (error) throw error;
+        if (data.session && data.user) {
+          currentUser = data.user;
+          await loadProfile(currentUser);
+          openApp(false);
+        } else {
+          announce("#auth-message", "注册请求已提交，请到邮箱完成验证后再登录。");
+        }
+      } else {
+        const { data, error } = await client.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        currentUser = data.user;
+        await loadProfile(currentUser);
+        openApp(false);
+      }
+    } catch (error) {
+      announce("#auth-message", "操作失败：" + (error.message || "请检查输入和网络。"));
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  $("#diary-photos").addEventListener("change", event => {
+    selectedPhotos = [...event.target.files].slice(0, 6);
+    const preview = $("#photo-preview");
+    preview.replaceChildren();
+    selectedPhotos.forEach(file => {
+      const img = document.createElement("img");
+      img.alt = "待上传照片预览";
+      img.src = URL.createObjectURL(file);
+      preview.append(img);
+    });
+    if (event.target.files.length > 6) announce("#diary-message", "最多选择 6 张照片。");
+  });
+
+  $("#diary-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!client || !currentUser || isGuest) return;
+    const title = $("#diary-title").value.trim();
+    const body = $("#diary-body").value.trim();
+    if (!title && !body && !selectedPhotos.length) {
+      announce("#diary-message", "请至少填写文字或选择照片。");
+      return;
+    }
+    const button = event.submitter;
+    button.disabled = true;
+    const diaryId = crypto.randomUUID();
+    try {
+      const photoPaths = await uploadPhotos(selectedPhotos, diaryId);
+      const tags = $("#diary-tags").value.split(/[，,]/).map(tag => tag.trim()).filter(Boolean).slice(0, 10);
+      const visibility = document.querySelector('input[name="visibility"]:checked').value;
+      const { error } = await client.from("diaries").insert({
+        id: diaryId, user_id: currentUser.id, title: title || "无标题",
+        body, tags, visibility, photo_paths: photoPaths
+      });
+      if (error) throw error;
+      $("#diary-form").reset();
+      selectedPhotos = [];
+      $("#photo-preview").replaceChildren();
+      announce("#diary-message", "日记已保存。");
+      loadMyDiaries();
+      if (visibility === "public") loadSquare();
+    } catch (error) {
+      announce("#diary-message", "保存失败：" + (error.message || "请稍后重试。"));
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  $("#feedback-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!client || !currentUser || isGuest) return;
+    const button = event.submitter;
+    button.disabled = true;
+    try {
+      const { data, error } = await client.functions.invoke("submit-feedback", {
+        body: {
+          type: $("#feedback-type").value,
+          content: $("#feedback-content").value.trim(),
+          replyEmail: $("#feedback-email").value.trim() || null
+        }
+      });
+      if (error) throw error;
+      announce("#feedback-message", data?.message || "反馈已提交，感谢你的建议。");
+      $("#feedback-form").reset();
+    } catch (error) {
+      announce("#feedback-message", "提交失败：" + (error.message || "请稍后重试。"));
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  $("#logout-button").addEventListener("click", async () => {
+    if (client) await client.auth.signOut();
+    currentUser = null;
+    profile = null;
+    isGuest = false;
+    show("#app-screen", false);
+    show("#auth-screen", true);
+    switchAuthMode("login");
+  });
+  $("#header-account").addEventListener("click", () => switchView("me"));
+
+  document.querySelectorAll("[data-provider]").forEach(button => {
+    button.addEventListener("click", () => announce("#auth-message", "微信和 QQ 登录需要先在服务商控制台开通 OAuth 凭据，配置完成后再启用。"));
+  });
+
+  if (!configured) {
+    announce("#auth-message", "当前为未配置状态。可以先以游客身份浏览界面；配置 Supabase 后才能使用账号、云端日记和意见反馈。");
+  }
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(console.warn));
+  }
+  if (client) {
+    client.auth.getSession().then(async ({ data, error }) => {
+      if (error) return;
+      if (data.session?.user) {
+        currentUser = data.session.user;
+        await loadProfile(currentUser);
+        openApp(false);
+      }
+    });
+  }
+  switchAuthMode("login");
+})();
