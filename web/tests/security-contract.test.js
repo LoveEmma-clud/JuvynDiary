@@ -7,6 +7,7 @@ const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const schema = readFileSync(new URL("../../supabase/schema.sql", import.meta.url), "utf8");
 const feedback = readFileSync(new URL("../../supabase/functions/submit-feedback/index.ts", import.meta.url), "utf8");
 const manifest = JSON.parse(readFileSync(new URL("../manifest.webmanifest", import.meta.url), "utf8"));
+const serviceWorker = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
 
 test("guest mode is read-only and limited to the public square", () => {
   assert.match(app, /const restricted = \["messages", "write", "feedback", "me"\]/);
@@ -68,4 +69,12 @@ test("iOS home-screen installation metadata is present", () => {
   assert.match(html, /apple-mobile-web-app-status-bar-style/);
   assert.match(html, /apple-mobile-web-app-title" content="JuvynDiary"/);
   assert.match(html, /rel="apple-touch-icon"/);
+});
+
+test("offline cache is limited to static same-origin GET assets", () => {
+  assert.match(serviceWorker, /STATIC_DESTINATIONS = new Set\(\["document", "script", "style", "image", "font"\]\)/);
+  assert.match(serviceWorker, /request\.method !== "GET" \|\| url\.origin !== self\.location\.origin \|\| !isStaticAsset/);
+  assert.match(serviceWorker, /fetch\(request\)\.then\(async response/);
+  assert.match(serviceWorker, /await cache\.put\(request, response\.clone\(\)\)/);
+  assert.match(serviceWorker, /Never cache API calls, POSTs, or cross-origin responses/);
 });
