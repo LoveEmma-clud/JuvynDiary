@@ -9,7 +9,7 @@ This project uses Supabase for authentication, database access, and private phot
 - Account creation, email/password sign-in, public diary reading, private diary CRUD, and photo upload are wired in the client.
 - WeChat and QQ sign-in are placeholders until OAuth applications and callback URLs are configured.
 - The administrator panel is role-gated by a server-side RPC. It can read security events and public-content reports, update report status through an audited RPC, and read its own action log. It has no policy for private diaries.
-- The feedback screen calls the `submit-feedback` Edge Function. It checks the authenticated user, rate-limits submissions, runs AI moderation, and sends approved feedback through Resend. If moderation is unavailable or any required secret is missing, it fails closed and sends no email.
+- The feedback screen calls the `submit-feedback` Edge Function. It checks the authenticated user, atomically reserves one of at most five daily submissions per account, runs AI moderation, and sends approved feedback through Resend. Rejected and moderation-failed attempts remain recorded and count toward the daily limit. If moderation is unavailable or any required secret is missing, it fails closed and sends no email.
 - No production credentials are stored in this repository.
 
 ## Setup sequence
@@ -58,7 +58,7 @@ The repository now contains the implementation, but this gate is **not active un
 - `emmamaker659@gmail.com`
 - `2601705048@qq.com`
 
-Either inbox may approve a request. A six-digit code is sent separately to both inboxes. It expires after 10 minutes, allows at most five attempts, and is single-use. The challenge is bound to the exact PR head SHA. A new commit requires a new challenge. The function re-reads the PR from GitHub before accepting the code and writes the `JuvynDiary/email-otp` commit status only after successful verification.
+Either inbox may approve a request. A six-digit code is sent separately to both inboxes. It expires after 10 minutes, allows at most five attempts, and is single-use. The challenge is bound to the exact PR head SHA. A new commit requires a new challenge. The function atomically enforces at most three requests per PR in ten minutes, re-reads the PR from GitHub before accepting the code, and writes the `JuvynDiary/email-otp` commit status only after successful verification.
 
 ### Required setup (no secrets in source control or chat)
 
