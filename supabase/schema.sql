@@ -12,26 +12,36 @@ create table if not exists public.user_profiles (
   created_at timestamptz not null default now()
 );
 
+create sequence if not exists public.user_code_overflow_seq;
+
 create or replace function public.make_user_code()
 returns text
 language plpgsql
 as $$
 declare
   candidate text;
-  attempts integer := 0;
+  start_number integer := floor(random() * 10000)::integer;
+  offset_number integer;
+  random_suffix text;
+  overflow_number bigint;
 begin
-  loop
-    candidate := to_char(current_date, 'YYYYMMDD') || lpad(floor(random() * 10000)::int::text, 4, '0');
-    -- Serialize identical candidates so concurrent registrations cannot race the uniqueness check.
+  -- Walk every four-digit value exactly once from a random starting point.
+  -- An advisory transaction lock prevents concurrent registrations taking the same code.
+  for offset_number in 0..9999 loop
+    candidate := to_char(current_date, 'YYYYMMDD') ||
+      lpad(((start_number + offset_number) % 10000)::text, 4, '0');
     perform pg_advisory_xact_lock(hashtext(candidate));
     if not exists (select 1 from public.user_profiles where user_code = candidate) then
       return candidate;
     end if;
-    attempts := attempts + 1;
-    if attempts > 20000 then
-      raise exception 'Unable to allocate a unique user code';
-    end if;
   end loop;
+
+  -- Exhaustion fallback: retain the date and a four-digit random segment,
+  -- then append a monotonically increasing suffix to guarantee uniqueness.
+  random_suffix := lpad(floor(random() * 10000)::integer::text, 4, '0');
+  overflow_number := nextval('public.user_code_overflow_seq'::regclass);
+  return to_char(current_date, 'YYYYMMDD') || '-' || random_suffix || '-' ||
+    lpad(overflow_number::text, 6, '0');
 end;
 $$;
 
