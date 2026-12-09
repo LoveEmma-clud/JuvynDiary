@@ -1,17 +1,8 @@
-import { createClient } from "@supabase/supabase-js";
+import { client, configured } from "./supabase-client.js";
 
 (() => {
   "use strict";
   const $ = (selector) => document.querySelector(selector);
-  const config = { url: import.meta.env.VITE_SUPABASE_URL || "", anonKey: import.meta.env.VITE_SUPABASE_ANON_KEY || "" };
-  const configured = /^https:\/\//.test(config.url || "") &&
-    typeof config.anonKey === "string" && config.anonKey.length > 20 &&
-    !/YOUR[-_]/i.test(config.url + config.anonKey);
-  const client = configured
-    ? createClient(config.url, config.anonKey, {
-        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-      })
-    : null;
   // Enabled only by the dedicated Android developer-test build workflow.
   const developerPreview = import.meta.env.VITE_DEVELOPER_PREVIEW === "true";
   const LOCAL_DIARIES_KEY = "juvyndiary.developer-preview.diaries.v1";
