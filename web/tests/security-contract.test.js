@@ -181,8 +181,8 @@ test("feedback records are inaccessible to browser roles and use private photo s
   assert.match(schema, /d\.visibility = 'public' and name = any\(d\.photo_paths\)/);
 });
 
-test("diary photo signed URLs expire quickly to reduce stale public-link exposure", () => {
-  assert.match(app, /createSignedUrl\(path, 300\)/);
+test("private diary photo preview links remain valid for a practical reading session", () => {
+  assert.match(app, /createSignedUrl\(path, 3600\)/);
 });
 
 test("developer preview bypass is build-flagged and supports local diary CRUD without Supabase", () => {
