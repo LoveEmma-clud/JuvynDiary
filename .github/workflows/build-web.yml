@@ -3,7 +3,7 @@ name: Build JuvynDiary PWA
 on:
   workflow_dispatch:
   push:
-    branches: [ "main", "feature/pwa-cross-platform-foundation" ]
+    branches: [ "main", "feature/pwa-cross-platform-foundation", "feature/android-developer-test-apk" ]
     paths:
       - "web/**"
       - ".github/workflows/build-web.yml"
