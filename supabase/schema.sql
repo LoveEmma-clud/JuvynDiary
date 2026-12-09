@@ -194,7 +194,7 @@ create table if not exists public.feedback_submissions (
 
 -- A view for the public square: only public diary fields and the author's display name.
 create or replace view public.public_diaries
-with (security_barrier = true)
+with (security_barrier = true, security_invoker = true)
 as
 select d.id, d.user_id, d.title, d.body, d.tags, d.photo_paths, d.created_at,
        coalesce(p.display_name, 'Juvyn 用户') as author_name
