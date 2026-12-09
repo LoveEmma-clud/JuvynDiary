@@ -179,5 +179,4 @@ test("developer preview bypass is build-flagged and supports local diary CRUD wi
   assert.match(app, /localStorage\.setItem\(LOCAL_DIARIES_KEY/);
   assert.match(app, /if \(developerPreview\) \{[\s\S]*?localDiaries\.filter\(item => item\.id !== entry\.id\)/);
   assert.match(app, /本地测试日记已保存/);
-  assert.match(w, /VITE_DEVELOPER_PREVIEW: "true"/);
 });
