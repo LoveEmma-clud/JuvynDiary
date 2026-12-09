@@ -32,7 +32,7 @@ For application commit `82affe9cbc642b146699cf34c9adf363fd59a2e7`:
 - `npm run build`: passed; production PWA artifact uploaded by GitHub Actions.
 - Production bundle secret scan: passed.
 - Supabase backend SQL validation: passed.
-- Deno type-check of both Edge Functions: passed.
+- Deno type-check of both Edge Functions: passed (GitHub Actions pull-request run for commit `671d458d82aded7dcfa27ee40e9dda6b8cb4404d`).
 
 The test suite contains source-contract checks; it does not replace live RLS integration tests. No browser/device test or production deployment has been performed.
 
