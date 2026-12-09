@@ -402,21 +402,29 @@ test("AI moderation supports Gemini generateContent protocol", async () => {
 });
 
 
-test("AI moderation does not accept contradictory allow decisions with flagged categories", async () => {
+test("AI moderation does not let a later provider override a prior safety signal", async () => {
+  const providers = [
+    { id: "flagged", endpoint: "https://one.example/v1/chat/completions", model: "free-a", apiKeyEnv: "AI_MODERATION_KEY_ONE", freeOnly: true },
+    { id: "clean", endpoint: "https://two.example/v1/chat/completions", model: "free-b", apiKeyEnv: "AI_MODERATION_KEY_TWO", freeOnly: true }
+  ];
+  let calls = 0;
   const outcome = await runAiModeration("Potentially unsafe feedback", {
     envReader: (name) => ({
-      AI_MODERATION_PROVIDERS: JSON.stringify([{
-        id: "contradictory",
-        endpoint: "https://one.example/v1/chat/completions",
-        model: "free-model",
-        apiKeyEnv: "AI_MODERATION_KEY_ONE",
-        freeOnly: true
-      }]),
-      AI_MODERATION_KEY_ONE: "key-one"
+      AI_MODERATION_PROVIDERS: JSON.stringify(providers),
+      AI_MODERATION_KEY_ONE: "key-one",
+      AI_MODERATION_KEY_TWO: "key-two"
     })[name],
-    fetcher: async () => new Response(JSON.stringify({
-      choices: [{ message: { content: JSON.stringify({ decision: "allow", confidence: 0.99, categories: ["harassment"] }) } }]
-    }), { status: 200 })
+    fetcher: async () => {
+      calls += 1;
+      const result = calls === 1
+        ? { decision: "allow", confidence: 0.99, categories: ["harassment"] }
+        : { decision: "allow", confidence: 0.99, categories: [] };
+      return new Response(JSON.stringify({
+        choices: [{ message: { content: JSON.stringify(result) } }]
+      }), { status: 200 });
+    }
   });
   assert.equal(outcome.status, "unavailable");
+  assert.equal(calls, 2);
 });
+
