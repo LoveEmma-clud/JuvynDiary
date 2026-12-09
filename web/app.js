@@ -110,6 +110,131 @@ import { createClient } from "@supabase/supabase-js";
     if (name === "me") { loadMyDiaries(); loadAdminPanel(); }
   }
 
+  const LOCAL_COMMENTS_KEY = "juvyndiary.developer-preview.comments.v1";
+  let localComments = [];
+  if (developerPreview) {
+    try { localComments = JSON.parse(localStorage.getItem(LOCAL_COMMENTS_KEY) || "[]"); }
+    catch { localComments = []; }
+    if (!Array.isArray(localComments)) localComments = [];
+  }
+  const saveLocalComments = () => localStorage.setItem(LOCAL_COMMENTS_KEY, JSON.stringify(localComments));
+
+  function renderDiaryComments(entry, host, comments) {
+    host.replaceChildren();
+    if (!comments.length) {
+      host.append(Object.assign(document.createElement("p"), {
+        className: "comment-empty", textContent: "还没有评论，来写下第一条吧。"
+      }));
+    }
+    comments.forEach(comment => {
+      const row = document.createElement("article");
+      row.className = "comment-row";
+      const meta = document.createElement("div");
+      meta.className = "comment-meta";
+      meta.textContent = (comment.author_name || "Juvyn 用户") + " · " +
+        (comment.created_at ? new Date(comment.created_at).toLocaleString("zh-CN") : "");
+      const body = document.createElement("p");
+      body.className = "comment-body";
+      body.textContent = comment.body || "";
+      row.append(meta, body);
+      const canDelete = developerPreview || (currentUser &&
+        (comment.user_id === currentUser.id || entry.user_id === currentUser.id));
+      if (canDelete) {
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "text-button comment-delete";
+        remove.textContent = "删除评论";
+        remove.addEventListener("click", async () => {
+          if (!confirm("确定删除这条评论吗？")) return;
+          if (developerPreview) {
+            localComments = localComments.filter(item => item.id !== comment.id);
+            saveLocalComments();
+          } else {
+            const { error } = await client.from("diary_comments").delete().eq("id", comment.id);
+            if (error) {
+              host.append(Object.assign(document.createElement("p"), {
+                className: "notice", textContent: "删除失败，请稍后重试。"
+              }));
+              return;
+            }
+          }
+          await loadDiaryComments(entry, host);
+        });
+        row.append(remove);
+      }
+      host.append(row);
+    });
+  }
+
+  async function loadDiaryComments(entry, host) {
+    host.replaceChildren();
+    const list = document.createElement("div");
+    list.className = "comment-list";
+    list.textContent = "正在加载评论…";
+    host.append(list);
+    let comments = [];
+    if (developerPreview) {
+      comments = localComments.filter(item => item.diary_id === entry.id)
+        .slice().sort((a, b) => a.created_at.localeCompare(b.created_at));
+    } else {
+      const { data, error } = await client.from("diary_comments")
+        .select("id,diary_id,user_id,author_name,body,created_at")
+        .eq("diary_id", entry.id).order("created_at", { ascending: true }).limit(100);
+      if (error) {
+        list.textContent = "评论暂时无法加载，请确认数据库评论迁移已执行。";
+        console.error(error);
+        return;
+      }
+      comments = data || [];
+    }
+    renderDiaryComments(entry, list, comments);
+    if (!currentUser || isGuest) {
+      host.append(Object.assign(document.createElement("p"), {
+        className: "comment-hint", textContent: "登录后即可发表评论。"
+      }));
+      return;
+    }
+    const form = document.createElement("form");
+    form.className = "comment-form";
+    const input = document.createElement("textarea");
+    input.rows = 2;
+    input.maxLength = 1000;
+    input.required = true;
+    input.placeholder = "写下你的评论（最多 1000 字）";
+    const submit = document.createElement("button");
+    submit.type = "submit";
+    submit.className = "secondary-button";
+    submit.textContent = "发送评论";
+    form.append(input, submit);
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      const body = input.value.trim();
+      if (!body || submit.disabled) return;
+      submit.disabled = true;
+      if (developerPreview) {
+        localComments.push({
+          id: crypto.randomUUID(), diary_id: entry.id, user_id: currentUser.id,
+          author_name: "开发者测试账号", body, created_at: new Date().toISOString()
+        });
+        saveLocalComments();
+      } else {
+        const { error } = await client.from("diary_comments").insert({
+          diary_id: entry.id, user_id: currentUser.id, body
+        });
+        if (error) {
+          submit.disabled = false;
+          host.append(Object.assign(document.createElement("p"), {
+            className: "notice", textContent: "评论发送失败，请稍后重试。"
+          }));
+          console.error(error);
+          return;
+        }
+      }
+      await loadDiaryComments(entry, host);
+    });
+    host.append(form);
+  }
+
   function entryCard(entry, mine = false) {
     const card = document.createElement("article");
     card.className = "entry-card";
@@ -124,6 +249,25 @@ import { createClient } from "@supabase/supabase-js";
     body.className = "entry-body";
     body.textContent = entry.body || "";
     card.append(heading, meta, body);
+    if (!mine) {
+      const commentToggle = document.createElement("button");
+      commentToggle.type = "button";
+      commentToggle.className = "text-button comment-toggle";
+      commentToggle.textContent = "评论 / 查看评论";
+      commentToggle.setAttribute("aria-expanded", "false");
+      const commentPanel = document.createElement("section");
+      commentPanel.className = "comment-panel hidden";
+      commentToggle.addEventListener("click", async () => {
+        const opening = commentPanel.classList.contains("hidden");
+        commentPanel.classList.toggle("hidden", !opening);
+        commentToggle.setAttribute("aria-expanded", String(opening));
+        if (opening) await loadDiaryComments(entry, commentPanel);
+      });
+      const commentActions = document.createElement("div");
+      commentActions.className = "entry-tags";
+      commentActions.append(commentToggle);
+      card.append(commentActions, commentPanel);
+    }
     if (Array.isArray(entry.tags) && entry.tags.length) {
       const tags = document.createElement("div");
       tags.className = "entry-tags";
