@@ -11,7 +11,7 @@ Pull request: [#2](https://github.com/LoveEmma-clud/JuvynDiary/pull/2) — open,
 - Removed the obsolete email-OTP code-change approval implementation from the feature branch, including its Edge Function, approval page, migration, bootstrap instructions, and workflow configuration.
 - Removed the obsolete email-OTP approval-request and validation workflows, bootstrap guide, Edge Function, migration, and configuration from both `main` and the feature branch after the owner cancelled the email-OTP code-change gate. No OTP-related source files remain in either branch.
 - The dedicated Android developer-test APK workflow runs on pushes to `feature/android-developer-test-apk` and can also be started manually. It enables the local-only preview flag only for this test APK; production PWA builds retain authentication.
-- Added Node's built-in test runner and 20 privacy, access-control, PWA, and cleanup contract tests under `web/tests/`.
+- Added Node's built-in test runner and 25 privacy, access-control, PWA, and cleanup contract tests under `web/tests/`.
 - Added the tests to the PWA build workflow and documented `npm test`. The current suite contains 25 source-contract tests.
 - Added a production-bundle secret scanner that rejects server-secret environment names and Supabase service-role JWTs; it runs automatically after every PWA production build.
 - Lazy-loaded QR generation and camera-scanning libraries. The initial JavaScript bundle is about 254 KB (gzip about 68 KB); QR scanning and QR generation load separately.
@@ -26,17 +26,16 @@ Pull request: [#2](https://github.com/LoveEmma-clud/JuvynDiary/pull/2) — open,
 
 ## Verified checks
 
-For the current Android developer-test build at commit `f879f20d8630cb826503df90e79212722690dfa6`:
+For the current implementation (PR code commit `3455b72a08f047551d98ae1cfca8f92f14d3ade2`; subsequent documentation-only updates do not change the tested code):
 
-- `npm test`: 25 tests passed, 0 failed.
-- `npm run build`: passed; production PWA assets packaged into the Android test APK.
-- Production bundle secret scan: passed.
-- Android debug APK build and artifact upload: passed (GitHub Actions run `48351340858`).
-- Supabase SQL migration parsing: passed, including the public comments migration (GitHub Actions run `48351340822`).
-- Supabase backend SQL validation: passed.
-- Deno type-check of both Edge Functions: passed.
+- `npm test`: 25 tests passed, 0 failed (GitHub Actions PWA run #233).
+- Production PWA build: passed; artifact uploaded (run #233).
+- Production bundle secret scan: passed (run #233).
+- Supabase backend SQL parser and PL/pgSQL function-body guard: passed (run #170).
+- Deno type-check for Edge Functions: passed (run #109).
+- Android developer test APK: build and upload passed (run #45). APK archive integrity verified; SHA-256: `ed9aa838946c8d90d6dc2e0f37c870200d0244c3caf8eca0c566555dca7700be`.
 
-The test suite contains source-contract checks; it does not replace live RLS integration tests. The developer APK uses local-only preview data and is not a production release. No browser/device test or production deployment has been performed.
+The test suite contains source-contract checks; it does not replace live RLS integration tests. No browser/device test or production deployment has been performed.
 
 ## Live Supabase project inspection (read-only, 2026-12-10)
 
