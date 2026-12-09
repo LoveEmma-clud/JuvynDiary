@@ -167,15 +167,19 @@ import { createClient } from "@supabase/supabase-js";
     document.querySelectorAll("#square-list .entry-card[data-entry-id]").forEach(addCommentPanel);
   }
 
-  refreshSession().then(scanCards);
-  client.auth.onAuthStateChange((_event, session) => {
-    currentUser = session?.user || null;
+  function syncCommentAccess() {
     document.querySelectorAll("#square-list .comment-panel").forEach(panel => {
       const form = panel.querySelector(".comment-form");
       const note = panel.querySelector(".comment-note:last-child");
       if (form) form.hidden = !currentUser;
       if (note) note.hidden = Boolean(currentUser);
     });
+  }
+
+  refreshSession().then(() => { scanCards(); syncCommentAccess(); });
+  client.auth.onAuthStateChange((_event, session) => {
+    currentUser = session?.user || null;
+    syncCommentAccess();
   });
 
   const square = document.querySelector("#square-list");
