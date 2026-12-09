@@ -26,11 +26,11 @@ Pull request: [#2](https://github.com/LoveEmma-clud/JuvynDiary/pull/2) — open,
 
 ## Verified checks
 
-For the Android developer-test branch, latest confirmed successful code validation is commit `981fa61b55b4416b11811f93b41b661c9d82cb57` (Android workflow run #55; PWA workflow run #239). The subsequent CSS regression fix and production-workflow trigger changes are awaiting fresh Actions validation.
+For the Android developer-test branch, latest confirmed successful code validation is commit `981fa61b55b4416b11811f93b41b661c9d82cb57` (Android workflow run #55; PWA workflow run #239). This validation includes the comment CSS fix, production PWA branch trigger, and strict local-preview isolation from Supabase.
 
 - `npm test`: 28 tests passed, 0 failed in Android workflow run #55 and PWA workflow run #239.
-- Production PWA build: passed; artifact uploaded (run #233).
-- Production bundle secret scan: passed (run #233).
+- Production PWA build: passed; artifact uploaded (run #239).
+- Production bundle secret scan: passed (run #239).
 - Supabase backend SQL parser and PL/pgSQL function-body guard: passed (run #170).
 - Deno type-check for Edge Functions: passed (run #109).
 - Android developer test APK: build and upload passed in Android workflow run #55.
@@ -61,8 +61,9 @@ The test suite contains source-contract checks; it does not replace live RLS int
 - Fixed a literal `\\n` sequence in `web/styles.css` that interrupted the comment-reply selector; added a regression test so it cannot silently recur.
 - Added `feature/android-developer-test-apk` to the production PWA workflow triggers. This ensures the Android feature branch also receives a production-mode PWA build with the developer-preview bypass unset, separately from the local-preview APK build.
 - Added a regression test confirming the production workflow is branch-triggered and does not enable developer preview.
+- Developer preview no longer creates a Supabase client at all; report, admin-panel, and logout paths are also guarded so local test actions cannot reach the production backend.
 - Latest code-validation commit: `981fa61b55b4416b11811f93b41b661c9d82cb57`; 28 source-contract tests passed. The production PWA workflow run #239 and Android developer APK workflow run #55 both passed, including production bundle secret scanning.
-- Current branch is ahead of `main` by 238 commits and has no commits missing from `main`; the old PR branch remains independently diverged (54 ahead / 43 behind). Do not merge either branch automatically.
+- At the latest code-validation commit, the branch was ahead of `main` by 242 commits with no commits missing from `main`; the old PR branch remained independently diverged (58 ahead / 43 behind). Do not merge either branch automatically.
 
 ## Next work
 
