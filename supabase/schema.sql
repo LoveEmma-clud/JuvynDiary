@@ -23,7 +23,7 @@ create or replace function public.sync_public_profile_name()
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $sync_public_profile_name$
 begin
   insert into public.public_profile_names(user_id, display_name)
   values (new.user_id, new.display_name)
@@ -31,7 +31,7 @@ begin
     set display_name = excluded.display_name;
   return new;
 end;
-$;
+$sync_public_profile_name$;
 
 revoke all on function public.sync_public_profile_name() from public, anon, authenticated;
 
