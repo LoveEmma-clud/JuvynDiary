@@ -2,7 +2,7 @@
 
 Updated: 2026-12-10 (UTC+8)
 Working branch: `feature/android-developer-test-apk`
-Pull request: [#2](https://github.com/LoveEmma-clud/JuvynDiary/pull/2) — open, draft, not merged; it still points to `feature/pwa-cross-platform-foundation`. At the latest code-validation commit, the working branch was 76 commits ahead and 43 behind `feature/pwa-cross-platform-foundation`; it is not included in PR #2. Compared with `main`, that code-validation commit was 250 commits ahead and 0 behind. PR #2 still targets the older PWA branch. Do not merge or rebase automatically.
+Pull request: [#2](https://github.com/LoveEmma-clud/JuvynDiary/pull/2) — open, draft, not merged; it still points to `feature/pwa-cross-platform-foundation`. At the latest code-validation commit, the working branch was 78 commits ahead and 43 behind `feature/pwa-cross-platform-foundation`; it is not included in PR #2. Compared with `main`, that code-validation commit was 250 commits ahead and 0 behind. PR #2 still targets the older PWA branch. Do not merge or rebase automatically.
 
 ## Completed in recent development sessions
 
@@ -58,7 +58,7 @@ Latest AI-provider source validation is commit `1c40ad0b304be365dcf2ab1d882fbe92
 - Production bundle secret scan: passed (run #244).
 - Supabase backend SQL parser and PL/pgSQL function-body guard: passed (run #180; no SQL source changed in the AI-provider work).
 - Deno type-check for both Edge Functions and the moderation adapters: passed (run #114).
-- Android developer test APK: previous build passed in run #70 with 33 tests; latest APK workflow run #72 is validating the expanded 35-test suite and multi-protocol adapters.
+- Android developer test APK: build and artifact upload passed in run #72 with the expanded 35-test suite and multi-protocol adapters.
 
 The test suite contains source-contract and mocked-provider tests; it does not replace live provider integration, live RLS integration, or device tests. No production deployment has been performed.
  
@@ -88,8 +88,8 @@ The test suite contains source-contract and mocked-provider tests; it does not r
 - Added a regression test confirming the production workflow is branch-triggered and does not enable developer preview.
 - Developer preview no longer creates a Supabase client at all; report, admin-panel, and logout paths are also guarded so local test actions cannot reach the production backend.
 - Friend requests now go only through the authenticated server-side RPC; direct client inserts are revoked. The RPC serializes both directions of a user pair and rejects requests when the users are already friends or either direction already has a pending request.
-- Latest moderation code commit: `1c40ad0b304be365dcf2ab1d882fbe92e0364987`; Edge Function type-check run #114 passed. Latest PWA validation commit: `6146332b97f371d06e3dacdbbc99147930119b26`; 35 tests passed and production PWA build/secret scan passed in run #244. Latest Android APK workflow run #72 is still in progress; previous run #70 passed.
-- At the latest code-validation commit, the branch was ahead of `main` by 260 commits with no commits missing from `main`; the old PR branch remained independently diverged (76 ahead / 43 behind). Do not merge either branch automatically.
+- Latest moderation code commit: `1c40ad0b304be365dcf2ab1d882fbe92e0364987`; Edge Function type-check run #114 passed. Latest PWA validation commit: `6146332b97f371d06e3dacdbbc99147930119b26`; 35 tests passed and production PWA build/secret scan passed in run #244. Android developer APK workflow run #72 also passed on the same code-validation commit.
+- At the latest code-validation commit, the branch was ahead of `main` by 262 commits with no commits missing from `main`; the old PR branch remained independently diverged (78 ahead / 43 behind). Do not merge either branch automatically.
 
 ## Next work
 
