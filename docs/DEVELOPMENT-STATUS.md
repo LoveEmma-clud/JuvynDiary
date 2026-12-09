@@ -2,7 +2,7 @@
 
 Updated: 2026-12-10 (UTC+8)
 Working branch: `feature/android-developer-test-apk`
-Pull request: [#2](https://github.com/LoveEmma-clud/JuvynDiary/pull/2) — open, draft, not merged; it still points to `feature/pwa-cross-platform-foundation`. The current working branch has diverged from the PR branch: it is 46 commits ahead and 41 behind `feature/pwa-cross-platform-foundation`; it is not included in PR #2. Do not merge or rebase automatically.
+Pull request: [#2](https://github.com/LoveEmma-clud/JuvynDiary/pull/2) — open, draft, not merged; it still points to `feature/pwa-cross-platform-foundation`. The current working branch has diverged from the PR branch: it is 49 commits ahead and 43 behind `feature/pwa-cross-platform-foundation`; it is not included in PR #2. Compared with `main`, this branch is 233 commits ahead and 0 behind. PR #2 still targets the older PWA branch. Do not merge or rebase automatically.
 
 ## Completed in recent development sessions
 
@@ -26,14 +26,14 @@ Pull request: [#2](https://github.com/LoveEmma-clud/JuvynDiary/pull/2) — open,
 
 ## Verified checks
 
-For the current implementation (PR code commit `3455b72a08f047551d98ae1cfca8f92f14d3ade2`; subsequent documentation-only updates do not change the tested code):
+For the Android developer-test branch head inspected on 2026-12-10 (`4ea83e538bf9697f5bf75564561f3bafedca5f6c`; latest Android workflow run #46):
 
-- `npm test`: 25 tests passed, 0 failed (GitHub Actions PWA run #233).
+- `npm test`: 25 tests passed, 0 failed in Android workflow run #46 before the focused CSS regression test was added. The next workflow run must confirm the expanded suite.
 - Production PWA build: passed; artifact uploaded (run #233).
 - Production bundle secret scan: passed (run #233).
 - Supabase backend SQL parser and PL/pgSQL function-body guard: passed (run #170).
 - Deno type-check for Edge Functions: passed (run #109).
-- Android developer test APK: build and upload passed (run #45). APK archive integrity verified; SHA-256: `ed9aa838946c8d90d6dc2e0f37c870200d0244c3caf8eca0c566555dca7700be`.
+- Android developer test APK: latest build and upload passed (run #46).
 
 The test suite contains source-contract checks; it does not replace live RLS integration tests. No browser/device test or production deployment has been performed.
 
@@ -55,6 +55,11 @@ The test suite contains source-contract checks; it does not replace live RLS int
 - Run two-account RLS and storage isolation tests before storing real private diaries.
 - Choose and approve hosting/domain, complete legal review, and test direct mainland-China access on multiple carriers. No network availability or speed guarantee has been made.
 - Test installability and behavior on real iPhone Safari and Android browsers.
+
+## Latest code review
+
+- Fixed a literal `\\n` sequence in `web/styles.css` that interrupted the comment-reply selector; added a regression test so it cannot silently recur. The new test will be validated by the next Android workflow run.
+- Current branch is ahead of `main` by 233 commits and has no commits missing from `main`; the old PR branch remains independently diverged (49 ahead / 43 behind). Do not merge either branch automatically.
 
 ## Next work
 
