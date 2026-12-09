@@ -212,7 +212,8 @@ test("comments are limited to public diaries; guests can read but only authentic
   assert.match(migration, /for insert to authenticated[\s\S]*?user_id = auth\.uid\(\)[\s\S]*?d\.visibility = 'public'/);
   assert.match(migration, /user_id = auth\.uid\(\)[\s\S]*?d\.user_id = auth\.uid\(\)/);
   assert.match(migration, /new\.user_id <> auth\.uid\(\)/);
-  assert.doesNotMatch(migration, /security definer/i, "comment author trigger must not bypass RLS");
+  assert.match(migration, /security definer/i, "comment author trigger must run with controlled profile lookup access");
+  assert.match(migration, /set search_path = ''/i, "comment author trigger must pin its search path");
   assert.match(app, /client\.from\("diary_comments"\)\.insert/);
   assert.match(app, /localComments\.push/);
   assert.match(app, /if \(!currentUser \|\| isGuest\)/);
