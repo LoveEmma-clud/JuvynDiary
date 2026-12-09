@@ -1,15 +1,8 @@
-import { createClient } from "@supabase/supabase-js";
+import { client, configured } from "./supabase-client.js";
 
 (() => {
   "use strict";
-  const url = import.meta.env.VITE_SUPABASE_URL || "";
-  const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || "";
-  const configured = /^https:\/\//.test(url) && anonKey.length > 20 && !/YOUR[-_]/i.test(url + anonKey);
-  if (!configured) return;
-
-  const client = createClient(url, anonKey, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-  });
+  if (!configured || !client) return;
   let currentUser = null;
   const attached = new WeakSet();
 
