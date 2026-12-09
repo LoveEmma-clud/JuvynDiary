@@ -2,7 +2,7 @@
 
 Updated: 2026-12-09 (UTC+8)
 Working branch: `feature/pwa-cross-platform-foundation`
-Latest application code commit: `67e0a294790c534ff14d565226471a8b8a1d140b`
+Latest application code commit: `82affe9cbc642b146699cf34c9adf363fd59a2e7`
 Pull request: [#2](https://github.com/LoveEmma-clud/JuvynDiary/pull/2) — open, draft, not merged.
 
 ## Completed in recent development sessions
@@ -12,26 +12,33 @@ Pull request: [#2](https://github.com/LoveEmma-clud/JuvynDiary/pull/2) — open,
 - Removed the obsolete email-OTP code-change approval implementation from the feature branch, including its Edge Function, approval page, migration, bootstrap instructions, and workflow configuration.
 - Removed the obsolete email-OTP approval-request and validation workflows, bootstrap guide, Edge Function, migration, and configuration from both `main` and the feature branch after the owner cancelled the email-OTP code-change gate. No OTP-related source files remain in either branch.
 - Changed the APK workflow to manual dispatch only. It will not automatically build APK artifacts on every push; APK generation can be explicitly started when release testing is appropriate.
-- Added Node's built-in test runner and 17 privacy, access-control, PWA, and cleanup contract tests under `web/tests/`.
+- Added Node's built-in test runner and 20 privacy, access-control, PWA, and cleanup contract tests under `web/tests/`.
 - Added the tests to the PWA build workflow and documented `npm test`.
 - Added a production-bundle secret scanner that rejects server-secret environment names and Supabase service-role JWTs; it runs automatically after every PWA production build.
 - Lazy-loaded QR generation and camera-scanning libraries. The initial JavaScript bundle is about 254 KB (gzip about 68 KB); QR scanning and QR generation load separately.
 - Fixed diary-photo cleanup when an upload or diary write fails. Cleanup failures are now non-blocking and logged for diagnosis; diary deletion reports if photo cleanup could not complete. Temporary preview object URLs are revoked when previews are cleared.
 - Corrected the PWA manifest paths for Vite's hashed manifest asset and removed a duplicate stale public manifest.
 - Added iOS home-screen metadata and updated the service worker to cache only static, same-origin GET assets. It does not cache API calls, POSTs, or cross-origin responses.
-- Added regression checks for registration consent, masked login-failure auditing, guest restrictions, self-report prevention, duplicate reports, friend-request transition rules, and audited admin report actions.
+- Added regression checks for registration consent, masked login-failure auditing, guest restrictions, self-report prevention, duplicate reports, friend-request transition rules, audited admin report actions, RLS enablement on every public application table, private feedback storage, and the complete inventory of SECURITY DEFINER functions. The SQL-function audit recognizes both `$` and tagged dollar-quote bodies.
 
 ## Verified checks
 
-For code commit `cd5f53bfd38ac15639a3dbd22a7ffbeeb7b50072`:
+For application commit `82affe9cbc642b146699cf34c9adf363fd59a2e7`:
 
-- `npm test`: 17 tests passed, 0 failed.
+- `npm test`: 20 tests passed, 0 failed.
 - `npm run build`: passed; production PWA artifact uploaded by GitHub Actions.
-- Production bundle secret scan: passed on the latest PWA workflow run.
-- Supabase SQL parser and PL/pgSQL/feedback-privacy regression checks: passed.
+- Production bundle secret scan: passed.
+- Supabase backend SQL validation: passed.
 - Deno type-check of both Edge Functions: passed.
 
-The subsequent merge commits synchronize the feature branch with the OTP removals and manual-only APK workflow from `main`. The PWA, SQL, and Edge Function checks passed on the immediately preceding synchronized code commit; the newest merge commit contains no application logic changes. No live Supabase integration test, browser/device test, or deployment has been performed. The test suite contains source-contract checks; it does not replace live RLS testing.
+The test suite contains source-contract checks; it does not replace live RLS integration tests. No browser/device test or production deployment has been performed.
+
+## Live Supabase project inspection (read-only, 2026-12-09)
+
+- The connected project currently exposes only the obsolete empty table `public.code_change_otp_challenges` in the `public` schema; it contains 0 rows.
+- The database migration history currently contains only one entry, `revoke_public_execute_rls_auto_enable`. The JuvynDiary application schema and feature migrations have not been applied to this project.
+- Supabase advisors report an informational RLS-enabled/no-policy finding and an unused index for the obsolete OTP table.
+- No live database changes were made during this inspection. Do not drop the obsolete table or apply the application schema/migrations without the owner's explicit authorization.
 
 ## Outstanding release gates
 
