@@ -11,7 +11,7 @@ Pull request: [#2](https://github.com/LoveEmma-clud/JuvynDiary/pull/2) — open,
 - Removed the obsolete email-OTP code-change approval implementation from the feature branch, including its Edge Function, approval page, migration, bootstrap instructions, and workflow configuration.
 - Removed the obsolete email-OTP approval-request and validation workflows, bootstrap guide, Edge Function, migration, and configuration from both `main` and the feature branch after the owner cancelled the email-OTP code-change gate. No OTP-related source files remain in either branch.
 - The dedicated Android developer-test APK workflow runs on pushes to `feature/android-developer-test-apk` and can also be started manually. It enables the local-only preview flag only for this test APK; production PWA builds retain authentication.
-- Added Node's built-in test runner and 20 privacy, access-control, PWA, and cleanup contract tests under `web/tests/`.
+- Added Node's built-in test runner and 25 privacy, access-control, PWA, and cleanup contract tests under `web/tests/`.
 - Added the tests to the PWA build workflow and documented `npm test`. The current suite contains 25 source-contract tests.
 - Added a production-bundle secret scanner that rejects server-secret environment names and Supabase service-role JWTs; it runs automatically after every PWA production build.
 - Lazy-loaded QR generation and camera-scanning libraries. The initial JavaScript bundle is about 254 KB (gzip about 68 KB); QR scanning and QR generation load separately.
@@ -26,13 +26,14 @@ Pull request: [#2](https://github.com/LoveEmma-clud/JuvynDiary/pull/2) — open,
 
 ## Verified checks
 
-For application commit `82affe9cbc642b146699cf34c9adf363fd59a2e7`:
+For the current implementation (PR code commit `3455b72a08f047551d98ae1cfca8f92f14d3ade2`; subsequent documentation-only updates do not change the tested code):
 
-- `npm test`: 20 tests passed, 0 failed.
-- `npm run build`: passed; production PWA artifact uploaded by GitHub Actions.
-- Production bundle secret scan: passed.
-- Supabase backend SQL validation: passed.
-- Deno type-check of both Edge Functions: passed (GitHub Actions pull-request run for commit `671d458d82aded7dcfa27ee40e9dda6b8cb4404d`).
+- `npm test`: 25 tests passed, 0 failed (GitHub Actions PWA run #233).
+- Production PWA build: passed; artifact uploaded (run #233).
+- Production bundle secret scan: passed (run #233).
+- Supabase backend SQL parser and PL/pgSQL function-body guard: passed (run #170).
+- Deno type-check for Edge Functions: passed (run #109).
+- Android developer test APK: build and upload passed (run #45). APK archive integrity verified; SHA-256: `ed9aa838946c8d90d6dc2e0f37c870200d0244c3caf8eca0c566555dca7700be`.
 
 The test suite contains source-contract checks; it does not replace live RLS integration tests. No browser/device test or production deployment has been performed.
 
