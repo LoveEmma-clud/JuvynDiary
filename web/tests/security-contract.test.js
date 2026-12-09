@@ -136,7 +136,7 @@ test("every SECURITY DEFINER function pins search_path and revokes default publi
   const privileged = functions.filter(([, , , header]) => /security definer/i.test(header));
 
   assert.equal(functions.length, 11, "expected to inspect every SQL function definition");
-  assert.equal(privileged.length, 7, "expected all seven SECURITY DEFINER functions to be audited");
+  assert.equal(privileged.length, 9, "expected all nine SECURITY DEFINER functions to be audited");
   for (const [, name, , header] of privileged) {
     assert.match(header, /set search_path\s*=\s*''/i, name + " must pin an empty search_path");
     assert.match(
