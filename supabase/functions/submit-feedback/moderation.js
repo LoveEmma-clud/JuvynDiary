@@ -147,7 +147,7 @@ export async function runAiModeration(content, options = {}) {
         checked_at: new Date().toISOString()
       };
       if (decision.decision === "reject") return { status: "rejected", result };
-      if (decision.decision === "allow" && decision.confidence >= 0.85) {
+      if (decision.decision === "allow" && decision.confidence >= 0.85 && decision.categories.length === 0) {
         return { status: "approved", result };
       }
       // An uncertain or low-confidence result is not an approval; try another provider.
