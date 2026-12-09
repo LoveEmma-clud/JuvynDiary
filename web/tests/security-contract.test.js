@@ -171,3 +171,13 @@ test("feedback records are inaccessible to browser roles and use private photo s
 test("private diary photo preview links remain valid for a practical reading session", () => {
   assert.match(app, /createSignedUrl\(path, 3600\)/);
 });
+
+test("developer preview bypass is build-flagged and supports local diary CRUD without Supabase", () => {
+  assert.match(app, /import\.meta\.env\.VITE_DEVELOPER_PREVIEW === "true"/);
+  assert.match(app, /if \(developerPreview\) \{[\s\S]*?openApp\(false\)/);
+  assert.match(app, /localStorage\.getItem\(LOCAL_DIARIES_KEY\)/);
+  assert.match(app, /localStorage\.setItem\(LOCAL_DIARIES_KEY/);
+  assert.match(app, /if \(developerPreview\) \{[\s\S]*?localDiaries\.filter\(item => item\.id !== entry\.id\)/);
+  assert.match(app, /本地测试日记已保存/);
+  assert.match(w, /VITE_DEVELOPER_PREVIEW: "true"/);
+});
