@@ -39,11 +39,6 @@ for each row execute function public.guard_friend_request_transition();
 revoke all on function public.guard_friend_request_transition() from public, anon, authenticated;
 
 
--- Prevent duplicate pending requests in either direction, including concurrent attempts.
-create unique index if not exists friend_requests_pending_unordered_pair_idx
-  on public.friend_requests(least(sender_id, receiver_id), greatest(sender_id, receiver_id))
-  where status = 'pending';
-
 create or replace function public.send_friend_request_by_identity(p_identity text)
 returns uuid
 language plpgsql
@@ -92,5 +87,6 @@ exception when unique_violation then
 end;
 $send_friend_request$;
 
+revoke insert on public.friend_requests from public, anon, authenticated;
 revoke all on function public.send_friend_request_by_identity(text) from public, anon;
 grant execute on function public.send_friend_request_by_identity(text) to authenticated;
