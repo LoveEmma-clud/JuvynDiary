@@ -261,6 +261,8 @@ test("AI moderation uses a configurable free-only provider pool and fails closed
   assert.match(moderationModule, /entry\.freeOnly !== true/);
   assert.match(moderationModule, /anthropic-messages/);
   assert.match(moderationModule, /gemini-generate-content/);
+  assert.match(moderationModule, /sexual_content/);
+  assert.match(moderationModule, /pornography or explicit sexual content/);
   assert.match(moderationModule, /AI_MODERATION_PROVIDERS/);
   assert.match(moderationModule, /AI_MODERATION_KEY_/);
   assert.match(moderationModule, /endpoint\.protocol !== "https:"/);
@@ -428,3 +430,29 @@ test("AI moderation does not let a later provider override a prior safety signal
   assert.equal(calls, 2);
 });
 
+
+
+test("AI moderation sends only the user-submitted feedback text to providers", async () => {
+  let submittedText;
+  const outcome = await runAiModeration("Only this feedback body", {
+    envReader: (name) => ({
+      AI_MODERATION_PROVIDERS: JSON.stringify([{
+        id: "privacy-check",
+        endpoint: "https://one.example/v1/chat/completions",
+        model: "free-model",
+        apiKeyEnv: "AI_MODERATION_KEY_PRIVACY",
+        freeOnly: true
+      }]),
+      AI_MODERATION_KEY_PRIVACY: "key"
+    })[name],
+    fetcher: async (_url, options) => {
+      const body = JSON.parse(options.body);
+      submittedText = JSON.parse(body.messages[1].content);
+      return new Response(JSON.stringify({
+        choices: [{ message: { content: JSON.stringify({ decision: "allow", confidence: 0.95, categories: [] }) } }]
+      }), { status: 200 });
+    }
+  });
+  assert.equal(outcome.status, "approved");
+  assert.deepEqual(submittedText, { feedback: "Only this feedback body" });
+});
