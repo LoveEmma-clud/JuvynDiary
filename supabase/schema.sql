@@ -170,6 +170,9 @@ create table if not exists public.friend_requests (
 );
 create unique index if not exists friend_requests_pending_pair_idx
   on public.friend_requests(sender_id, receiver_id) where status = 'pending';
+create unique index if not exists friend_requests_pending_unordered_pair_idx
+  on public.friend_requests(least(sender_id, receiver_id), greatest(sender_id, receiver_id))
+  where status = 'pending';
 
 create table if not exists public.friendships (
   user_low uuid not null references auth.users(id) on delete cascade,
@@ -385,6 +388,28 @@ begin
   limit 1;
   if target_id is null then raise exception 'User not found'; end if;
   if target_id = auth.uid() then raise exception 'Cannot add yourself'; end if;
+
+  -- Serialize both directions of the same pair so simultaneous requests cannot race.
+  perform pg_advisory_xact_lock(hashtextextended(
+    'friend-request:' || least(auth.uid(), target_id)::text || ':' ||
+    greatest(auth.uid(), target_id)::text, 0
+  ));
+  if exists (
+    select 1 from public.friendships f
+    where f.user_low = least(auth.uid(), target_id)
+      and f.user_high = greatest(auth.uid(), target_id)
+  ) then
+    raise exception 'Users are already friends';
+  end if;
+  if exists (
+    select 1 from public.friend_requests fr
+    where fr.status = 'pending'
+      and ((fr.sender_id = auth.uid() and fr.receiver_id = target_id)
+        or (fr.sender_id = target_id and fr.receiver_id = auth.uid()))
+  ) then
+    raise exception 'A pending request already exists';
+  end if;
+
   insert into public.friend_requests(sender_id, receiver_id)
   values (auth.uid(), target_id)
   returning id into request_id;
