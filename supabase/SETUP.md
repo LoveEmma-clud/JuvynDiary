@@ -9,7 +9,7 @@ This project uses Supabase for authentication, database access, and private phot
 - Account creation, email/password sign-in, public diary reading, private diary CRUD, and photo upload are wired in the client. The registration screen also exposes a resend-confirmation action; it calls Supabase Auth `resend({ type: "signup", email })` and does not bypass email confirmation.
 - WeChat and QQ sign-in are placeholders until OAuth applications and callback URLs are configured.
 - The administrator panel is role-gated by a server-side RPC. It can read security events and public-content reports, update report status through an audited RPC, and read its own action log. It has no policy for private diaries.
-- The feedback screen calls the `submit-feedback` Edge Function. It checks the authenticated user, atomically reserves one of at most five daily submissions per account, runs AI moderation, and sends approved feedback through Resend. Rejected and moderation-failed attempts remain recorded and count toward the daily limit. If moderation is unavailable or any required secret is missing, it fails closed and sends no email.
+- The feedback screen calls the `submit-feedback` Edge Function. It checks the authenticated user, atomically reserves one of at most five daily submissions per account, tries a configurable pool of up to five explicitly free-tier AI providers, and sends approved feedback through Resend. The pool uses the OpenAI-compatible Chat Completions protocol, so additional compatible providers can be added without changing application code. Rejected and moderation-failed attempts remain recorded and count toward the daily limit. If no provider can return a high-confidence approval, it fails closed and sends no email.
 - No production credentials are stored in this repository.
 
 ## Setup sequence
@@ -29,12 +29,25 @@ This project uses Supabase for authentication, database access, and private phot
 11. The Supabase function settings in `config.toml` disable JWT verification only for the failed-login audit endpoint; feedback submission continues to require a valid JWT.
 12. Deploy the failed-login audit function (it records only a masked email identifier, never a password or token):
    `supabase functions deploy record-login-failure`
-13. Deploy the feedback Edge Function only after explicitly approving the AI moderation API usage and confirming the expected cost:
-   ```sh
-   supabase functions deploy submit-feedback
-   supabase secrets set OPENAI_API_KEY=... RESEND_API_KEY=... RESEND_FROM_EMAIL=... FEEDBACK_TO_EMAIL=...
-   ```
-   Also verify the current OpenAI API pricing and the Resend free-tier limits before enabling it. Do not configure an API key that could create unapproved charges.
+13. Configure the AI moderation provider pool and deploy the feedback Edge Function:
+   - Set `AI_MODERATION_PROVIDERS` to a JSON array of at most five provider objects. Each object must contain `id`, `endpoint` (full HTTPS OpenAI-compatible `/chat/completions` URL), `model`, `apiKeyEnv` (an environment-variable name beginning with `AI_MODERATION_KEY_`), and `freeOnly: true`.
+   - Store each provider key separately in Supabase Edge Function secrets, using the exact `apiKeyEnv` name. Example names: `AI_MODERATION_KEY_DOUBAO`, `AI_MODERATION_KEY_DEEPSEEK`, `AI_MODERATION_KEY_GEMINI`, `AI_MODERATION_KEY_GROQ`, or any future compatible provider.
+   - Example configuration shape (replace the example endpoints and model IDs with the provider's current official OpenAI-compatible endpoint and model):
+     ```json
+     [
+       {"id":"doubao","endpoint":"https://PROVIDER-HOST/v1/chat/completions","model":"YOUR_FREE_MODEL","apiKeyEnv":"AI_MODERATION_KEY_DOUBAO","freeOnly":true},
+       {"id":"deepseek","endpoint":"https://PROVIDER-HOST/v1/chat/completions","model":"YOUR_FREE_MODEL","apiKeyEnv":"AI_MODERATION_KEY_DEEPSEEK","freeOnly":true}
+     ]
+     ```
+   - Configure only services/models whose free tier has a hard stop or whose billing is disabled with no paid fallback. The `freeOnly` flag is an owner configuration assertion, not a way to detect a provider's billing plan or guarantee that a vendor will never charge after its quota; verify the vendor's current quota, billing switch, and terms before adding it.
+   - The router tries configured providers in order, skips missing keys, falls through on timeout, rate limits, malformed responses, or uncertain/low-confidence decisions, and accepts only an explicit allow with confidence at least 0.85. A rejection stops the chain. If every provider is unavailable or uncertain, the function fails closed and does not send an email. Each provider call has an 8-second timeout; at most five providers are attempted.
+   - The moderation request contains only the feedback text. It does not send the user's email, account ID, private diaries, passwords, or access tokens to an AI provider.
+   - Keep Resend on the approved free plan initially. Configure the delivery secrets and deploy:
+     ```sh
+     supabase secrets set AI_MODERATION_PROVIDERS='[...]' AI_MODERATION_KEY_DOUBAO=... AI_MODERATION_KEY_DEEPSEEK=... RESEND_API_KEY=... RESEND_FROM_EMAIL=... FEEDBACK_TO_EMAIL=...
+     supabase functions deploy submit-feedback
+     ```
+   - Never add a paid-only provider or enable paid fallback without the owner's explicit approval.
 14. Build the web app from `web/` with `npm install` and `npm run build`.
 15. Before storing real diaries, verify row-level security with at least two independent user accounts:
    - User A can read and edit A's private diary.
@@ -53,6 +66,6 @@ The database trigger creates a unique user code from the database registration d
 - A successful build does not mean the service is ready for public launch.
 - Verify the exact legal requirements for the real operator, user-generated-content community, and each intended user region before deployment.
 - A foreign server does not guarantee fast or uninterrupted access from mainland China. Test direct access on multiple mainland carriers; do not use evasion or circumvention techniques.
-- Configure and test AI feedback moderation before enabling feedback delivery. If moderation is unavailable or errors, fail closed: do not send the feedback email.
+- Configure and test at least one free-tier AI feedback moderation provider before enabling feedback delivery. The router supports up to five OpenAI-compatible providers; if all are unavailable, rate-limited, uncertain, or missing keys, fail closed and do not send the feedback email. The `freeOnly` flag does not enforce vendor billing, so verify free-tier hard-stop settings and never enable paid fallback without explicit approval.
 - Configure Resend only with the free plan initially. Do not subscribe or exceed the previously approved budget without explicit consent.
 - Do not store real private diary content until the two-account isolation tests pass.
