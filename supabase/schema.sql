@@ -170,9 +170,6 @@ create table if not exists public.friend_requests (
 );
 create unique index if not exists friend_requests_pending_pair_idx
   on public.friend_requests(sender_id, receiver_id) where status = 'pending';
-create unique index if not exists friend_requests_pending_unordered_pair_idx
-  on public.friend_requests(least(sender_id, receiver_id), greatest(sender_id, receiver_id))
-  where status = 'pending';
 
 create table if not exists public.friendships (
   user_low uuid not null references auth.users(id) on delete cascade,
@@ -490,7 +487,8 @@ grant select on public.user_profiles to authenticated;
 grant select on public.public_profile_names to anon, authenticated;
 grant select on public.diaries to anon, authenticated;
 grant insert, update, delete on public.diaries to authenticated;
-grant select, insert, update on public.friend_requests to authenticated;
+grant select, update on public.friend_requests to authenticated;
+revoke insert on public.friend_requests from public, anon, authenticated;
 grant select on public.friendships to authenticated;
 grant select on public.admin_users to authenticated;
 grant select on public.login_security_events to authenticated;
