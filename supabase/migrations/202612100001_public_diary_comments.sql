@@ -16,6 +16,7 @@ create index if not exists diary_comments_parent_created_idx
 
 alter table public.diary_comments enable row level security;
 revoke all on public.diary_comments from public, anon, authenticated;
+grant select on public.diary_comments to anon, authenticated;
 
 drop policy if exists "read comments on public diaries" on public.diary_comments;
 create policy "read comments on public diaries" on public.diary_comments
@@ -37,10 +38,29 @@ with check (
 );
 
 drop policy if exists "authors soft delete own comments" on public.diary_comments;
-create policy "authors soft delete own comments" on public.diary_comments
+drop policy if exists "authors or diary owners soft delete comments" on public.diary_comments;
+create policy "authors or diary owners soft delete comments" on public.diary_comments
 for update to authenticated
-using (user_id = auth.uid() and deleted_at is null)
-with check (user_id = auth.uid() and deleted_at is not null);
+using (
+  deleted_at is null
+  and (
+    user_id = auth.uid()
+    or exists (
+      select 1 from public.diaries d
+      where d.id = diary_id and d.user_id = auth.uid()
+    )
+  )
+)
+with check (
+  deleted_at is not null
+  and (
+    user_id = auth.uid()
+    or exists (
+      select 1 from public.diaries d
+      where d.id = diary_id and d.user_id = auth.uid()
+    )
+  )
+);
 
 grant insert on public.diary_comments to authenticated;
 grant update (deleted_at) on public.diary_comments to authenticated;
@@ -114,15 +134,16 @@ revoke all on function public.guard_diary_comment_write() from public, anon, aut
 -- The view deliberately omits account UUIDs and returns only comments attached
 -- to public diaries. Deleted comments retain their position without their text.
 create or replace view public.public_diary_comments
-with (security_barrier = true)
+with (security_barrier = true, security_invoker = true)
 as
 select c.id, c.diary_id, c.parent_comment_id,
        case when c.deleted_at is null then c.content else '该评论已删除' end as content,
        c.created_at, (c.user_id = auth.uid()) as is_mine,
+       (c.user_id = auth.uid() or d.user_id = auth.uid()) as can_delete,
        coalesce(p.display_name, 'Juvyn 用户') as author_name
 from public.diary_comments c
 join public.diaries d on d.id = c.diary_id
-left join public.user_profiles p on p.user_id = c.user_id
+left join public.public_profile_names p on p.user_id = c.user_id
 where d.visibility = 'public';
 
 grant select on public.public_diary_comments to anon, authenticated;
