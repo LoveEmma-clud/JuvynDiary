@@ -26,6 +26,7 @@ function parseProviders(raw) {
     const id = typeof entry.id === "string" ? entry.id.trim() : "";
     const model = typeof entry.model === "string" ? entry.model.trim() : "";
     const apiKeyEnv = typeof entry.apiKeyEnv === "string" ? entry.apiKeyEnv.trim() : "";
+    const protocol = typeof entry.protocol === "string" ? entry.protocol : "openai-chat";
     let endpoint;
     try {
       endpoint = new URL(entry.endpoint);
@@ -38,13 +39,24 @@ function parseProviders(raw) {
         endpoint.protocol !== "https:" ||
         endpoint.username || endpoint.password ||
         endpoint.search || endpoint.hash ||
-        !endpoint.pathname.endsWith("/chat/completions")) return [];
-    return [{ id, model, apiKeyEnv, endpoint: endpoint.toString() }];
+        !["openai-chat", "anthropic-messages", "gemini-generate-content"].includes(protocol)) return [];
+    if (protocol === "openai-chat" && !endpoint.pathname.endsWith("/chat/completions")) return [];
+    if (protocol === "anthropic-messages" && !endpoint.pathname.endsWith("/v1/messages")) return [];
+    if (protocol === "gemini-generate-content" &&
+        (!endpoint.pathname.includes("/models/") || !endpoint.pathname.endsWith(":generateContent"))) return [];
+    return [{ id, model, apiKeyEnv, protocol, endpoint: endpoint.toString() }];
   });
 }
 
-function parseModelDecision(body) {
-  const raw = body?.choices?.[0]?.message?.content;
+function parseModelDecision(body, protocol) {
+  let raw;
+  if (protocol === "anthropic-messages") {
+    raw = body?.content?.find((part) => part?.type === "text")?.text;
+  } else if (protocol === "gemini-generate-content") {
+    raw = body?.candidates?.[0]?.content?.parts?.map((part) => part?.text || "").join("");
+  } else {
+    raw = body?.choices?.[0]?.message?.content;
+  }
   if (typeof raw !== "string" || raw.length > 8000) throw new Error("invalid model output");
   const cleaned = raw.trim().replace(/^\x60{3}(?:json)?\s*/i, "").replace(/\s*\x60{3}$/i, "");
   const parsed = JSON.parse(cleaned);
@@ -82,27 +94,49 @@ export async function runAiModeration(content, options = {}) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 8000);
     try {
-      const response = await fetcher(provider.endpoint, {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${apiKey}`,
-          "Content-Type": "application/json"
-        },
-        signal: controller.signal,
-        body: JSON.stringify({
+      const userContent = JSON.stringify({ feedback: content });
+      let headers = { "Content-Type": "application/json" };
+      let requestBody;
+
+      if (provider.protocol === "anthropic-messages") {
+        headers = { ...headers, "x-api-key": apiKey, "anthropic-version": "2023-06-01" };
+        requestBody = {
+          model: provider.model,
+          max_tokens: 180,
+          temperature: 0,
+          system: MODERATION_PROMPT,
+          messages: [{ role: "user", content: userContent }]
+        };
+      } else if (provider.protocol === "gemini-generate-content") {
+        headers = { ...headers, "x-goog-api-key": apiKey };
+        requestBody = {
+          systemInstruction: { parts: [{ text: MODERATION_PROMPT }] },
+          contents: [{ role: "user", parts: [{ text: userContent }] }],
+          generationConfig: { temperature: 0, maxOutputTokens: 180, responseMimeType: "application/json" }
+        };
+      } else {
+        headers = { ...headers, "Authorization": `Bearer ${apiKey}` };
+        requestBody = {
           model: provider.model,
           temperature: 0,
           max_tokens: 180,
           messages: [
             { role: "system", content: MODERATION_PROMPT },
-            { role: "user", content: JSON.stringify({ feedback: content }) }
+            { role: "user", content: userContent }
           ]
-        })
+        };
+      }
+
+      const response = await fetcher(provider.endpoint, {
+        method: "POST",
+        headers,
+        signal: controller.signal,
+        body: JSON.stringify(requestBody)
       });
       if (!response.ok) continue;
       const responseText = await response.text();
       if (responseText.length > 32000) continue;
-      const decision = parseModelDecision(JSON.parse(responseText));
+      const decision = parseModelDecision(JSON.parse(responseText), provider.protocol);
       const result = {
         provider: provider.id,
         model: provider.model,
