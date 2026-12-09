@@ -50,6 +50,7 @@ test("browser bundle never contains the Supabase service-role secret", () => {
 
 test("public square is backed by a view that filters private diaries", () => {
   assert.match(schema, /create or replace view public\.public_diaries[\s\S]*?where d\.visibility = 'public'/);
+  assert.match(schema, /security_invoker\s*=\s*true/i, "public_diaries must enforce caller privileges and underlying RLS");
   assert.match(app, /from\("public_diaries"\)/);
 });
 
