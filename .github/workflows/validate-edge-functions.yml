@@ -2,7 +2,7 @@ name: Validate JuvynDiary Edge Functions
 
 on:
   push:
-    branches: ["main", "feature/pwa-cross-platform-foundation"]
+    branches: ["main", "feature/pwa-cross-platform-foundation", "feature/android-developer-test-apk"]
     paths:
       - "supabase/functions/**"
       - "supabase/config.toml"
