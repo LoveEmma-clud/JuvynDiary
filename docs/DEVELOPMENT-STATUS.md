@@ -2,100 +2,71 @@
 
 Updated: 2026-12-10 (UTC+8)
 Working branch: `feature/android-developer-test-apk`
-Pull request: [#2](https://github.com/LoveEmma-clud/JuvynDiary/pull/2) — open, draft, not merged; it still points to `feature/pwa-cross-platform-foundation`. At the latest code-validation commit, the working branch was 90 commits ahead and 43 behind `feature/pwa-cross-platform-foundation`; it is not included in PR #2. Compared with `main`, that code-validation commit was 250 commits ahead and 0 behind. PR #2 still targets the older PWA branch. Do not merge or rebase automatically.
+Latest checked branch head: `4dd8da99607ec1ccc777804e24d904e2c1f0aeab`
 
-## Completed in recent development sessions
+## Branch and pull request
 
-- Repaired the malformed `record_login_failure` PL/pgSQL function in `supabase/schema.sql`, including masked-email validation, transaction locking, and per-identifier hourly rate limiting.
-- Added migration `202612090002_repair_login_failure_function.sql` so an existing database can receive the same repair after the initial schema.
-- Removed the obsolete email-OTP code-change approval implementation from the feature branch, including its Edge Function, approval page, migration, bootstrap instructions, and workflow configuration.
-- Removed the obsolete email-OTP approval-request and validation workflows, bootstrap guide, Edge Function, migration, and configuration from both `main` and the feature branch after the owner cancelled the email-OTP code-change gate. No OTP-related source files remain in either branch.
-- The dedicated Android developer-test APK workflow runs on pushes to `feature/android-developer-test-apk` and can also be started manually. It enables the local-only preview flag only for this test APK; production PWA builds retain authentication.
-- Added Node's built-in test runner and 37 privacy, access-control, PWA, UI-regression, cleanup, and AI-provider contract tests under `web/tests/`.
-- Added the tests to the PWA build workflow and documented `npm test`. The current suite contains 29 existing source-contract tests plus 8 mocked AI-provider tests (37 total).
-- Added a production-bundle secret scanner that rejects server-secret environment names and Supabase service-role JWTs; it runs automatically after every PWA production build.
-- Lazy-loaded QR generation and camera-scanning libraries. The initial JavaScript bundle is about 254 KB (gzip about 68 KB); QR scanning and QR generation load separately.
-- Fixed diary-photo cleanup when an upload or diary write fails. Cleanup failures are now non-blocking and logged for diagnosis; diary deletion reports if photo cleanup could not complete. Temporary preview object URLs are revoked when previews are cleared.
-- Corrected the PWA manifest paths for Vite's hashed manifest asset and removed a duplicate stale public manifest.
-- Added iOS home-screen metadata and updated the service worker to cache only static, same-origin GET assets. It does not cache API calls, POSTs, or cross-origin responses.
-- Added Android WebView system-bar/display-cutout insets and iPhone PWA safe-area/dynamic viewport handling to prevent content being covered by the status bar or home indicator.
-- Added a developer-only preview mode for the Android test APK: it opens directly into the app without login, stores test diaries and comments locally, and does not bypass authentication in production builds.
-- Added public diary comments with local preview storage and server-backed comments, top-level replies, soft deletion, and a per-user limit of 10 comments per minute. Comment authors and diary owners can delete comments; guests can read but cannot post. The public comments view uses caller privileges and exposes only public diary comments and public display names.
-- Hardened the public diary feed design: the public view uses `security_invoker`; public display names are projected into a separate table containing no user codes or QR tokens, so the feed does not need broad access to private profile fields.
-- Added regression checks for registration consent, masked login-failure auditing, guest restrictions, self-report prevention, duplicate reports, friend-request transition rules, audited admin report actions, RLS enablement on every public application table, private feedback storage, and the complete inventory of SECURITY DEFINER functions. The SQL-function audit recognizes both `# JuvynDiary development status
+- PR [#2](https://github.com/LoveEmma-clud/JuvynDiary/pull/2) remains Draft and unmerged. It still targets the older `feature/pwa-cross-platform-foundation` branch, not the current Android developer-test branch.
+- Current branch is 91 commits ahead and 43 behind the old PWA branch; the histories have diverged. Do not merge or rebase automatically.
+- Current branch is 275 commits ahead of `main` and 0 behind it.
+- Resolve the PR/branch split only after reviewing the complete commit and file differences.
 
-Updated: 2026-12-10 (UTC+8)
-Working branch: `feature/android-developer-test-apk`
-Pull request: [#2](https://github.com/LoveEmma-clud/JuvynDiary/pull/2) — open, draft, not merged; it still points to `feature/pwa-cross-platform-foundation`. At the latest code-validation commit, the working branch was 76 commits ahead and 43 behind `feature/pwa-cross-platform-foundation`; it is not included in PR #2. Compared with `main`, that code-validation commit was 250 commits ahead and 0 behind. PR #2 still targets the older PWA branch. Do not merge or rebase automatically.
+## Implemented
 
-## Completed in recent development sessions
+- Android developer-test APK opens in local-only preview mode without login. It stores test diaries/comments locally and does not initialize or call Supabase. Production PWA builds retain normal authentication.
+- iPhone PWA safe-area and dynamic viewport support; Android WebView system-bar/display-cutout inset handling.
+- Registration, email/password login, resend-confirmation flow, public diary feed, private diary CRUD, photo upload, social/friend functions, QR identity, reports, admin review, feedback UI, and public comments/replies are implemented in source. Live environment verification remains outstanding.
+- Guest mode is read-only and limited to the public square; guests cannot publish, comment, use friend features, or submit feedback.
+- Public diary feed uses an invoker-security view and a separate public display-name projection. User codes and QR tokens are not included in the public profile projection.
+- Public comments support replies, soft deletion, and rate limiting. Guests can read but cannot post.
+- Friend requests are created through an authenticated server-side RPC; direct client inserts are revoked. The RPC serializes both directions of a user pair and rejects existing friendships or pending requests.
+- Admin functions are server-side role-checked and audited. Admin scope is limited to security events and public-content reports; no admin policy grants access to private diaries, passwords, or login tokens.
+- Feedback submissions are authenticated, limited to five per rolling 24 hours per account, stored in a table inaccessible to browser roles, and sent through Resend only after moderation approval.
+- Production PWA bundle scanning rejects server-secret environment names and Supabase service-role JWTs.
+- QR generation/scanning libraries are lazy-loaded. Initial JavaScript bundle is approximately 254 KB (about 68 KB gzip).
+- Photo upload failures clean up newly uploaded objects; temporary preview object URLs are revoked.
 
-- Repaired the malformed `record_login_failure` PL/pgSQL function in `supabase/schema.sql`, including masked-email validation, transaction locking, and per-identifier hourly rate limiting.
-- Added migration `202612090002_repair_login_failure_function.sql` so an existing database can receive the same repair after the initial schema.
-- Removed the obsolete email-OTP code-change approval implementation from the feature branch, including its Edge Function, approval page, migration, bootstrap instructions, and workflow configuration.
-- Removed the obsolete email-OTP approval-request and validation workflows, bootstrap guide, Edge Function, migration, and configuration from both `main` and the feature branch after the owner cancelled the email-OTP code-change gate. No OTP-related source files remain in either branch.
-- The dedicated Android developer-test APK workflow runs on pushes to `feature/android-developer-test-apk` and can also be started manually. It enables the local-only preview flag only for this test APK; production PWA builds retain authentication.
-- Added Node's built-in test runner and 35 privacy, access-control, PWA, UI-regression, cleanup, and AI-provider contract tests under `web/tests/`.
-- Added the tests to the PWA build workflow and documented `npm test`. The current suite contains 29 existing source-contract tests plus 6 mocked AI-provider tests (35 total).
-- Added a production-bundle secret scanner that rejects server-secret environment names and Supabase service-role JWTs; it runs automatically after every PWA production build.
-- Lazy-loaded QR generation and camera-scanning libraries. The initial JavaScript bundle is about 254 KB (gzip about 68 KB); QR scanning and QR generation load separately.
-- Fixed diary-photo cleanup when an upload or diary write fails. Cleanup failures are now non-blocking and logged for diagnosis; diary deletion reports if photo cleanup could not complete. Temporary preview object URLs are revoked when previews are cleared.
-- Corrected the PWA manifest paths for Vite's hashed manifest asset and removed a duplicate stale public manifest.
-- Added iOS home-screen metadata and updated the service worker to cache only static, same-origin GET assets. It does not cache API calls, POSTs, or cross-origin responses.
-- Added Android WebView system-bar/display-cutout insets and iPhone PWA safe-area/dynamic viewport handling to prevent content being covered by the status bar or home indicator.
-- Added a developer-only preview mode for the Android test APK: it opens directly into the app without login, stores test diaries and comments locally, and does not bypass authentication in production builds.
-- Added public diary comments with local preview storage and server-backed comments, top-level replies, soft deletion, and a per-user limit of 10 comments per minute. Comment authors and diary owners can delete comments; guests can read but cannot post. The public comments view uses caller privileges and exposes only public diary comments and public display names.
-- Hardened the public diary feed design: the public view uses `security_invoker`; public display names are projected into a separate table containing no user codes or QR tokens, so the feed does not need broad access to private profile fields.
- and tagged dollar-quote bodies.
-- Replaced the feedback moderation's single OpenAI dependency with a vendor-neutral provider router supporting OpenAI-compatible Chat Completions, Anthropic Messages, and Gemini generateContent. Any provider brand can be configured when it supports one of these protocols; a new adapter can be added for other protocols. The router supports up to five configured free-tier providers, failover, per-provider timeouts, strict JSON decision validation, and fail-closed behavior.
+## Multi-provider AI feedback moderation
 
-## Verified checks
+- Removed the single-vendor OpenAI dependency and added a configurable, vendor-neutral AI moderation router at `supabase/functions/submit-feedback/moderation.js`.
+- Supported API protocols: OpenAI-compatible Chat Completions, Anthropic Messages, and Gemini generateContent. Providers are not restricted by brand; a new server-side adapter can be added for other protocols.
+- Up to five configured free-tier providers are tried in order. Missing keys are skipped; timeout, rate limit, malformed output, and uncertain decisions fall through to the next provider.
+- A rejection stops the chain. A feedback message is approved only by an explicit allow decision with model-reported confidence of at least 0.85 and no flagged categories. A prior category signal cannot be overridden by a later provider. If no safe conclusion is reached, the function fails closed and sends no email.
+- Each provider request has an eight-second timeout. Provider keys stay in Supabase Edge Function secrets.
+- Only the feedback text is sent to an AI provider; the user's email, account ID, private diaries, password, and access tokens are not included.
+- The confidence value is self-reported by the model, not a calibrated probability or safety guarantee. Human reporting/review remains necessary.
+- The `freeOnly: true` setting is an owner configuration assertion; it cannot detect a provider's billing plan. Only configure providers with a verified free-tier hard stop or billing disabled. No paid fallback, automatic top-up, or unapproved subscription is allowed.
+- No AI provider credentials have been configured and no live AI API calls have been made.
 
-Latest AI-provider source validation is commit `2d61e9cf35c052c5a4d73e427f5382dbe95d0a61`; Edge Function Deno type-check passed in run #117 and backend SQL parsing passed in run #185. Latest test and production-PWA validation is commit `a817271ee4679eaff693b7d8f2c9de0058a13be4`, PWA workflow run #250.
+## Automated validation
 
-- `npm test`: 37 tests passed, 0 failed (PWA workflow run run #250).
-- Production PWA build: passed; artifact uploaded (run #250).
-- Production bundle secret scan: passed (run #250).
-- Supabase backend SQL parser and PL/pgSQL function-body guard: passed (run #185; no SQL source changed in the AI-provider work).
-- Deno type-check for both Edge Functions and all moderation adapters: passed (run #117).
-- Android developer test APK: run #87 is validating the expanded 37-test suite and current moderation implementation; run #72 previously passed with 35 tests.
+Latest AI-provider implementation commit: `2d61e9cf35c052c5a4d73e427f5382dbe95d0a61`.
+Latest test/PWA validation commit: `a817271ee4679eaff693b7d8f2c9de0058a13be4`.
 
-The test suite contains source-contract and mocked-provider tests; it does not replace live provider integration, live RLS integration, or device tests. No production deployment has been performed.
- 
-## Live Supabase project inspection (read-only, 2026-12-10)
+- PWA workflow run #250: 37 tests passed, 0 failed; production PWA build and bundle secret scan passed.
+- Edge Function Deno type-check run #117: passed for the feedback function and all moderation adapters.
+- Backend SQL validation run #185: passed. No database schema changes were made as part of the AI moderation work.
+- Android developer APK workflow run #87: in progress at the last check. Earlier APK run #72 passed with the 35-test suite.
+- Tests include source-contract checks and mocked provider responses. They do not replace live AI-provider integration, real RLS integration, or physical-device testing.
 
-- The connected project is healthy and runs PostgreSQL 17.12.
-- The initial JuvynDiary schema is not deployed: `public.public_diaries` and `public.diary_comments` do not exist. The public-profile projection and threaded-comments migration therefore remain source-only and have not changed remote data.
-- The obsolete empty table `public.code_change_otp_challenges` remains; do not drop it without explicit approval.
-- Supabase advisors report an informational RLS-enabled/no-policy finding and an unused index for the obsolete OTP table.
-- No live database changes were made during this inspection. Do not drop the obsolete table or apply the application schema/migrations without the owner's explicit authorization.
+## Supabase and release boundaries
 
-## Outstanding release gates
+Read-only inspection on 2026-12-10 found the connected Supabase project healthy (PostgreSQL 17.12), but the JuvynDiary application schema is not deployed: `public.public_diaries` and `public.diary_comments` do not exist. The comments migration and public profile projection remain source-only.
 
-- PR #2 remains draft and unmerged.
-- Supabase project URL and publishable/anon key must be configured for the web build. Never place the service-role key in browser code.
-- Configure and test Supabase email confirmation/SMTP; WeChat and QQ OAuth remain disabled placeholders.
-- Deploy Edge Functions and configure moderation/Resend secrets only after the owner approves the service configuration and any potential charges. Do not subscribe or deploy automatically.
-- Add the verified owner account UUID to `public.admin_users` manually after the first real account exists.
-- Run two-account RLS and storage isolation tests before storing real private diaries.
-- Choose and approve hosting/domain, complete legal review, and test direct mainland-China access on multiple carriers. No network availability or speed guarantee has been made.
-- Test installability and behavior on real iPhone Safari and Android browsers.
-
-## Latest code review
-
-- Fixed a literal `\\n` sequence in `web/styles.css` that interrupted the comment-reply selector; added a regression test so it cannot silently recur.
-- Added `feature/android-developer-test-apk` to the production PWA workflow triggers. This ensures the Android feature branch also receives a production-mode PWA build with the developer-preview bypass unset, separately from the local-preview APK build.
-- Added a regression test confirming the production workflow is branch-triggered and does not enable developer preview.
-- Developer preview no longer creates a Supabase client at all; report, admin-panel, and logout paths are also guarded so local test actions cannot reach the production backend.
-- Friend requests now go only through the authenticated server-side RPC; direct client inserts are revoked. The RPC serializes both directions of a user pair and rejects requests when the users are already friends or either direction already has a pending request.
-- Latest moderation code commit: `2d61e9cf35c052c5a4d73e427f5382dbe95d0a61`; Edge Function type-check run #117 and backend SQL validation run #185 passed. Latest PWA validation commit: `a817271ee4679eaff693b7d8f2c9de0058a13be4`; 37 tests passed and production PWA build/secret scan passed in run #250. Android developer APK workflow run #87 is in progress.
-- At the latest code-validation commit, the branch was ahead of `main` by 274 commits with no commits missing from `main`; the old PR branch remained independently diverged (90 ahead / 43 behind). Do not merge either branch automatically.
+- No live database schema changes have been made.
+- The obsolete empty `public.code_change_otp_challenges` table remains; do not drop it without explicit approval.
+- Do not apply schema/migrations, deploy Edge Functions, configure provider/Resend secrets, buy a domain/server, or enable paid services without the owner's explicit approval.
+- Browser code may contain only the Supabase URL and publishable/anon key. Never expose the service-role key.
+- SMTP/Resend, WeChat/QQ OAuth, owner admin UUID initialization, and actual AI-provider keys remain to be configured.
+- Two-account RLS and photo-storage isolation tests must pass before storing real private diaries.
+- Real iPhone Safari and Android browser tests, mainland-China multi-carrier direct-access tests, hosting/domain selection, and legal/privacy review remain release gates.
+- The foreign server location alone cannot guarantee stable or fast access from mainland China.
 
 ## Next work
 
-1. Configure one or more genuinely free AI-provider keys only after verifying each vendor's free-tier hard stop; test live failover after the owner supplies credentials.
-2. Add focused live RLS tests after schema deployment is explicitly approved.
-3. Continue reviewing private-diary, photo-storage, guest, and admin boundaries.
-4. Prepare safe, repeatable deployment and database-migration instructions without executing them.
-5. Resolve the PR/working-branch split before requesting review; do not merge automatically.
-6. After the required credentials/approvals are supplied, perform live integration tests and device tests.
+1. Finish the current Android APK workflow and record the latest artifact.
+2. Review and test the complete private-diary and Storage RLS boundary; do not deploy schema until explicitly approved.
+3. Verify candidate providers' current free quotas and billing hard-stop behavior, then configure keys only after the owner supplies/approves them.
+4. Test the feedback moderation chain against real provider APIs and Resend only after configuration approval.
+5. Resolve the old PR/current-branch divergence safely.
+6. Complete real-device, hosting, legal, and privacy release checks before public launch.
