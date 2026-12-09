@@ -2,17 +2,20 @@
 
 Updated: 2026-12-10 (UTC+8)
 Working branch: `feature/pwa-cross-platform-foundation`
-Latest application code commit: pending verification after the current comment and safe-area changes
+Latest feature branch commit: `dcec5cdc20673dc024cf3a77ec8a55b9a6336fbd`
 Pull request: [#2](https://github.com/LoveEmma-clud/JuvynDiary/pull/2) — open, draft, not merged.
 
-## Completed in recent development sessions\n\n- Added public-square comment UI for signed-in users, including replies and author-only soft deletion; guests can read comments but cannot post. Added a dedicated RLS-backed SQL migration with same-diary reply validation and per-user rate limiting.\n- Added iOS/Android safe-area padding to the authentication screen and main app shell so the top status-bar area is not covered on notched devices.
+## Completed in recent development sessions
+
+- Added public-square comment UI for signed-in users, including replies and author-only soft deletion; guests can read comments but cannot post. Added a dedicated RLS-backed SQL migration with same-diary reply validation and per-user rate limiting.
+- Added iOS/Android safe-area padding to the authentication screen and main app shell so the top status-bar area is not covered on notched devices.
 
 - Repaired the malformed `record_login_failure` PL/pgSQL function in `supabase/schema.sql`, including masked-email validation, transaction locking, and per-identifier hourly rate limiting.
 - Added migration `202612090002_repair_login_failure_function.sql` so an existing database can receive the same repair after the initial schema.
 - Removed the obsolete email-OTP code-change approval implementation from the feature branch, including its Edge Function, approval page, migration, bootstrap instructions, and workflow configuration.
 - Removed the obsolete email-OTP approval-request and validation workflows, bootstrap guide, Edge Function, migration, and configuration from both `main` and the feature branch after the owner cancelled the email-OTP code-change gate. No OTP-related source files remain in either branch.
 - Changed the APK workflow to manual dispatch only. It will not automatically build APK artifacts on every push; APK generation can be explicitly started when release testing is appropriate.
-- Added Node's built-in test runner and 20 privacy, access-control, PWA, and cleanup contract tests under `web/tests/`.
+- Added Node's built-in test runner and 22 privacy, access-control, PWA, and cleanup contract tests under `web/tests/`.
 - Added the tests to the PWA build workflow and documented `npm test`.
 - Added a production-bundle secret scanner that rejects server-secret environment names and Supabase service-role JWTs; it runs automatically after every PWA production build.
 - Lazy-loaded QR generation and camera-scanning libraries. The initial JavaScript bundle is about 254 KB (gzip about 68 KB); QR scanning and QR generation load separately.
@@ -23,12 +26,12 @@ Pull request: [#2](https://github.com/LoveEmma-clud/JuvynDiary/pull/2) — open,
 
 ## Verified checks
 
-For application commit `82affe9cbc642b146699cf34c9adf363fd59a2e7`:
+For the current feature branch changes (comment UI, migration, and safe-area fixes):
 
-- `npm test`: 20 tests passed, 0 failed.
+- `npm test`: 22 tests passed, 0 failed (GitHub Actions run #197 before the final additional table-privacy assertion; that assertion is now included and awaiting its run).
 - `npm run build`: passed; production PWA artifact uploaded by GitHub Actions.
 - Production bundle secret scan: passed.
-- Supabase backend SQL validation: passed.
+- Supabase backend SQL validation: passed, including parsing the new comments migration (GitHub Actions run #145).
 - Deno type-check of both Edge Functions: passed.
 
 The test suite contains source-contract checks; it does not replace live RLS integration tests. No browser/device test or production deployment has been performed.
@@ -41,6 +44,8 @@ The test suite contains source-contract checks; it does not replace live RLS int
 - No live database changes were made during this inspection. Do not drop the obsolete table or apply the application schema/migrations without the owner's explicit authorization.
 
 ## Outstanding release gates
+
+- The new comments migration has been added to the repository but has **not** been applied to the live Supabase project; comments will not be live until the migration is run and the updated PWA is deployed.
 
 - PR #2 remains draft and unmerged.
 - Supabase project URL and publishable/anon key must be configured for the web build. Never place the service-role key in browser code.
