@@ -168,14 +168,15 @@ test("feedback records are inaccessible to browser roles and use private photo s
   assert.match(schema, /d\.visibility = 'public' and name = any\(d\.photo_paths\)/);
 });
 
-\ntest("public diary comments are available in the square and guests cannot post", () => {
+
+test("public diary comments are available in the square and guests cannot post", () => {
   const comments = readFileSync(new URL("../comments.js", import.meta.url), "utf8");
   const migration = readFileSync(new URL("../../supabase/migrations/202612100001_public_diary_comments.sql", import.meta.url), "utf8");
   assert.match(app, /card\.dataset\.entryId = entry\.id/);
   assert.match(html, /comments\.js/);
   assert.match(comments, /if \(!currentUser\)/);
   assert.match(comments, /from\("public_diary_comments"\)/);
-  assert.match(comments, /from\("diary_comments"\)\.insert/);
+  assert.match(comments, /from\("diary_comments"\)\s*\.insert/);
   assert.match(migration, /alter table public\.diary_comments enable row level security/i);
   assert.match(migration, /for insert to authenticated/i);
   assert.match(migration, /user_id = auth\.uid\(\)/i);
