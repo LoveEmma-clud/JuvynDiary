@@ -20,7 +20,6 @@ alter table public.diary_comments enable row level security;
 create or replace function public.set_diary_comment_author_name()
 returns trigger
 language plpgsql
-security definer
 set search_path = ''
 as $$
 begin
