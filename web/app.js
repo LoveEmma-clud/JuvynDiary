@@ -7,13 +7,15 @@ import { createClient } from "@supabase/supabase-js";
   const configured = /^https:\/\//.test(config.url || "") &&
     typeof config.anonKey === "string" && config.anonKey.length > 20 &&
     !/YOUR[-_]/i.test(config.url + config.anonKey);
-  const client = configured
+  // Enabled only by the dedicated Android developer-test build workflow.
+  const developerPreview = import.meta.env.VITE_DEVELOPER_PREVIEW === "true";
+  // Do not even instantiate a Supabase client in local preview mode. This makes
+  // accidental production reads/writes impossible from the developer APK.
+  const client = configured && !developerPreview
     ? createClient(config.url, config.anonKey, {
         auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
       })
     : null;
-  // Enabled only by the dedicated Android developer-test build workflow.
-  const developerPreview = import.meta.env.VITE_DEVELOPER_PREVIEW === "true";
   const LOCAL_DIARIES_KEY = "juvyndiary.developer-preview.diaries.v1";
   let localDiaries = [];
   if (developerPreview) {
@@ -324,7 +326,7 @@ import { createClient } from "@supabase/supabase-js";
       });
       card.append(photos);
     }
-    if (!mine && currentUser && !isGuest) {
+    if (!mine && currentUser && !isGuest && !developerPreview) {
       const report = document.createElement("button");
       report.type = "button";
       report.className = "text-button";
@@ -471,6 +473,10 @@ import { createClient } from "@supabase/supabase-js";
   }
 
   async function loadAdminPanel() {
+    if (developerPreview) {
+      show("#admin-panel", false);
+      return;
+    }
     if (!client || !currentUser || isGuest) return;
     const { data: isAdmin, error: roleError } = await client.rpc("is_current_user_admin");
     if (roleError || !isAdmin) {
@@ -974,7 +980,7 @@ import { createClient } from "@supabase/supabase-js";
   });
 
   $("#logout-button").addEventListener("click", async () => {
-    if (client) await client.auth.signOut();
+    if (client && !developerPreview) await client.auth.signOut();
     currentUser = null;
     profile = null;
     isGuest = false;
