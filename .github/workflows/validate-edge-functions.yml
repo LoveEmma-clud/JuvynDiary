@@ -1,0 +1,32 @@
+name: Validate JuvynDiary Edge Functions
+
+on:
+  push:
+    branches: ["main", "feature/pwa-cross-platform-foundation"]
+    paths:
+      - "supabase/functions/**"
+      - "supabase/config.toml"
+      - ".github/workflows/validate-edge-functions.yml"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "supabase/functions/**"
+      - "supabase/config.toml"
+      - ".github/workflows/validate-edge-functions.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deno-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Edge Functions
+        run: |
+          deno check supabase/functions/submit-feedback/index.ts
+          deno check supabase/functions/record-login-failure/index.ts

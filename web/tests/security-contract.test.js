@@ -1,0 +1,225 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const app = readFileSync(new URL("../app.js", import.meta.url), "utf8");
+const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const schema = readFileSync(new URL("../../supabase/schema.sql", import.meta.url), "utf8");
+const feedback = readFileSync(new URL("../../supabase/functions/submit-feedback/index.ts", import.meta.url), "utf8");
+const manifest = JSON.parse(readFileSync(new URL("../manifest.webmanifest", import.meta.url), "utf8"));
+const serviceWorker = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
+const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+const androidActivity = readFileSync(new URL("../../app/src/main/java/com/juvyn/diary/MainActivity.kt", import.meta.url), "utf8");
+
+test("guest mode is read-only and limited to the public square", () => {
+  assert.match(app, /const restricted = \["messages", "write", "feedback", "me"\]/);
+  assert.match(app, /if \(isGuest && name !== "square"\) return/);
+  assert.match(app, /if \(!client \|\| !currentUser \|\| isGuest\) return/);
+  assert.match(app, /function openApp\(guest\)/);
+  assert.match(html, /游客只能浏览日记广场/);
+});
+
+test("admin UI is gated by a server-side role check and never queries private diaries", () => {
+  assert.match(app, /client\.rpc\("is_current_user_admin"\)/);
+  assert.match(app, /client\.from\("public_diaries"\)/);
+  assert.doesNotMatch(app, /admin[^\n]*from\(["']diaries["']\)/i);
+  assert.match(schema, /create policy "diary owner or public can read"[\s\S]*?visibility = 'public' or user_id = auth\.uid\(\)/);
+  assert.match(schema, /if auth\.uid\(\) is null or not public\.is_current_user_admin\(\) then/);
+  assert.match(schema, /insert into public\.admin_action_logs/);
+});
+
+test("QR identity contains only the dedicated random token, not account credentials", () => {
+  assert.match(app, /QRCode\.toCanvas\(canvas, data\.qr_token/);
+  assert.doesNotMatch(app, /QRCode\.toCanvas\([^\n]*(?:user\.email|password)/i);
+  assert.match(schema, /qr_token uuid not null unique default gen_random_uuid\(\)/);
+});
+
+test("feedback requires an authenticated user and fails closed when moderation is unavailable", () => {
+  assert.match(feedback, /userClient\.auth\.getUser\(\)/);
+  assert.match(feedback, /if \(userError \|\| !userData\.user\)/);
+  assert.match(feedback, /if \(!supabaseUrl \|\| !anonKey \|\| !serviceRoleKey \|\| !openAiKey \|\| !resendKey/);
+  assert.match(feedback, /if \(!response\.ok\) throw new Error\("Moderation service unavailable"\)/);
+  assert.match(feedback, /内容安全审核暂时不可用，反馈未发送/);
+  assert.match(schema, /grant execute on function public\.reserve_feedback_submission\(uuid, text, text, text\) to service_role/);
+});
+
+test("browser bundle never contains the Supabase service-role secret", () => {
+  assert.doesNotMatch(app, /SUPABASE_SERVICE_ROLE_KEY|service_role/i);
+  assert.match(app, /VITE_SUPABASE_ANON_KEY/);
+});
+
+test("public square is backed by a view that filters private diaries", () => {
+  assert.match(schema, /create or replace view public\.public_diaries[\s\S]*?where d\.visibility = 'public'/);
+  assert.match(schema, /security_invoker\s*=\s*true/i, "public_diaries must enforce caller privileges and underlying RLS");
+  assert.match(schema, /create table if not exists public\.public_profile_names/);
+  assert.match(schema, /alter table public\.public_profile_names enable row level security/);
+  assert.match(schema, /create policy "public profile names are readable"[\s\S]*?using \(true\)/);
+  assert.match(schema, /grant select on public\.public_profile_names to anon, authenticated/);
+  assert.match(schema, /left join public\.public_profile_names p on p\.user_id = d\.user_id/);
+  assert.doesNotMatch(schema, /left join public\.user_profiles p on p\.user_id = d\.user_id/, "public square must not expose private profile columns");
+  assert.match(app, /from\("public_diaries"\)/);
+});
+
+test("PWA manifest resolves correctly after Vite moves it into the assets directory", () => {
+  assert.equal(manifest.id, "../");
+  assert.equal(manifest.start_url, "../");
+  assert.equal(manifest.scope, "../");
+  assert.deepEqual(manifest.icons.map(icon => icon.sizes).sort(), ["192x192", "512x512"]);
+  assert.ok(manifest.icons.every(icon => icon.src.startsWith("../icons/")));
+});
+
+test("failed diary writes clean up newly uploaded photo objects", () => {
+  assert.match(app, /if \(paths\.length\) \{[\s\S]*?client\.storage\.from\("diary-photos"\)\.remove\(paths\)/);
+  assert.match(app, /if \(newPhotoPaths\.length\) \{[\s\S]*?client\.storage\.from\("diary-photos"\)\.remove\(newPhotoPaths\)/);
+});
+
+test("iOS home-screen installation metadata is present", () => {
+  assert.match(html, /apple-mobile-web-app-capable" content="yes"/);
+  assert.match(html, /apple-mobile-web-app-status-bar-style/);
+  assert.match(html, /apple-mobile-web-app-title" content="JuvynDiary"/);
+  assert.match(html, /rel="apple-touch-icon"/);
+});
+
+test("offline cache is limited to static same-origin GET assets", () => {
+  assert.match(serviceWorker, /STATIC_DESTINATIONS = new Set\(\["document", "script", "style", "image", "font"\]\)/);
+  assert.match(serviceWorker, /request\.method !== "GET" \|\| url\.origin !== self\.location\.origin \|\| !isStaticAsset/);
+  assert.match(serviceWorker, /fetch\(request\)\.then\(async response/);
+  assert.match(serviceWorker, /await cache\.put\(request, response\.clone\(\)\)/);
+  assert.match(serviceWorker, /Never cache API calls, POSTs, or cross-origin responses/);
+});
+
+test("photo preview object URLs are revoked when previews are cleared", () => {
+  assert.match(app, /function clearPhotoPreview\(\)[\s\S]*?photoPreviewUrls\.forEach\(url => URL\.revokeObjectURL\(url\)\)/);
+  assert.match(app, /photoPreviewUrls\.push\(previewUrl\)/);
+});
+
+test("registration requires a display name and explicit policy consent", () => {
+  assert.match(app, /if \(!\$\("#accept-terms"\)\.checked\)/);
+  assert.match(app, /const displayName = \$\("#display-name"\)\.value\.trim\(\)/);
+  assert.match(app, /options: \{ data: \{ display_name: displayName \} \}/);
+  assert.match(html, /隐私政策/);
+  assert.match(html, /社区规范/);
+});
+
+test("login failure auditing sends only the email identifier and never the password", () => {
+  assert.match(app, /client\.functions\.invoke\("record-login-failure", \{ body: \{ email \} \}\)/);
+  assert.doesNotMatch(app, /record-login-failure[^\n]*(?:password|token)/i);
+  assert.match(schema, /grant execute on function public\.record_login_failure\(text\) to service_role/);
+  assert.match(schema, /revoke all on function public\.record_login_failure\(text\) from public, anon, authenticated/);
+});
+
+test("guest mode hides all restricted navigation and guards data mutations", () => {
+  assert.match(app, /const restricted = \["messages", "write", "feedback", "me"\]/);
+  assert.match(app, /if \(isGuest && name !== "square"\) return/);
+  assert.match(app, /if \(!client \|\| !currentUser \|\| isGuest\) return/);
+  assert.match(app, /if \(!client \|\| !currentUser \|\| isGuest\) return;[\s\S]*?submit-feedback/);
+  assert.match(app, /退出游客模式并登录/);
+});
+
+test("content reports cannot target the reporter's own diary and are unique per diary", () => {
+  const migration = readFileSync(new URL("../../supabase/migrations/202612080002_harden_content_reports.sql", import.meta.url), "utf8");
+  assert.match(migration, /d\.user_id <> auth\.uid\(\)/);
+  assert.match(migration, /unique index if not exists content_reports_one_per_reporter_diary_idx/);
+  assert.match(migration, /char_length\(btrim\(reason\)\) between 1 and 1000/);
+});
+
+test("friend request transitions preserve participants and require the recipient", () => {
+  const migration = readFileSync(new URL("../../supabase/migrations/202612080001_harden_friend_requests.sql", import.meta.url), "utf8");
+  assert.match(migration, /new\.sender_id is distinct from old\.sender_id/);
+  assert.match(migration, /new\.receiver_id is distinct from old\.receiver_id/);
+  assert.match(migration, /auth\.uid\(\) is distinct from old\.receiver_id/);
+  assert.match(migration, /new\.status not in \('accepted', 'declined'\)/);
+});
+
+test("admin report status changes are checked server-side and written to an audit log", () => {
+  assert.match(schema, /if auth\.uid\(\) is null or not public\.is_current_user_admin\(\) then/);
+  assert.match(schema, /insert into public\.admin_action_logs\(admin_user_id, action, target_type, target_id, details\)/);
+  assert.match(schema, /revoke all on function public\.admin_update_report_status\(uuid, text\) from public, anon/);
+});
+
+
+test("every SECURITY DEFINER function pins search_path and revokes default public execution", () => {
+  const functions = [...schema.matchAll(
+    /create or replace function public\.([a-z0-9_]+)\(([^)]*)\)([\s\S]*?)\bas\s+(\$[a-z0-9_]*\$)([\s\S]*?)\4\s*;/gi
+  )];
+  const privileged = functions.filter(([, , , header]) => /security definer/i.test(header));
+
+  assert.equal(functions.length, 12, "expected to inspect every SQL function definition");
+  assert.equal(privileged.length, 9, "expected all nine SECURITY DEFINER functions to be audited");
+  for (const [, name, , header] of privileged) {
+    assert.match(header, /set search_path\s*=\s*''/i, name + " must pin an empty search_path");
+    assert.match(
+      schema,
+      new RegExp("revoke all on function public\\." + name + "\\(", "i"),
+      name + " must revoke PostgreSQL's default PUBLIC execute privilege"
+    );
+  }
+});
+
+test("every public application table enables row-level security", () => {
+  const tables = [...schema.matchAll(/create table if not exists public\.([a-z0-9_]+)/gi)]
+    .map(([, name]) => name);
+  assert.ok(tables.length >= 9, "expected all application tables to be covered");
+  for (const name of tables) {
+    assert.match(
+      schema,
+      new RegExp("alter table public\\." + name + " enable row level security", "i"),
+      name + " must enable RLS"
+    );
+  }
+});
+
+test("feedback records are inaccessible to browser roles and use private photo storage", () => {
+  assert.match(schema, /revoke all on public\.feedback_submissions from public, anon, authenticated/i);
+  assert.match(schema, /grant select, insert, update on public\.feedback_submissions to service_role/i);
+  assert.match(schema, /values \('diary-photos', 'diary-photos', false,/);
+  assert.match(schema, /storage\.foldername\(name\)\)\[1\] = auth\.uid\(\)::text/);
+  assert.match(schema, /d\.visibility = 'public' and name = any\(d\.photo_paths\)/);
+});
+
+test("private diary photo preview links remain valid for a practical reading session", () => {
+  assert.match(app, /createSignedUrl\(path, 3600\)/);
+});
+
+test("developer preview bypass is build-flagged and supports local diary CRUD without Supabase", () => {
+  assert.match(app, /import\.meta\.env\.VITE_DEVELOPER_PREVIEW === "true"/);
+  assert.match(app, /if \(developerPreview\) \{[\s\S]*?openApp\(false\)/);
+  assert.match(app, /localStorage\.getItem\(LOCAL_DIARIES_KEY\)/);
+  assert.match(app, /localStorage\.setItem\(LOCAL_DIARIES_KEY/);
+  assert.match(app, /if \(developerPreview\) \{[\s\S]*?localDiaries\.filter\(item => item\.id !== entry\.id\)/);
+  assert.match(app, /本地测试日记已保存/);
+});
+
+
+test("Android WebView applies system-bar and display-cutout insets to its content", () => {
+  assert.match(androidActivity, /WindowCompat\.setDecorFitsSystemWindows\(window, false\)/);
+  assert.match(androidActivity, /WindowInsetsCompat\.Type\.systemBars\(\) or WindowInsetsCompat\.Type\.displayCutout\(\)/);
+  assert.match(androidActivity, /view\.setPadding\(safeInsets\.left, safeInsets\.top, safeInsets\.right, safeInsets\.bottom\)/);
+  assert.match(androidActivity, /ViewCompat\.requestApplyInsets\(webView\)/);
+});
+
+test("PWA layout accounts for iPhone safe areas and dynamic viewport sizing", () => {
+  assert.match(html, /name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/);
+  assert.match(css, /padding-top: calc\(10px \+ env\(safe-area-inset-top, 0px\)\)/);
+  assert.match(css, /padding-bottom: env\(safe-area-inset-bottom, 0px\)/);
+  assert.match(css, /100dvh/);
+});
+
+test("public diary comments use an invoker view, rate limits, and owner-aware soft deletion", () => {
+  const migration = readFileSync(new URL("../../supabase/migrations/202612100001_public_diary_comments.sql", import.meta.url), "utf8");
+  assert.match(migration, /alter table public\.diary_comments enable row level security/i);
+  assert.match(migration, /grant select on public\.diary_comments to anon, authenticated/i);
+  assert.match(migration, /for select to anon, authenticated[\s\S]*?d\.visibility = 'public'/i);
+  assert.match(migration, /for insert to authenticated[\s\S]*?user_id = auth\.uid\(\)[\s\S]*?d\.visibility = 'public'/i);
+  assert.match(migration, /recent_count >= 10/);
+  assert.match(migration, /security definer[\s\S]*?set search_path = ''[\s\S]*?auth\.uid\(\)/i);
+  assert.match(migration, /create or replace view public\.public_diary_comments[\s\S]*?security_invoker = true/i);
+  assert.match(migration, /left join public\.public_profile_names p/);
+  assert.match(migration, /create policy "authors or diary owners soft delete comments"[\s\S]*?d\.user_id = auth\.uid\(\)/i);
+  assert.match(app, /client\.from\("public_diary_comments"\)/);
+  assert.match(app, /client\.from\("diary_comments"\)\s*\.update\(\{ deleted_at:/);
+  assert.match(app, /client\.from\("diary_comments"\)\.insert/);
+  assert.match(app, /parent_comment_id: replyTo/);
+  assert.match(app, /localComments\.push/);
+  assert.match(app, /if \(!currentUser \|\| isGuest\)/);
+});

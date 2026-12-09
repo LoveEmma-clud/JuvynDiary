@@ -1,0 +1,21 @@
+{
+  "name": "juvyndiary-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "node --test",
+    "check:dist": "node tests/check-dist-secrets.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1",
+    "qrcode": "^1.5.4",
+    "@zxing/browser": "^0.1.5"
+  },
+  "devDependencies": {
+    "vite": "^6.1.0"
+  }
+}

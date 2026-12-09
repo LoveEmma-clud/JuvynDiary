@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f8f3ed">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="JuvynDiary">
+  <meta name="description" content="JuvynDiary，记录生活，珍藏每一个重要时刻。">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./styles.css">
+  <title>JuvynDiary</title>
+</head>
+<body>
+  <div id="auth-screen" class="auth-screen">
+    <header class="brand-block">
+      <div class="brand-mark">J</div>
+      <h1>JuvynDiary</h1>
+      <p>记录生活，珍藏每一个重要时刻。</p>
+    </header>
+    <section class="auth-card" aria-label="账号入口">
+      <div class="auth-tabs">
+        <button class="tab active" data-auth-mode="login">登录</button>
+        <button class="tab" data-auth-mode="signup">注册</button>
+        <button class="tab" data-auth-mode="guest">游客浏览</button>
+      </div>
+      <form id="auth-form">
+        <label id="name-label" class="field hidden">昵称
+          <input id="display-name" maxlength="24" autocomplete="nickname" placeholder="给自己取个昵称">
+        </label>
+        <label class="field">邮箱
+          <input id="email" type="email" autocomplete="email" required placeholder="name@example.com">
+        </label>
+        <label class="field">密码
+          <input id="password" type="password" minlength="8" autocomplete="current-password" required placeholder="至少 8 位">
+        </label>
+        <label id="terms-consent" class="consent-row hidden"><input id="accept-terms" type="checkbox"> 我已阅读并同意 <a href="./privacy.html" target="_blank" rel="noopener">隐私政策</a> 与 <a href="./community-rules.html" target="_blank" rel="noopener">社区规范</a></label>
+        <button id="auth-submit" class="primary-button" type="submit">登录</button>
+        <button id="resend-confirmation" class="text-button hidden" type="button">重新发送验证邮件</button>
+      </form>
+      <div id="oauth-actions" class="oauth-actions">
+        <button type="button" class="secondary-button" data-provider="wechat" disabled>微信登录（待配置）</button>
+        <button type="button" class="secondary-button" data-provider="qq" disabled>QQ 登录（待配置）</button>
+      </div>
+      <p id="auth-message" class="notice" role="status">请登录或注册；游客只能浏览日记广场。</p>
+      <button id="guest-enter" class="text-button hidden" type="button">以游客身份浏览广场</button>
+    </section>
+    <p class="legal-note">请勿在公开日记中发布身份证号、住址、密码等敏感信息。<br><a href="./privacy.html">隐私政策</a> · <a href="./community-rules.html">社区规范</a></p>
+  </div>
+
+  <div id="app-screen" class="app-screen hidden">
+    <header class="app-header">
+      <div>
+        <strong>JuvynDiary</strong>
+        <span id="header-subtitle">每一篇日记，都是生活的收藏。</span>
+      </div>
+      <button id="header-account" class="avatar-button" aria-label="账号">♡</button>
+    </header>
+
+    <main id="view-root" class="view-root" tabindex="-1">
+      <section id="square-view" class="view">
+        <div class="section-heading">
+          <div><p class="eyebrow">COMMUNITY</p><h2>日记广场</h2></div>
+          <span class="soft-pill">公开日记</span>
+        </div>
+        <p class="muted">看看大家愿意分享的生活片段。</p>
+        <div id="square-list" class="entry-list"><div class="empty-state">正在加载公开日记…</div></div>
+        <p id="square-message" class="notice" role="status"></p>
+      </section>
+
+      <section id="messages-view" class="view hidden">
+        <div class="section-heading"><div><p class="eyebrow">MESSAGES</p><h2>消息</h2></div></div>
+        <div id="message-content" class="panel">
+          <label class="field">通过专属编码或二维码身份标识添加好友
+            <input id="friend-identity" maxlength="64" placeholder="输入好友数字编码或二维码内容">
+          </label>
+          <div class="friend-tools">
+            <button id="add-friend-button" class="primary-button" type="button">发送好友申请</button>
+            <button id="scan-friend-qr" class="secondary-button" type="button">扫描好友二维码</button>
+          </div>
+          <video id="qr-scan-video" class="qr-video hidden" playsinline muted></video>
+          <p id="friend-message" class="notice" role="status"></p>
+          <h3 class="subheading">好友申请</h3>
+          <div id="friend-requests" class="entry-list"><div class="empty-state">暂无待处理申请。</div></div>
+          <h3 class="subheading">我的好友</h3>
+          <div id="friend-list" class="entry-list"><div class="empty-state">还没有好友。</div></div>
+        </div>
+      </section>
+
+      <section id="write-view" class="view hidden">
+        <div class="section-heading"><div><p class="eyebrow">YOUR MOMENT</p><h2>写日记</h2></div></div>
+        <form id="diary-form" class="panel">
+          <label class="field">标题<input id="diary-title" maxlength="80" placeholder="给今天起个标题"></label>
+          <label class="field">正文<textarea id="diary-body" rows="7" maxlength="20000" placeholder="此刻的心情、今天发生的事……"></textarea></label>
+          <label class="field">标签<input id="diary-tags" maxlength="120" placeholder="例如：生活、旅行、成长，用逗号分隔"></label>
+          <label class="field">照片（可选）
+            <input id="diary-photos" type="file" accept="image/*" multiple>
+          </label>
+          <div id="photo-preview" class="photo-preview"></div>
+          <fieldset class="visibility-field">
+            <legend>谁可以看见</legend>
+            <label><input type="radio" name="visibility" value="private" checked> 仅自己可见</label>
+            <label><input type="radio" name="visibility" value="public"> 发布到日记广场</label>
+          </fieldset>
+          <p class="hint">照片仅在你授权选择后上传。私密日记及其照片只允许作者访问。</p>
+          <div class="friend-tools"><button id="diary-submit" class="primary-button" type="submit">保存日记</button><button id="cancel-edit" class="secondary-button hidden" type="button">取消编辑</button></div>
+          <p id="diary-message" class="notice" role="status"></p>
+        </form>
+      </section>
+
+      <section id="feedback-view" class="view hidden">
+        <div class="section-heading"><div><p class="eyebrow">YOUR VOICE</p><h2>意见反馈</h2></div></div>
+        <form id="feedback-form" class="panel">
+          <label class="field">反馈类型
+            <select id="feedback-type"><option value="suggestion">产品建议</option><option value="bug">问题 / Bug</option><option value="other">其他</option></select>
+          </label>
+          <label class="field">内容<textarea id="feedback-content" rows="7" maxlength="5000" required placeholder="告诉我们你的建议或遇到的问题…"></textarea></label>
+          <label class="field">联系邮箱（选填）<input id="feedback-email" type="email" maxlength="254" placeholder="方便我们回复你"></label>
+          <p class="hint">反馈仅供产品改进。提交后，反馈内容会交由 AI 内容安全服务审核；审核通过后通过邮件发送给开发者。请勿填写密码、验证码或私密日记内容。</p>
+          <button class="primary-button" type="submit">提交反馈</button>
+          <p id="feedback-message" class="notice" role="status"></p>
+        </form>
+      </section>
+
+      <section id="me-view" class="view hidden">
+        <div class="section-heading"><div><p class="eyebrow">MY SPACE</p><h2>我的</h2></div></div>
+        <div id="profile-panel" class="panel">
+          <p id="profile-name">尚未登录</p>
+          <p id="profile-code" class="user-code"></p>
+          <div id="profile-qr" class="qr-box"></div>
+          <p class="hint">二维码仅包含随机身份标识，不包含邮箱或密码。</p>
+          <button id="logout-button" class="secondary-button" type="button">退出登录</button>
+        </div>
+        <section id="admin-panel" class="hidden">
+          <h3 class="subheading">管理员中心</h3>
+          <div class="panel admin-panel">
+            <h4>账号安全记录</h4>
+            <div id="admin-security-list" class="entry-list"><div class="empty-state">暂无记录。</div></div>
+            <h4>公开内容举报</h4>
+            <div id="admin-reports-list" class="entry-list"><div class="empty-state">暂无举报。</div></div>
+            <h4>管理操作记录</h4>
+            <div id="admin-actions-list" class="entry-list"><div class="empty-state">暂无操作。</div></div>
+          </div>
+        </section>
+        <h3 class="subheading">我的日记</h3>
+        <div id="my-diaries" class="entry-list"><div class="empty-state">登录后查看自己的日记。</div></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="主导航">
+      <button class="nav-item active" data-view="square"><span>⌂</span><small>广场</small></button>
+      <button class="nav-item" data-view="messages"><span>✉</span><small>消息</small></button>
+      <button class="nav-item nav-write" data-view="write"><span>＋</span><small>写日记</small></button>
+      <button class="nav-item" data-view="feedback"><span>♡</span><small>意见</small></button>
+      <button class="nav-item" data-view="me"><span>◯</span><small>我的</small></button>
+    </nav>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

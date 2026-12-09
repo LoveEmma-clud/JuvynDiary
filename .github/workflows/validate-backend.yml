@@ -1,0 +1,87 @@
+name: Validate JuvynDiary backend SQL
+
+on:
+  push:
+    branches: ["main", "feature/pwa-cross-platform-foundation"]
+    paths:
+      - "supabase/**"
+      - ".github/workflows/validate-backend.yml"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "supabase/**"
+      - ".github/workflows/validate-backend.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sql-parse:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PostgreSQL parser
+        run: python -m pip install --disable-pip-version-check pglast
+      - name: Parse every Supabase SQL migration
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from pglast import parse_sql
+
+          files = sorted(Path("supabase").rglob("*.sql"))
+          if not files:
+              raise SystemExit("No SQL files found under supabase/")
+          for path in files:
+              parse_sql(path.read_text(encoding="utf-8"))
+              print(f"SQL syntax OK: {path}")
+          PY
+
+      - name: Guard against interleaved PL/pgSQL function bodies
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+
+          sql = Path("supabase/schema.sql").read_text(encoding="utf-8")
+          match = re.search(
+              r"create\s+or\s+replace\s+function\s+public\.record_login_failure\s*\([^)]*\).*?as\s+\$login_failure\$(.*?)\$login_failure\$;",
+              sql,
+              re.IGNORECASE | re.DOTALL,
+          )
+          if not match:
+              raise SystemExit("record_login_failure function body is missing or unterminated")
+
+          body = match.group(1)
+          if re.search(r"(?im)^\s*(create|alter|drop|grant|revoke)\s+", body):
+              raise SystemExit("Unexpected DDL inside record_login_failure function body")
+          for required in (
+              "pg_advisory_xact_lock",
+              "insert into public.login_security_events",
+              "return false",
+              "return true",
+          ):
+              if required not in body.lower():
+                  raise SystemExit(f"record_login_failure is missing: {required}")
+
+          pattern_match = re.search(r"p_identifier\s*!~\s*'([^']+)'", body)
+          if not pattern_match:
+              raise SystemExit("Masked identifier validation pattern is missing")
+          identifier_pattern = re.compile(pattern_match.group(1))
+          if not identifier_pattern.fullmatch("ab***@example.com"):
+              raise SystemExit("Masked email validation rejects a valid masked identifier")
+          if identifier_pattern.fullmatch("ab@example.com"):
+              raise SystemExit("Masked email validation accepts an unmasked identifier")
+          if re.search(r'create\s+policy\s+"admin reads feedback submissions"', sql, re.IGNORECASE):
+              raise SystemExit("Feedback submissions must not be readable through an admin RLS policy")
+          if re.search(r'grant\s+select\s+on\s+public\.feedback_submissions\s+to\s+authenticated', sql, re.IGNORECASE):
+              raise SystemExit("Feedback submissions must not be readable by authenticated clients")
+          if not re.search(r'grant\s+select,\s*insert,\s*update\s+on\s+public\.feedback_submissions\s+to\s+service_role', sql, re.IGNORECASE):
+              raise SystemExit("Trusted Edge Function service-role access to feedback submissions is missing")
+          print("PL/pgSQL body, masked-email, and feedback privacy checks passed")
+          PY
