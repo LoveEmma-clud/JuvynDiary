@@ -8,6 +8,8 @@ const schema = readFileSync(new URL("../../supabase/schema.sql", import.meta.url
 const feedback = readFileSync(new URL("../../supabase/functions/submit-feedback/index.ts", import.meta.url), "utf8");
 const manifest = JSON.parse(readFileSync(new URL("../manifest.webmanifest", import.meta.url), "utf8"));
 const serviceWorker = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
+const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+const androidActivity = readFileSync(new URL("../../app/src/main/java/com/juvyn/diary/MainActivity.kt", import.meta.url), "utf8");
 
 test("guest mode is read-only and limited to the public square", () => {
   assert.match(app, /const restricted = \["messages", "write", "feedback", "me"\]/);
@@ -48,6 +50,13 @@ test("browser bundle never contains the Supabase service-role secret", () => {
 
 test("public square is backed by a view that filters private diaries", () => {
   assert.match(schema, /create or replace view public\.public_diaries[\s\S]*?where d\.visibility = 'public'/);
+  assert.match(schema, /security_invoker\s*=\s*true/i, "public_diaries must enforce caller privileges and underlying RLS");
+  assert.match(schema, /create table if not exists public\.public_profile_names/);
+  assert.match(schema, /alter table public\.public_profile_names enable row level security/);
+  assert.match(schema, /create policy "public profile names are readable"[\s\S]*?using \(true\)/);
+  assert.match(schema, /grant select on public\.public_profile_names to anon, authenticated/);
+  assert.match(schema, /left join public\.public_profile_names p on p\.user_id = d\.user_id/);
+  assert.doesNotMatch(schema, /left join public\.user_profiles p on p\.user_id = d\.user_id/, "public square must not expose private profile columns");
   assert.match(app, /from\("public_diaries"\)/);
 });
 
@@ -168,24 +177,44 @@ test("feedback records are inaccessible to browser roles and use private photo s
   assert.match(schema, /d\.visibility = 'public' and name = any\(d\.photo_paths\)/);
 });
 
-
-test("public diary comments are available in the square and guests cannot post", () => {
-  const comments = readFileSync(new URL("../comments.js", import.meta.url), "utf8");
-  const migration = readFileSync(new URL("../../supabase/migrations/202612100001_public_diary_comments.sql", import.meta.url), "utf8");
-  assert.match(app, /card\.dataset\.entryId = entry\.id/);
-  assert.match(html, /comments\.js/);
-  assert.match(comments, /if \(!currentUser\)/);
-  assert.match(comments, /from\("public_diary_comments"\)/);
-  assert.match(comments, /from\("diary_comments"\)\s*\.insert/);
-  assert.match(migration, /alter table public\.diary_comments enable row level security/i);
-  assert.match(migration, /for insert to authenticated/i);
-  assert.match(migration, /user_id = auth\.uid\(\)/i);
-  assert.match(migration, /grant select on public\.public_diary_comments to anon, authenticated/i);
-  assert.doesNotMatch(migration, /grant select on public\.diary_comments to anon, authenticated/i);
+test("private diary photo preview links remain valid for a practical reading session", () => {
+  assert.match(app, /createSignedUrl\(path, 3600\)/);
 });
 
-test("safe-area insets protect the top of the app and auth screen on notched phones", () => {
-  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
-  assert.match(css, /\.app-screen\{[^}]*padding-top:env\(safe-area-inset-top\)/);
-  assert.match(css, /\.auth-screen\{[^}]*env\(safe-area-inset-top\)/);
+test("developer preview bypass is build-flagged and supports local diary CRUD without Supabase", () => {
+  assert.match(app, /import\.meta\.env\.VITE_DEVELOPER_PREVIEW === "true"/);
+  assert.match(app, /if \(developerPreview\) \{[\s\S]*?openApp\(false\)/);
+  assert.match(app, /localStorage\.getItem\(LOCAL_DIARIES_KEY\)/);
+  assert.match(app, /localStorage\.setItem\(LOCAL_DIARIES_KEY/);
+  assert.match(app, /if \(developerPreview\) \{[\s\S]*?localDiaries\.filter\(item => item\.id !== entry\.id\)/);
+  assert.match(app, /本地测试日记已保存/);
+});
+
+
+test("Android WebView applies system-bar and display-cutout insets to its content", () => {
+  assert.match(androidActivity, /WindowCompat\.setDecorFitsSystemWindows\(window, false\)/);
+  assert.match(androidActivity, /WindowInsetsCompat\.Type\.systemBars\(\) or WindowInsetsCompat\.Type\.displayCutout\(\)/);
+  assert.match(androidActivity, /view\.setPadding\(safeInsets\.left, safeInsets\.top, safeInsets\.right, safeInsets\.bottom\)/);
+  assert.match(androidActivity, /ViewCompat\.requestApplyInsets\(webView\)/);
+});
+
+test("PWA layout accounts for iPhone safe areas and dynamic viewport sizing", () => {
+  assert.match(html, /name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/);
+  assert.match(css, /padding-top: calc\(10px \+ env\(safe-area-inset-top, 0px\)\)/);
+  assert.match(css, /padding-bottom: env\(safe-area-inset-bottom, 0px\)/);
+  assert.match(css, /100dvh/);
+});
+
+test("comments are limited to public diaries; guests can read but only authenticated users can write", () => {
+  const migration = readFileSync(new URL("../../supabase/migrations/202612090001_diary_comments.sql", import.meta.url), "utf8");
+  assert.match(migration, /alter table public\.diary_comments enable row level security/);
+  assert.match(migration, /for select to anon, authenticated[\s\S]*?d\.visibility = 'public'/);
+  assert.match(migration, /for insert to authenticated[\s\S]*?user_id = auth\.uid\(\)[\s\S]*?d\.visibility = 'public'/);
+  assert.match(migration, /user_id = auth\.uid\(\)[\s\S]*?d\.user_id = auth\.uid\(\)/);
+  assert.match(migration, /new\.user_id <> auth\.uid\(\)/);
+  assert.doesNotMatch(migration, /security definer/i, "comment author trigger must not bypass RLS");
+  assert.match(app, /client\.from\("diary_comments"\)\.insert/);
+  assert.match(app, /localComments\.push/);
+  assert.match(app, /if \(!currentUser \|\| isGuest\)/);
+  assert.match(app, /评论 \/ 查看评论/);
 });
