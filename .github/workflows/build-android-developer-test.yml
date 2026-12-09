@@ -27,6 +27,7 @@ jobs:
       - name: Build production PWA assets
         working-directory: web
         env:
+          VITE_DEVELOPER_PREVIEW: "true"
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
         run: |
