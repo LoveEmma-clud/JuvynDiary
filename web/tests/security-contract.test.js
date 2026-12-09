@@ -228,3 +228,9 @@ test("comment reply styles are parsed without a literal escaped newline", () => 
   assert.doesNotMatch(css, /\\n/);
   assert.match(css, /\.comment-row\.comment-reply\{[^}]*margin-left/);
 });
+
+test("production PWA workflow runs on the Android development branch without preview mode", () => {
+  const workflow = readFileSync(new URL("../../.github/workflows/build-web.yml", import.meta.url), "utf8");
+  assert.match(workflow, /branches:\s*\[[^\]]*feature\/android-developer-test-apk/);
+  assert.doesNotMatch(workflow, /VITE_DEVELOPER_PREVIEW/);
+});
