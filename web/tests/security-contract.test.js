@@ -39,9 +39,11 @@ test("QR identity contains only the dedicated random token, not account credenti
 test("feedback requires an authenticated user and fails closed when moderation is unavailable", () => {
   assert.match(feedback, /userClient\.auth\.getUser\(\)/);
   assert.match(feedback, /if \(userError \|\| !userData\.user\)/);
-  assert.match(feedback, /if \(!supabaseUrl \|\| !anonKey \|\| !serviceRoleKey \|\| !openAiKey \|\| !resendKey/);
-  assert.match(feedback, /if \(!response\.ok\) throw new Error\("Moderation service unavailable"\)/);
-  assert.match(feedback, /内容安全审核暂时不可用，反馈未发送/);
+  assert.match(feedback, /if \(!supabaseUrl \|\| !anonKey \|\| !serviceRoleKey \|\| !resendKey/);
+  assert.match(feedback, /runAiModeration\(content\)/);
+  assert.match(feedback, /moderationOutcome\.status !== "approved"/);
+  assert.doesNotMatch(feedback, /OPENAI_API_KEY|api\.openai\.com\/v1\/moderations/);
+  assert.match(feedback, /所有已配置的免费 AI 审核服务暂时不可用/);
   assert.match(schema, /grant execute on function public\.reserve_feedback_submission\(uuid, text, text, text\) to service_role/);
 });
 
