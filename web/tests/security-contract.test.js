@@ -205,17 +205,21 @@ test("PWA layout accounts for iPhone safe areas and dynamic viewport sizing", ()
   assert.match(css, /100dvh/);
 });
 
-test("comments are limited to public diaries; guests can read but only authenticated users can write", () => {
-  const migration = readFileSync(new URL("../../supabase/migrations/202612090001_diary_comments.sql", import.meta.url), "utf8");
-  assert.match(migration, /alter table public\.diary_comments enable row level security/);
-  assert.match(migration, /for select to anon, authenticated[\s\S]*?d\.visibility = 'public'/);
-  assert.match(migration, /for insert to authenticated[\s\S]*?user_id = auth\.uid\(\)[\s\S]*?d\.visibility = 'public'/);
-  assert.match(migration, /user_id = auth\.uid\(\)[\s\S]*?d\.user_id = auth\.uid\(\)/);
-  assert.match(migration, /new\.user_id <> auth\.uid\(\)/);
-  assert.match(migration, /security definer/i, "comment author trigger must run with controlled profile lookup access");
-  assert.match(migration, /set search_path = ''/i, "comment author trigger must pin its search path");
+test("public diary comments use an invoker view, rate limits, and owner-aware soft deletion", () => {
+  const migration = readFileSync(new URL("../../supabase/migrations/202612100001_public_diary_comments.sql", import.meta.url), "utf8");
+  assert.match(migration, /alter table public\.diary_comments enable row level security/i);
+  assert.match(migration, /grant select on public\.diary_comments to anon, authenticated/i);
+  assert.match(migration, /for select to anon, authenticated[\s\S]*?d\.visibility = 'public'/i);
+  assert.match(migration, /for insert to authenticated[\s\S]*?user_id = auth\.uid\(\)[\s\S]*?d\.visibility = 'public'/i);
+  assert.match(migration, /recent_count >= 10/);
+  assert.match(migration, /security definer[\s\S]*?set search_path = ''[\s\S]*?auth\.uid\(\)/i);
+  assert.match(migration, /create or replace view public\.public_diary_comments[\s\S]*?security_invoker = true/i);
+  assert.match(migration, /left join public\.public_profile_names p/);
+  assert.match(migration, /create policy "authors or diary owners soft delete comments"[\s\S]*?d\.user_id = auth\.uid\(\)/i);
+  assert.match(app, /client\.from\("public_diary_comments"\)/);
+  assert.match(app, /client\.from\("diary_comments"\)\s*\.update\(\{ deleted_at:/);
   assert.match(app, /client\.from\("diary_comments"\)\.insert/);
+  assert.match(app, /parent_comment_id: replyTo/);
   assert.match(app, /localComments\.push/);
   assert.match(app, /if \(!currentUser \|\| isGuest\)/);
-  assert.match(app, /评论 \/ 查看评论/);
 });
