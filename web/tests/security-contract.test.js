@@ -131,12 +131,14 @@ test("admin report status changes are checked server-side and written to an audi
 
 test("every SECURITY DEFINER function pins search_path and revokes default public execution", () => {
   const functions = [...schema.matchAll(
-    /create or replace function public\.([a-z0-9_]+)\(([^)]*)\)([\s\S]*?)\$\$;/gi
-  )].filter(([, , , definition]) => /security definer/i.test(definition));
+    /create or replace function public\.([a-z0-9_]+)\(([^)]*)\)([\s\S]*?)\bas\s+(\$[a-z0-9_]*\$)([\s\S]*?)\4\s*;/gi
+  )];
+  const privileged = functions.filter(([, , , header]) => /security definer/i.test(header));
 
-  assert.equal(functions.length, 7, "expected to audit all seven SECURITY DEFINER functions in the schema");
-  for (const [, name, , definition] of functions) {
-    assert.match(definition, /set search_path\s*=\s*''/i, name + " must pin an empty search_path");
+  assert.equal(functions.length, 11, "expected to inspect every SQL function definition");
+  assert.equal(privileged.length, 7, "expected all seven SECURITY DEFINER functions to be audited");
+  for (const [, name, , header] of privileged) {
+    assert.match(header, /set search_path\s*=\s*''/i, name + " must pin an empty search_path");
     assert.match(
       schema,
       new RegExp("revoke all on function public\\." + name + "\\(", "i"),
