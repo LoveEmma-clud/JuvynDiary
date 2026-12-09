@@ -259,6 +259,8 @@ test("friend requests reject existing friendships and pending requests in either
 
 test("AI moderation uses a configurable free-only provider pool and fails closed", () => {
   assert.match(moderationModule, /entry\.freeOnly !== true/);
+  assert.match(moderationModule, /anthropic-messages/);
+  assert.match(moderationModule, /gemini-generate-content/);
   assert.match(moderationModule, /AI_MODERATION_PROVIDERS/);
   assert.match(moderationModule, /AI_MODERATION_KEY_/);
   assert.match(moderationModule, /endpoint\.protocol !== "https:"/);
@@ -341,4 +343,60 @@ test("AI moderation skips paid or invalid providers and does not approve uncerta
   assert.equal(outcome.status, "unavailable");
   assert.deepEqual(outcome.result.attempted, ["uncertain"]);
   assert.equal(calls, 1);
+});
+
+
+test("AI moderation supports Anthropic Messages protocol without exposing keys in request bodies", async () => {
+  const outcome = await runAiModeration("A safe feedback note", {
+    envReader: (name) => ({
+      AI_MODERATION_PROVIDERS: JSON.stringify([{
+        id: "anthropic",
+        protocol: "anthropic-messages",
+        endpoint: "https://api.anthropic.com/v1/messages",
+        model: "free-tier-model",
+        apiKeyEnv: "AI_MODERATION_KEY_ANTHROPIC",
+        freeOnly: true
+      }]),
+      AI_MODERATION_KEY_ANTHROPIC: "secret-key"
+    })[name],
+    fetcher: async (_url, options) => {
+      const body = JSON.parse(options.body);
+      assert.equal(options.headers["x-api-key"], "secret-key");
+      assert.equal(body.model, "free-tier-model");
+      assert.ok(body.system);
+      assert.doesNotMatch(options.body, /secret-key/);
+      return new Response(JSON.stringify({
+        content: [{ type: "text", text: JSON.stringify({ decision: "allow", confidence: 0.93, categories: [] }) }]
+      }), { status: 200 });
+    }
+  });
+  assert.equal(outcome.status, "approved");
+  assert.equal(outcome.result.provider, "anthropic");
+});
+
+test("AI moderation supports Gemini generateContent protocol", async () => {
+  const outcome = await runAiModeration("A safe feedback note", {
+    envReader: (name) => ({
+      AI_MODERATION_PROVIDERS: JSON.stringify([{
+        id: "gemini",
+        protocol: "gemini-generate-content",
+        endpoint: "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash:generateContent",
+        model: "gemini-flash",
+        apiKeyEnv: "AI_MODERATION_KEY_GEMINI",
+        freeOnly: true
+      }]),
+      AI_MODERATION_KEY_GEMINI: "gemini-secret"
+    })[name],
+    fetcher: async (_url, options) => {
+      const body = JSON.parse(options.body);
+      assert.equal(options.headers["x-goog-api-key"], "gemini-secret");
+      assert.ok(body.systemInstruction);
+      assert.equal(body.generationConfig.responseMimeType, "application/json");
+      return new Response(JSON.stringify({
+        candidates: [{ content: { parts: [{ text: JSON.stringify({ decision: "allow", confidence: 0.94, categories: [] }) }] } }]
+      }), { status: 200 });
+    }
+  });
+  assert.equal(outcome.status, "approved");
+  assert.equal(outcome.result.provider, "gemini");
 });
