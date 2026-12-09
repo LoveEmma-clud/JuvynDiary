@@ -8,6 +8,7 @@ const schema = readFileSync(new URL("../../supabase/schema.sql", import.meta.url
 const feedback = readFileSync(new URL("../../supabase/functions/submit-feedback/index.ts", import.meta.url), "utf8");
 const manifest = JSON.parse(readFileSync(new URL("../manifest.webmanifest", import.meta.url), "utf8"));
 const serviceWorker = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
+const androidActivity = readFileSync(new URL("../../app/src/main/java/com/juvyn/diary/MainActivity.kt", import.meta.url), "utf8");
 
 test("guest mode is read-only and limited to the public square", () => {
   assert.match(app, /const restricted = \["messages", "write", "feedback", "me"\]/);
@@ -179,4 +180,19 @@ test("developer preview bypass is build-flagged and supports local diary CRUD wi
   assert.match(app, /localStorage\.setItem\(LOCAL_DIARIES_KEY/);
   assert.match(app, /if \(developerPreview\) \{[\s\S]*?localDiaries\.filter\(item => item\.id !== entry\.id\)/);
   assert.match(app, /本地测试日记已保存/);
+});
+
+
+test("Android WebView applies system-bar and display-cutout insets to its content", () => {
+  assert.match(androidActivity, /WindowCompat\.setDecorFitsSystemWindows\(window, false\)/);
+  assert.match(androidActivity, /WindowInsetsCompat\.Type\.systemBars\(\) or WindowInsetsCompat\.Type\.displayCutout\(\)/);
+  assert.match(androidActivity, /view\.setPadding\(safeInsets\.left, safeInsets\.top, safeInsets\.right, safeInsets\.bottom\)/);
+  assert.match(androidActivity, /ViewCompat\.requestApplyInsets\(webView\)/);
+});
+
+test("PWA layout accounts for iPhone safe areas and dynamic viewport sizing", () => {
+  assert.match(html, /name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/);
+  assert.match(css, /padding-top: calc\(10px \+ env\(safe-area-inset-top, 0px\)\)/);
+  assert.match(css, /padding-bottom: env\(safe-area-inset-bottom, 0px\)/);
+  assert.match(css, /100dvh/);
 });
