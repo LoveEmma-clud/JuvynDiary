@@ -181,6 +181,7 @@ test("public diary comments are available in the square and guests cannot post",
   assert.match(migration, /for insert to authenticated/i);
   assert.match(migration, /user_id = auth\.uid\(\)/i);
   assert.match(migration, /grant select on public\.public_diary_comments to anon, authenticated/i);
+  assert.doesNotMatch(migration, /grant select on public\.diary_comments to anon, authenticated/i);
 });
 
 test("safe-area insets protect the top of the app and auth screen on notched phones", () => {
