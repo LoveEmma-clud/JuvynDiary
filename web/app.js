@@ -200,7 +200,7 @@ import { createClient } from "@supabase/supabase-js";
       const paths = Array.isArray(entry.photo_paths) ? entry.photo_paths : [];
       const urls = [];
       for (const path of paths) {
-        const { data } = await client.storage.from("diary-photos").createSignedUrl(path, 60);
+        const { data } = await client.storage.from("diary-photos").createSignedUrl(path, 3600);
         if (data?.signedUrl) urls.push(data.signedUrl);
       }
       return { ...entry, photo_urls: urls };
