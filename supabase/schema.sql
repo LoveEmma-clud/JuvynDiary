@@ -12,6 +12,39 @@ create table if not exists public.user_profiles (
   created_at timestamptz not null default now()
 );
 
+-- Only intentionally public profile fields are copied to this separately readable table.
+-- User codes and QR tokens remain private in user_profiles.
+create table if not exists public.public_profile_names (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  display_name text not null check (char_length(display_name) between 1 and 24)
+);
+
+create or replace function public.sync_public_profile_name()
+returns trigger
+language plpgsql
+set search_path = ''
+as $
+begin
+  insert into public.public_profile_names(user_id, display_name)
+  values (new.user_id, new.display_name)
+  on conflict (user_id) do update
+    set display_name = excluded.display_name;
+  return new;
+end;
+$;
+
+revoke all on function public.sync_public_profile_name() from public, anon, authenticated;
+
+drop trigger if exists sync_public_profile_name_after_write on public.user_profiles;
+create trigger sync_public_profile_name_after_write
+after insert or update of display_name on public.user_profiles
+for each row execute function public.sync_public_profile_name();
+
+insert into public.public_profile_names(user_id, display_name)
+select user_id, display_name from public.user_profiles
+on conflict (user_id) do update set display_name = excluded.display_name;
+
+
 create sequence if not exists public.user_code_overflow_seq;
 
 create or replace function public.make_user_code()
@@ -199,10 +232,11 @@ as
 select d.id, d.user_id, d.title, d.body, d.tags, d.photo_paths, d.created_at,
        coalesce(p.display_name, 'Juvyn 用户') as author_name
 from public.diaries d
-left join public.user_profiles p on p.user_id = d.user_id
+left join public.public_profile_names p on p.user_id = d.user_id
 where d.visibility = 'public';
 
 alter table public.user_profiles enable row level security;
+alter table public.public_profile_names enable row level security;
 alter table public.diaries enable row level security;
 alter table public.friend_requests enable row level security;
 alter table public.friendships enable row level security;
@@ -219,6 +253,10 @@ grant select, insert, update on public.feedback_submissions to service_role;
 drop policy if exists "profile owner reads own profile" on public.user_profiles;
 create policy "profile owner reads own profile" on public.user_profiles
 for select to authenticated using (user_id = auth.uid());
+
+drop policy if exists "public profile names are readable" on public.public_profile_names;
+create policy "public profile names are readable" on public.public_profile_names
+for select to anon, authenticated using (true);
 
 drop policy if exists "diary owner or public can read" on public.diaries;
 create policy "diary owner or public can read" on public.diaries
@@ -424,6 +462,7 @@ grant execute on function public.get_my_social_connections() to authenticated;
 
 -- Explicit table grants; row-level security remains the authorization boundary.
 grant select on public.user_profiles to authenticated;
+grant select on public.public_profile_names to anon, authenticated;
 grant select on public.diaries to anon, authenticated;
 grant insert, update, delete on public.diaries to authenticated;
 grant select, insert, update on public.friend_requests to authenticated;
