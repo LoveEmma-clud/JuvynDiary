@@ -6,6 +6,8 @@ const app = readFileSync(new URL("../app.js", import.meta.url), "utf8");
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const schema = readFileSync(new URL("../../supabase/schema.sql", import.meta.url), "utf8");
 const feedback = readFileSync(new URL("../../supabase/functions/submit-feedback/index.ts", import.meta.url), "utf8");
+const moderationModule = readFileSync(new URL("../../supabase/functions/submit-feedback/moderation.js", import.meta.url), "utf8");
+import { runAiModeration } from "../../supabase/functions/submit-feedback/moderation.js";
 const manifest = JSON.parse(readFileSync(new URL("../manifest.webmanifest", import.meta.url), "utf8"));
 const serviceWorker = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
 const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
@@ -250,4 +252,91 @@ test("friend requests reject existing friendships and pending requests in either
   assert.match(friendMigration, /revoke insert on public\.friend_requests from public, anon, authenticated/);
   assert.match(friendMigration, /fr\.sender_id = target_id and fr\.receiver_id = auth\.uid\(\)/);
   assert.match(friendMigration, /Users are already friends/);
+});
+
+
+test("AI moderation uses a configurable free-only provider pool and fails closed", () => {
+  assert.match(moderationModule, /entry\.freeOnly !== true/);
+  assert.match(moderationModule, /AI_MODERATION_PROVIDERS/);
+  assert.match(moderationModule, /AI_MODERATION_KEY_/);
+  assert.match(moderationModule, /endpoint\.protocol !== "https:"/);
+  assert.match(moderationModule, /confidence >= 0\.85/);
+  assert.match(moderationModule, /status: "unavailable"/);
+  assert.match(moderationModule, /setTimeout\(\(\) => controller\.abort\(\), 8000\)/);
+});
+
+test("AI moderation fails over after a provider error and accepts only high-confidence allow", async () => {
+  const providers = [
+    { id: "provider_one", endpoint: "https://one.example/v1/chat/completions", model: "free-model-a", apiKeyEnv: "AI_MODERATION_KEY_ONE", freeOnly: true },
+    { id: "provider_two", endpoint: "https://two.example/v1/chat/completions", model: "free-model-b", apiKeyEnv: "AI_MODERATION_KEY_TWO", freeOnly: true }
+  ];
+  const calls = [];
+  const outcome = await runAiModeration("A normal product suggestion", {
+    envReader: (name) => ({
+      AI_MODERATION_PROVIDERS: JSON.stringify(providers),
+      AI_MODERATION_KEY_ONE: "key-one",
+      AI_MODERATION_KEY_TWO: "key-two"
+    })[name],
+    fetcher: async (url) => {
+      calls.push(url);
+      if (calls.length === 1) return new Response("rate limited", { status: 429 });
+      return new Response(JSON.stringify({
+        choices: [{ message: { content: JSON.stringify({ decision: "allow", confidence: 0.96, categories: [] }) } }]
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+  });
+  assert.equal(outcome.status, "approved");
+  assert.equal(outcome.result.provider, "provider_two");
+  assert.deepEqual(outcome.result.attempted, ["provider_one", "provider_two"]);
+  assert.equal(calls.length, 2);
+});
+
+test("AI moderation rejects unsafe feedback and never calls later providers after a rejection", async () => {
+  const providers = [
+    { id: "first", endpoint: "https://one.example/v1/chat/completions", model: "free-a", apiKeyEnv: "AI_MODERATION_KEY_ONE", freeOnly: true },
+    { id: "second", endpoint: "https://two.example/v1/chat/completions", model: "free-b", apiKeyEnv: "AI_MODERATION_KEY_TWO", freeOnly: true }
+  ];
+  let calls = 0;
+  const outcome = await runAiModeration("Threatening content", {
+    envReader: (name) => ({
+      AI_MODERATION_PROVIDERS: JSON.stringify(providers),
+      AI_MODERATION_KEY_ONE: "key-one",
+      AI_MODERATION_KEY_TWO: "key-two"
+    })[name],
+    fetcher: async () => {
+      calls += 1;
+      return new Response(JSON.stringify({
+        choices: [{ message: { content: JSON.stringify({ decision: "reject", confidence: 0.99, categories: ["violence"] }) } }]
+      }), { status: 200 });
+    }
+  });
+  assert.equal(outcome.status, "rejected");
+  assert.equal(outcome.result.provider, "first");
+  assert.equal(calls, 1);
+});
+
+test("AI moderation skips paid or invalid providers and does not approve uncertain output", async () => {
+  const providers = [
+    { id: "paid", endpoint: "https://paid.example/v1/chat/completions", model: "model", apiKeyEnv: "AI_MODERATION_KEY_PAID", freeOnly: false },
+    { id: "insecure", endpoint: "http://bad.example/v1/chat/completions", model: "model", apiKeyEnv: "AI_MODERATION_KEY_BAD", freeOnly: true },
+    { id: "uncertain", endpoint: "https://ok.example/v1/chat/completions", model: "model", apiKeyEnv: "AI_MODERATION_KEY_OK", freeOnly: true }
+  ];
+  let calls = 0;
+  const outcome = await runAiModeration("Ambiguous content", {
+    envReader: (name) => ({
+      AI_MODERATION_PROVIDERS: JSON.stringify(providers),
+      AI_MODERATION_KEY_PAID: "paid-key",
+      AI_MODERATION_KEY_BAD: "bad-key",
+      AI_MODERATION_KEY_OK: "ok-key"
+    })[name],
+    fetcher: async () => {
+      calls += 1;
+      return new Response(JSON.stringify({
+        choices: [{ message: { content: JSON.stringify({ decision: "uncertain", confidence: 0.5, categories: [] }) } }]
+      }), { status: 200 });
+    }
+  });
+  assert.equal(outcome.status, "unavailable");
+  assert.deepEqual(outcome.result.attempted, ["uncertain"]);
+  assert.equal(calls, 1);
 });
