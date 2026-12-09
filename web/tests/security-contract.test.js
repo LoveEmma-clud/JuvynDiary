@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const app = readFileSync(new URL("../app.js", import.meta.url), "utf8");
+const supabaseClient = readFileSync(new URL("../supabase-client.js", import.meta.url), "utf8");
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const schema = readFileSync(new URL("../../supabase/schema.sql", import.meta.url), "utf8");
 const feedback = readFileSync(new URL("../../supabase/functions/submit-feedback/index.ts", import.meta.url), "utf8");
@@ -45,7 +46,7 @@ test("feedback requires an authenticated user and fails closed when moderation i
 
 test("browser bundle never contains the Supabase service-role secret", () => {
   assert.doesNotMatch(app, /SUPABASE_SERVICE_ROLE_KEY|service_role/i);
-  assert.match(app, /VITE_SUPABASE_ANON_KEY/);
+  assert.match(supabaseClient, /VITE_SUPABASE_ANON_KEY/);
 });
 
 test("public square is backed by a view that filters private diaries", () => {
