@@ -234,3 +234,10 @@ test("production PWA workflow runs on the Android development branch without pre
   assert.match(workflow, /branches:\s*\[[^\]]*feature\/android-developer-test-apk/);
   assert.doesNotMatch(workflow, /VITE_DEVELOPER_PREVIEW/);
 });
+
+test("developer preview never initializes or calls the production Supabase client", () => {
+  assert.match(app, /const developerPreview = import\.meta\.env\.VITE_DEVELOPER_PREVIEW === "true";[\s\S]*?const client = configured && !developerPreview/);
+  assert.match(app, /async function loadAdminPanel\(\)\s*\{\s*if \(developerPreview\)/);
+  assert.match(app, /if \(!mine && currentUser && !isGuest && !developerPreview\)/);
+  assert.match(app, /if \(client && !developerPreview\) await client\.auth\.signOut\(\)/);
+});
