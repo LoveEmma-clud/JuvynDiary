@@ -21,7 +21,7 @@ This project uses Supabase for authentication, database access, and private phot
 5. Run `migrations/202612090001_revoke_public_rls_auto_enable.sql` to ensure the Supabase RLS auto-enable helper cannot be invoked directly by API roles. Confirm the function exists in the target Supabase project before applying it.
 6. Run `migrations/202612090002_repair_login_failure_function.sql` to install the corrected masked-login audit function, especially if the initial schema was applied before this repair.
 7. Run `migrations/202612100001_public_diary_comments.sql` to enable public-diary comments, authenticated-only posting, reply validation, soft deletion, and per-user rate limiting.
-9. In Authentication settings, configure the site URL and allowed redirect URLs for the eventual production domain.
+8. In Authentication settings, configure the site URL and allowed redirect URLs for the eventual production domain.
 9. Enable email confirmation and configure the email templates. Test registration, resend-confirmation, and sign-in using test accounts first. Supabase default SMTP is restricted to pre-authorized team addresses; configure a custom SMTP provider such as the existing Resend account before expecting public users to receive confirmation emails.
 10. In the web build environment, set:
    - `VITE_SUPABASE_URL`: the project URL
