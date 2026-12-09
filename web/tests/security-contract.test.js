@@ -197,3 +197,16 @@ test("PWA layout accounts for iPhone safe areas and dynamic viewport sizing", ()
   assert.match(css, /padding-bottom: env\(safe-area-inset-bottom, 0px\)/);
   assert.match(css, /100dvh/);
 });
+
+test("comments are limited to public diaries; guests can read but only authenticated users can write", () => {
+  const migration = readFileSync(new URL("../../supabase/migrations/202612090001_diary_comments.sql", import.meta.url), "utf8");
+  assert.match(migration, /alter table public\\.diary_comments enable row level security/);
+  assert.match(migration, /for select to anon, authenticated[\\s\\S]*?d\\.visibility = 'public'/);
+  assert.match(migration, /for insert to authenticated[\\s\\S]*?user_id = auth\\.uid\\(\\)[\\s\\S]*?d\\.visibility = 'public'/);
+  assert.match(migration, /user_id = auth\\.uid\\(\\)[\\s\\S]*?d\\.user_id = auth\\.uid\\(\\)/);
+  assert.match(migration, /new\\.user_id <> auth\\.uid\\(\\)/);
+  assert.match(app, /client\\.from\\("diary_comments"\\)\\.insert/);
+  assert.match(app, /localComments\\.push/);
+  assert.match(app, /if \\(!currentUser \\|\\| isGuest\\)/);
+  assert.match(app, /评论 \/ 查看评论/);
+});
