@@ -223,3 +223,8 @@ test("public diary comments use an invoker view, rate limits, and owner-aware so
   assert.match(app, /localComments\.push/);
   assert.match(app, /if \(!currentUser \|\| isGuest\)/);
 });
+
+test("comment reply styles are parsed without a literal escaped newline", () => {
+  assert.doesNotMatch(css, /\\n/);
+  assert.match(css, /\.comment-row\.comment-reply\{[^}]*margin-left/);
+});
