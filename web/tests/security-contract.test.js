@@ -244,10 +244,10 @@ test("developer preview never initializes or calls the production Supabase clien
 
 test("friend requests reject existing friendships and pending requests in either direction", () => {
   const friendMigration = readFileSync(new URL("../../supabase/migrations/202612080001_harden_friend_requests.sql", import.meta.url), "utf8");
-  assert.match(schema, /friend_requests_pending_unordered_pair_idx/);
+  assert.match(schema, /revoke insert on public\.friend_requests from public, anon, authenticated/);
   assert.match(schema, /hashtextextended\(\s*'friend-request:'/);
   assert.match(schema, /from public\.friendships f[\s\S]*?f\.user_low = least\(auth\.uid\(\), target_id\)/);
-  assert.match(friendMigration, /create unique index if not exists friend_requests_pending_unordered_pair_idx/);
+  assert.match(friendMigration, /revoke insert on public\.friend_requests from public, anon, authenticated/);
   assert.match(friendMigration, /fr\.sender_id = target_id and fr\.receiver_id = auth\.uid\(\)/);
   assert.match(friendMigration, /Users are already friends/);
 });
