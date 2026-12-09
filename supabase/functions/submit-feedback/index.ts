@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { runAiModeration } from "./moderation.js";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -19,13 +20,12 @@ Deno.serve(async (request: Request) => {
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  const openAiKey = Deno.env.get("OPENAI_API_KEY");
   const resendKey = Deno.env.get("RESEND_API_KEY");
   const fromEmail = Deno.env.get("RESEND_FROM_EMAIL");
   const toEmail = Deno.env.get("FEEDBACK_TO_EMAIL");
 
   // Fail closed. No feedback is emailed unless moderation and delivery are configured.
-  if (!supabaseUrl || !anonKey || !serviceRoleKey || !openAiKey || !resendKey || !fromEmail || !toEmail) {
+  if (!supabaseUrl || !anonKey || !serviceRoleKey || !resendKey || !fromEmail || !toEmail) {
     return json(503, { message: "反馈审核服务尚未完成配置，请稍后再试。" });
   }
 
@@ -72,46 +72,31 @@ Deno.serve(async (request: Request) => {
   if (reserveError) return json(503, { message: "暂时无法提交反馈，请稍后重试。" });
   if (!recordId) return json(429, { message: "每天最多提交 5 条反馈，请明天再试。" });
 
-  let moderation: Record<string, unknown>;
-  try {
-    const response = await fetch("https://api.openai.com/v1/moderations", {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${openAiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ model: "omni-moderation-latest", input: content }),
-    });
-    if (!response.ok) throw new Error("Moderation service unavailable");
-    const result = await response.json();
-    const item = result.results?.[0];
-    if (!item || typeof item.flagged !== "boolean") throw new Error("Invalid moderation response");
-    moderation = {
-      flagged: item.flagged,
-      categories: item.categories || {},
-      checked_at: new Date().toISOString(),
-    };
-    if (item.flagged) {
-      const { error: rejectUpdateError } = await admin.from("feedback_submissions").update({
-        moderation_status: "rejected",
-        moderation_result: moderation,
-        delivery_status: "not_sent",
-      }).eq("id", recordId);
-      if (rejectUpdateError) {
-        return json(503, { message: "审核已拒绝该反馈，邮件未发送；审核记录暂时无法保存。" });
-      }
-      return json(400, { message: "反馈未通过内容安全审核，因此没有发送邮件。请修改内容后再提交。" });
+  const moderationOutcome = await runAiModeration(content);
+  const moderation = moderationOutcome.result;
+
+  if (moderationOutcome.status === "rejected") {
+    const { error: rejectUpdateError } = await admin.from("feedback_submissions").update({
+      moderation_status: "rejected",
+      moderation_result: moderation,
+      delivery_status: "not_sent",
+    }).eq("id", recordId);
+    if (rejectUpdateError) {
+      return json(503, { message: "审核已拒绝该反馈，邮件未发送；审核记录暂时无法保存。" });
     }
-  } catch {
+    return json(400, { message: "反馈未通过内容安全审核，因此没有发送邮件。请修改内容后再提交。" });
+  }
+
+  if (moderationOutcome.status !== "approved") {
     const { error: failureUpdateError } = await admin.from("feedback_submissions").update({
       moderation_status: "failed",
-      moderation_result: { error: "moderation_unavailable", checked_at: new Date().toISOString() },
+      moderation_result: moderation,
       delivery_status: "not_sent",
     }).eq("id", recordId);
     if (failureUpdateError) {
       return json(503, { message: "内容安全审核不可用，邮件未发送；失败状态暂时无法保存。" });
     }
-    return json(503, { message: "内容安全审核暂时不可用，反馈未发送。请稍后重试。" });
+    return json(503, { message: "所有已配置的免费 AI 审核服务暂时不可用或无法给出可靠结论，反馈未发送。" });
   }
 
   const { error: approvalUpdateError } = await admin.from("feedback_submissions")
