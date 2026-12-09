@@ -119,27 +119,39 @@ import { createClient } from "@supabase/supabase-js";
   }
   const saveLocalComments = () => localStorage.setItem(LOCAL_COMMENTS_KEY, JSON.stringify(localComments));
 
-  function renderDiaryComments(entry, host, comments) {
-    host.replaceChildren();
+  function renderDiaryComments(entry, list, comments, onReply, reload) {
+    list.replaceChildren();
     if (!comments.length) {
-      host.append(Object.assign(document.createElement("p"), {
+      list.append(Object.assign(document.createElement("p"), {
         className: "comment-empty", textContent: "还没有评论，来写下第一条吧。"
       }));
     }
     comments.forEach(comment => {
+      const content = comment.content || comment.body || "";
+      const deleted = Boolean(comment.deleted_at) || content === "该评论已删除";
       const row = document.createElement("article");
-      row.className = "comment-row";
+      row.className = "comment-row" + (comment.parent_comment_id ? " comment-reply" : "");
       const meta = document.createElement("div");
       meta.className = "comment-meta";
       meta.textContent = (comment.author_name || "Juvyn 用户") + " · " +
         (comment.created_at ? new Date(comment.created_at).toLocaleString("zh-CN") : "");
       const body = document.createElement("p");
       body.className = "comment-body";
-      body.textContent = comment.body || "";
+      body.textContent = deleted ? "该评论已删除" : content;
       row.append(meta, body);
-      const canDelete = developerPreview || (currentUser &&
-        (comment.user_id === currentUser.id || entry.user_id === currentUser.id));
-      if (canDelete) {
+
+      const actions = document.createElement("div");
+      actions.className = "comment-actions";
+      if (!deleted && !comment.parent_comment_id && currentUser && !isGuest) {
+        const reply = document.createElement("button");
+        reply.type = "button";
+        reply.className = "text-button comment-reply-button";
+        reply.textContent = "回复";
+        reply.addEventListener("click", () => onReply(comment));
+        actions.append(reply);
+      }
+      const canDelete = developerPreview || comment.can_delete === true;
+      if (canDelete && !deleted) {
         const remove = document.createElement("button");
         remove.type = "button";
         remove.className = "text-button comment-delete";
@@ -147,22 +159,26 @@ import { createClient } from "@supabase/supabase-js";
         remove.addEventListener("click", async () => {
           if (!confirm("确定删除这条评论吗？")) return;
           if (developerPreview) {
-            localComments = localComments.filter(item => item.id !== comment.id);
+            localComments = localComments.map(item => item.id === comment.id
+              ? { ...item, deleted_at: new Date().toISOString() } : item);
             saveLocalComments();
           } else {
-            const { error } = await client.from("diary_comments").delete().eq("id", comment.id);
+            const { error } = await client.from("diary_comments")
+              .update({ deleted_at: new Date().toISOString() }).eq("id", comment.id);
             if (error) {
-              host.append(Object.assign(document.createElement("p"), {
+              list.append(Object.assign(document.createElement("p"), {
                 className: "notice", textContent: "删除失败，请稍后重试。"
               }));
+              console.error(error);
               return;
             }
           }
-          await loadDiaryComments(entry, host);
+          await reload();
         });
-        row.append(remove);
+        actions.append(remove);
       }
-      host.append(row);
+      if (actions.childElementCount) row.append(actions);
+      list.append(row);
     });
   }
 
@@ -172,13 +188,32 @@ import { createClient } from "@supabase/supabase-js";
     list.className = "comment-list";
     list.textContent = "正在加载评论…";
     host.append(list);
+    const status = document.createElement("p");
+    status.className = "comment-status";
+    let replyTo = null;
+    const input = document.createElement("textarea");
+    input.rows = 2;
+    input.maxLength = 1000;
+    input.required = true;
+    input.placeholder = "写下友善的评论（最多 1000 字）";
+    const onReply = comment => {
+      replyTo = comment.id;
+      input.focus();
+      status.textContent = "正在回复这条评论。";
+    };
+    const reload = () => loadDiaryComments(entry, host);
     let comments = [];
     if (developerPreview) {
       comments = localComments.filter(item => item.diary_id === entry.id)
-        .slice().sort((a, b) => a.created_at.localeCompare(b.created_at));
+        .slice().sort((a, b) => a.created_at.localeCompare(b.created_at))
+        .map(item => ({
+          ...item,
+          content: item.deleted_at ? "该评论已删除" : (item.content || item.body || ""),
+          can_delete: true
+        }));
     } else {
-      const { data, error } = await client.from("diary_comments")
-        .select("id,diary_id,user_id,author_name,body,created_at")
+      const { data, error } = await client.from("public_diary_comments")
+        .select("id,diary_id,parent_comment_id,content,created_at,is_mine,can_delete,author_name")
         .eq("diary_id", entry.id).order("created_at", { ascending: true }).limit(100);
       if (error) {
         list.textContent = "评论暂时无法加载，请确认数据库评论迁移已执行。";
@@ -187,7 +222,7 @@ import { createClient } from "@supabase/supabase-js";
       }
       comments = data || [];
     }
-    renderDiaryComments(entry, list, comments);
+    renderDiaryComments(entry, list, comments, onReply, reload);
     if (!currentUser || isGuest) {
       host.append(Object.assign(document.createElement("p"), {
         className: "comment-hint", textContent: "登录后即可发表评论。"
@@ -196,11 +231,6 @@ import { createClient } from "@supabase/supabase-js";
     }
     const form = document.createElement("form");
     form.className = "comment-form";
-    const input = document.createElement("textarea");
-    input.rows = 2;
-    input.maxLength = 1000;
-    input.required = true;
-    input.placeholder = "写下你的评论（最多 1000 字）";
     const submit = document.createElement("button");
     submit.type = "submit";
     submit.className = "secondary-button";
@@ -208,31 +238,34 @@ import { createClient } from "@supabase/supabase-js";
     form.append(input, submit);
     form.addEventListener("submit", async event => {
       event.preventDefault();
-      const body = input.value.trim();
-      if (!body || submit.disabled) return;
+      const content = input.value.trim();
+      if (!content || content.length > 1000 || submit.disabled) return;
       submit.disabled = true;
       if (developerPreview) {
         localComments.push({
           id: crypto.randomUUID(), diary_id: entry.id, user_id: currentUser.id,
-          author_name: "开发者测试账号", body, created_at: new Date().toISOString()
+          parent_comment_id: replyTo, author_name: "开发者测试账号",
+          content, created_at: new Date().toISOString(), deleted_at: null
         });
         saveLocalComments();
       } else {
         const { error } = await client.from("diary_comments").insert({
-          diary_id: entry.id, user_id: currentUser.id, body
+          diary_id: entry.id, user_id: currentUser.id, parent_comment_id: replyTo, content
         });
         if (error) {
           submit.disabled = false;
-          host.append(Object.assign(document.createElement("p"), {
-            className: "notice", textContent: "评论发送失败，请稍后重试。"
-          }));
+          status.textContent = error.message?.includes("wait")
+            ? "评论太频繁，请稍后再试。" : "评论发送失败，请稍后重试。";
           console.error(error);
           return;
         }
       }
-      await loadDiaryComments(entry, host);
+      input.value = "";
+      replyTo = null;
+      status.textContent = "评论已发送。";
+      await reload();
     });
-    host.append(form);
+    host.append(status, form);
   }
 
   function entryCard(entry, mine = false) {
