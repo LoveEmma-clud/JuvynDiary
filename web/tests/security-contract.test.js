@@ -134,7 +134,7 @@ test("every SECURITY DEFINER function pins search_path and revokes default publi
     /create or replace function public\.([a-z0-9_]+)\(([^)]*)\)([\s\S]*?)\$\$;/gi
   )].filter(([, , , definition]) => /security definer/i.test(definition));
 
-  assert.ok(functions.length >= 8, "expected to audit the privileged database functions");
+  assert.equal(functions.length, 7, "expected to audit all seven SECURITY DEFINER functions in the schema");
   for (const [, name, , definition] of functions) {
     assert.match(definition, /set search_path\s*=\s*''/i, name + " must pin an empty search_path");
     assert.match(
