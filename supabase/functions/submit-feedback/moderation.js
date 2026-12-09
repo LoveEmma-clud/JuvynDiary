@@ -85,6 +85,7 @@ export async function runAiModeration(content, options = {}) {
   const fetcher = options.fetcher || fetch;
   const providers = parseProviders(envReader("AI_MODERATION_PROVIDERS"));
   const attempted = [];
+  let safetyConcern = false;
 
   for (const provider of providers) {
     const apiKey = envReader(provider.apiKeyEnv);
@@ -147,7 +148,11 @@ export async function runAiModeration(content, options = {}) {
         checked_at: new Date().toISOString()
       };
       if (decision.decision === "reject") return { status: "rejected", result };
-      if (decision.decision === "allow" && decision.confidence >= 0.85 && decision.categories.length === 0) {
+      if (decision.decision === "allow" && decision.categories.length > 0) {
+        safetyConcern = true;
+        continue;
+      }
+      if (decision.decision === "allow" && decision.confidence >= 0.85 && !safetyConcern) {
         return { status: "approved", result };
       }
       // An uncertain or low-confidence result is not an approval; try another provider.
