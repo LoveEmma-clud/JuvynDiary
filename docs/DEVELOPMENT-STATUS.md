@@ -31,7 +31,7 @@ For the Android developer-test branch, latest confirmed successful code validati
 - `npm test`: 29 tests passed, 0 failed in Android workflow run #63 and PWA workflow run #241.
 - Production PWA build: passed; artifact uploaded (run #241).
 - Production bundle secret scan: passed (run #241).
-- Supabase backend SQL parser and PL/pgSQL function-body guard: passed (run #170).
+- Supabase backend SQL parser and PL/pgSQL function-body guard: passed (run #176).
 - Deno type-check for Edge Functions: passed (run #109).
 - Android developer test APK: build and upload passed in Android workflow run #63.
 
@@ -64,7 +64,7 @@ The test suite contains source-contract checks; it does not replace live RLS int
 - Developer preview no longer creates a Supabase client at all; report, admin-panel, and logout paths are also guarded so local test actions cannot reach the production backend.
 - Friend requests now go only through the authenticated server-side RPC; direct client inserts are revoked. The RPC serializes both directions of a user pair and rejects requests when the users are already friends or either direction already has a pending request.
 - Latest code-validation commit: `bec7e90f95f6688f559151d0da27f4eff494fb1d`; 29 source-contract tests passed. Production PWA workflow run #241 and Android developer APK workflow run #63 passed, including production bundle secret scanning. Backend SQL validation run #176 passed.
-- At the latest code-validation commit, the branch was ahead of `main` by 242 commits with no commits missing from `main`; the old PR branch remained independently diverged (66 ahead / 43 behind). Do not merge either branch automatically.
+- At the latest code-validation commit, the branch was ahead of `main` by 250 commits with no commits missing from `main`; the old PR branch remained independently diverged (66 ahead / 43 behind). Do not merge either branch automatically.
 
 ## Next work
 
