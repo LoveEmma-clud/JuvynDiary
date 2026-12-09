@@ -2,7 +2,7 @@
 
 Updated: 2026-12-10 (UTC+8)
 Working branch: `feature/android-developer-test-apk`
-Latest checked branch head: `4dd8da99607ec1ccc777804e24d904e2c1f0aeab`
+Latest checked branch head: `dcdddd7f534c92928a8fdbb23eb555bfe212ad7a`
 
 ## Branch and pull request
 
@@ -46,7 +46,7 @@ Latest test/PWA validation commit: `a817271ee4679eaff693b7d8f2c9de0058a13be4`.
 - PWA workflow run #250: 37 tests passed, 0 failed; production PWA build and bundle secret scan passed.
 - Edge Function Deno type-check run #117: passed for the feedback function and all moderation adapters.
 - Backend SQL validation run #185: passed. No database schema changes were made as part of the AI moderation work.
-- Android developer APK workflow run #87: in progress at the last check. Earlier APK run #72 passed with the 35-test suite.
+- Android developer APK workflow run #87: passed; the 37-test suite, PWA asset build, secret scan, Android debug APK build, and artifact upload all succeeded. Artifact expires 2027-01-08; SHA-256 `9af50857d5a80c6cb360276683093f69343529758e87d6072dd6a392a009c247`.
 - Tests include source-contract checks and mocked provider responses. They do not replace live AI-provider integration, real RLS integration, or physical-device testing.
 
 ## Supabase and release boundaries
@@ -64,7 +64,7 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 
 ## Next work
 
-1. Finish the current Android APK workflow and record the latest artifact.
+1. Install and test the latest developer APK on the user's Android device; the CI build does not prove physical-device behavior.
 2. Review and test the complete private-diary and Storage RLS boundary; do not deploy schema until explicitly approved.
 3. Verify candidate providers' current free quotas and billing hard-stop behavior, then configure keys only after the owner supplies/approves them.
 4. Test the feedback moderation chain against real provider APIs and Resend only after configuration approval.
