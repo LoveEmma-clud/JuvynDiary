@@ -12,7 +12,7 @@ Pull request: [#2](https://github.com/LoveEmma-clud/JuvynDiary/pull/2) — open,
 - Removed the obsolete email-OTP approval-request and validation workflows, bootstrap guide, Edge Function, migration, and configuration from both `main` and the feature branch after the owner cancelled the email-OTP code-change gate. No OTP-related source files remain in either branch.
 - The dedicated Android developer-test APK workflow runs on pushes to `feature/android-developer-test-apk` and can also be started manually. It enables the local-only preview flag only for this test APK; production PWA builds retain authentication.
 - Added Node's built-in test runner and 35 privacy, access-control, PWA, UI-regression, cleanup, and AI-provider contract tests under `web/tests/`.
-- Added the tests to the PWA build workflow and documented `npm test`. The current suite contains 29 source-contract tests.
+- Added the tests to the PWA build workflow and documented `npm test`. The current suite contains 29 existing source-contract tests plus 6 mocked AI-provider tests (35 total).
 - Added a production-bundle secret scanner that rejects server-secret environment names and Supabase service-role JWTs; it runs automatically after every PWA production build.
 - Lazy-loaded QR generation and camera-scanning libraries. The initial JavaScript bundle is about 254 KB (gzip about 68 KB); QR scanning and QR generation load separately.
 - Fixed diary-photo cleanup when an upload or diary write fails. Cleanup failures are now non-blocking and logged for diagnosis; diary deletion reports if photo cleanup could not complete. Temporary preview object URLs are revoked when previews are cleared.
@@ -22,7 +22,32 @@ Pull request: [#2](https://github.com/LoveEmma-clud/JuvynDiary/pull/2) — open,
 - Added a developer-only preview mode for the Android test APK: it opens directly into the app without login, stores test diaries and comments locally, and does not bypass authentication in production builds.
 - Added public diary comments with local preview storage and server-backed comments, top-level replies, soft deletion, and a per-user limit of 10 comments per minute. Comment authors and diary owners can delete comments; guests can read but cannot post. The public comments view uses caller privileges and exposes only public diary comments and public display names.
 - Hardened the public diary feed design: the public view uses `security_invoker`; public display names are projected into a separate table containing no user codes or QR tokens, so the feed does not need broad access to private profile fields.
-- Added regression checks for registration consent, masked login-failure auditing, guest restrictions, self-report prevention, duplicate reports, friend-request transition rules, audited admin report actions, RLS enablement on every public application table, private feedback storage, and the complete inventory of SECURITY DEFINER functions. The SQL-function audit recognizes both `$` and tagged dollar-quote bodies.
+- Added regression checks for registration consent, masked login-failure auditing, guest restrictions, self-report prevention, duplicate reports, friend-request transition rules, audited admin report actions, RLS enablement on every public application table, private feedback storage, and the complete inventory of SECURITY DEFINER functions. The SQL-function audit recognizes both `# JuvynDiary development status
+
+Updated: 2026-12-10 (UTC+8)
+Working branch: `feature/android-developer-test-apk`
+Pull request: [#2](https://github.com/LoveEmma-clud/JuvynDiary/pull/2) — open, draft, not merged; it still points to `feature/pwa-cross-platform-foundation`. At the latest code-validation commit, the working branch was 76 commits ahead and 43 behind `feature/pwa-cross-platform-foundation`; it is not included in PR #2. Compared with `main`, that code-validation commit was 250 commits ahead and 0 behind. PR #2 still targets the older PWA branch. Do not merge or rebase automatically.
+
+## Completed in recent development sessions
+
+- Repaired the malformed `record_login_failure` PL/pgSQL function in `supabase/schema.sql`, including masked-email validation, transaction locking, and per-identifier hourly rate limiting.
+- Added migration `202612090002_repair_login_failure_function.sql` so an existing database can receive the same repair after the initial schema.
+- Removed the obsolete email-OTP code-change approval implementation from the feature branch, including its Edge Function, approval page, migration, bootstrap instructions, and workflow configuration.
+- Removed the obsolete email-OTP approval-request and validation workflows, bootstrap guide, Edge Function, migration, and configuration from both `main` and the feature branch after the owner cancelled the email-OTP code-change gate. No OTP-related source files remain in either branch.
+- The dedicated Android developer-test APK workflow runs on pushes to `feature/android-developer-test-apk` and can also be started manually. It enables the local-only preview flag only for this test APK; production PWA builds retain authentication.
+- Added Node's built-in test runner and 35 privacy, access-control, PWA, UI-regression, cleanup, and AI-provider contract tests under `web/tests/`.
+- Added the tests to the PWA build workflow and documented `npm test`. The current suite contains 29 existing source-contract tests plus 6 mocked AI-provider tests (35 total).
+- Added a production-bundle secret scanner that rejects server-secret environment names and Supabase service-role JWTs; it runs automatically after every PWA production build.
+- Lazy-loaded QR generation and camera-scanning libraries. The initial JavaScript bundle is about 254 KB (gzip about 68 KB); QR scanning and QR generation load separately.
+- Fixed diary-photo cleanup when an upload or diary write fails. Cleanup failures are now non-blocking and logged for diagnosis; diary deletion reports if photo cleanup could not complete. Temporary preview object URLs are revoked when previews are cleared.
+- Corrected the PWA manifest paths for Vite's hashed manifest asset and removed a duplicate stale public manifest.
+- Added iOS home-screen metadata and updated the service worker to cache only static, same-origin GET assets. It does not cache API calls, POSTs, or cross-origin responses.
+- Added Android WebView system-bar/display-cutout insets and iPhone PWA safe-area/dynamic viewport handling to prevent content being covered by the status bar or home indicator.
+- Added a developer-only preview mode for the Android test APK: it opens directly into the app without login, stores test diaries and comments locally, and does not bypass authentication in production builds.
+- Added public diary comments with local preview storage and server-backed comments, top-level replies, soft deletion, and a per-user limit of 10 comments per minute. Comment authors and diary owners can delete comments; guests can read but cannot post. The public comments view uses caller privileges and exposes only public diary comments and public display names.
+- Hardened the public diary feed design: the public view uses `security_invoker`; public display names are projected into a separate table containing no user codes or QR tokens, so the feed does not need broad access to private profile fields.
+ and tagged dollar-quote bodies.
+- Replaced the feedback moderation's single OpenAI dependency with a vendor-neutral provider router supporting OpenAI-compatible Chat Completions, Anthropic Messages, and Gemini generateContent. Any provider brand can be configured when it supports one of these protocols; a new adapter can be added for other protocols. The router supports up to five configured free-tier providers, failover, per-provider timeouts, strict JSON decision validation, and fail-closed behavior.
 
 ## Verified checks
 
