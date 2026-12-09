@@ -20,28 +20,29 @@ This project uses Supabase for authentication, database access, and private phot
 4. Then run `migrations/202612080002_harden_content_reports.sql` to reject blank report reasons, prevent self-reporting, and limit duplicate reports.
 5. Run `migrations/202612090001_revoke_public_rls_auto_enable.sql` to ensure the Supabase RLS auto-enable helper cannot be invoked directly by API roles. Confirm the function exists in the target Supabase project before applying it.
 6. Run `migrations/202612090002_repair_login_failure_function.sql` to install the corrected masked-login audit function, especially if the initial schema was applied before this repair.
-7. In Authentication settings, configure the site URL and allowed redirect URLs for the eventual production domain.
-8. Enable email confirmation and configure the email templates. Test registration, resend-confirmation, and sign-in using test accounts first. Supabase default SMTP is restricted to pre-authorized team addresses; configure a custom SMTP provider such as the existing Resend account before expecting public users to receive confirmation emails.
-9. In the web build environment, set:
+7. Run `migrations/202612100001_public_diary_comments.sql` to enable public-square comments and replies, enforce authenticated-only posting, validate reply targets, apply soft deletion, and rate-limit comment submissions.
+8. In Authentication settings, configure the site URL and allowed redirect URLs for the eventual production domain.
+9. Enable email confirmation and configure the email templates. Test registration, resend-confirmation, and sign-in using test accounts first. Supabase default SMTP is restricted to pre-authorized team addresses; configure a custom SMTP provider such as the existing Resend account before expecting public users to receive confirmation emails.
+10. In the web build environment, set:
    - `VITE_SUPABASE_URL`: the project URL
    - `VITE_SUPABASE_ANON_KEY`: the anon/public key
-10. The Supabase function settings in `config.toml` disable JWT verification only for the failed-login audit endpoint; feedback submission continues to require a valid JWT.
-11. Deploy the failed-login audit function (it records only a masked email identifier, never a password or token):
+11. The Supabase function settings in `config.toml` disable JWT verification only for the failed-login audit endpoint; feedback submission continues to require a valid JWT.
+12. Deploy the failed-login audit function (it records only a masked email identifier, never a password or token):
    `supabase functions deploy record-login-failure`
-12. Deploy the feedback Edge Function only after explicitly approving the AI moderation API usage and confirming the expected cost:
+13. Deploy the feedback Edge Function only after explicitly approving the AI moderation API usage and confirming the expected cost:
    ```sh
    supabase functions deploy submit-feedback
    supabase secrets set OPENAI_API_KEY=... RESEND_API_KEY=... RESEND_FROM_EMAIL=... FEEDBACK_TO_EMAIL=...
    ```
    Also verify the current OpenAI API pricing and the Resend free-tier limits before enabling it. Do not configure an API key that could create unapproved charges.
-13. Build the web app from `web/` with `npm install` and `npm run build`.
-14. Before storing real diaries, verify row-level security with at least two independent user accounts:
+14. Build the web app from `web/` with `npm install` and `npm run build`.
+15. Before storing real diaries, verify row-level security with at least two independent user accounts:
    - User A can read and edit A's private diary.
    - User B and an anonymous visitor cannot read A's private diary.
    - User B and anonymous visitors can read only public diaries.
    - User B cannot create, update, or delete A's diary or photos.
    - A public diary photo is readable only while it is linked to a public diary.
-15. Add an administrator to `public.admin_users` only from the SQL Editor after verifying the correct account UUID. Admin access is deliberately limited to registration/login security events and public-content moderation records; failed sign-ins store only a masked email identifier. Admin access does not grant access to private diaries, passwords, or login tokens.
+16. Add an administrator to `public.admin_users` only from the SQL Editor after verifying the correct account UUID. Admin access is deliberately limited to registration/login security events and public-content moderation records; failed sign-ins store only a masked email identifier. Admin access does not grant access to private diaries, passwords, or login tokens.
 
 ## Identity code and QR
 
