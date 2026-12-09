@@ -391,6 +391,11 @@ import { createClient } from "@supabase/supabase-js";
   }
 
   async function loadSocialConnections() {
+    if (developerPreview) {
+      $("#friend-requests").textContent = "开发者预览模式不连接好友服务。";
+      $("#friend-list").textContent = "好友列表需要云端服务。";
+      return;
+    }
     if (!client || !currentUser || isGuest) return;
     const requests = $("#friend-requests");
     const friends = $("#friend-list");
@@ -601,6 +606,10 @@ import { createClient } from "@supabase/supabase-js";
   });
 
   $("#add-friend-button").addEventListener("click", async () => {
+    if (developerPreview) {
+      announce("#friend-message", "开发者本地预览模式：好友申请需要云端服务，当前不会真实发送。");
+      return;
+    }
     if (!client || !currentUser || isGuest) return;
     const identity = $("#friend-identity").value.trim();
     if (!identity) {
@@ -759,6 +768,12 @@ import { createClient } from "@supabase/supabase-js";
 
   $("#feedback-form").addEventListener("submit", async event => {
     event.preventDefault();
+    if (developerPreview) {
+      const content = $("#feedback-content").value.trim();
+      if (!content) { announce("#feedback-message", "请先填写反馈内容。"); return; }
+      announce("#feedback-message", "开发者本地预览：表单交互正常；此模式不会审核或发送邮件。");
+      return;
+    }
     if (!client || !currentUser || isGuest) return;
     const button = $("#feedback-form button[type=\"submit\"]");
     if (button.disabled) return;
