@@ -12,6 +12,22 @@ import { createClient } from "@supabase/supabase-js";
         auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
       })
     : null;
+  // Enabled only by the dedicated Android developer-test build workflow.
+  const developerPreview = import.meta.env.VITE_DEVELOPER_PREVIEW === "true";
+  const LOCAL_DIARIES_KEY = "juvyndiary.developer-preview.diaries.v1";
+  let localDiaries = [];
+  if (developerPreview) {
+    try { localDiaries = JSON.parse(localStorage.getItem(LOCAL_DIARIES_KEY) || "[]"); }
+    catch { localDiaries = []; }
+    if (!Array.isArray(localDiaries)) localDiaries = [];
+  }
+  const saveLocalDiaries = () => localStorage.setItem(LOCAL_DIARIES_KEY, JSON.stringify(localDiaries));
+  const fileAsDataUrl = file => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error("照片读取失败。"));
+    reader.readAsDataURL(file);
+  });
 
   let authMode = "login";
   let currentUser = null;
@@ -73,7 +89,7 @@ import { createClient } from "@supabase/supabase-js";
     } else {
       $("#header-account").textContent = "♡";
       $("#header-account").setAttribute("aria-label", "我的账号");
-      setText("#header-subtitle", profile?.display_name || currentUser?.email || "每一篇日记，都是生活的收藏。");
+      setText("#header-subtitle", developerPreview ? "开发者本地测试模式 · 数据仅保存在本机" : (profile?.display_name || currentUser?.email || "每一篇日记，都是生活的收藏。"));
       setText("#profile-name", profile?.display_name || currentUser?.email || "Juvyn 用户");
       setText("#profile-code", profile?.user_code ? "专属编码：" + profile.user_code : "正在读取专属编码…");
     }
@@ -94,10 +110,134 @@ import { createClient } from "@supabase/supabase-js";
     if (name === "me") { loadMyDiaries(); loadAdminPanel(); }
   }
 
+  const LOCAL_COMMENTS_KEY = "juvyndiary.developer-preview.comments.v1";
+  let localComments = [];
+  if (developerPreview) {
+    try { localComments = JSON.parse(localStorage.getItem(LOCAL_COMMENTS_KEY) || "[]"); }
+    catch { localComments = []; }
+    if (!Array.isArray(localComments)) localComments = [];
+  }
+  const saveLocalComments = () => localStorage.setItem(LOCAL_COMMENTS_KEY, JSON.stringify(localComments));
+
+  function renderDiaryComments(entry, host, comments) {
+    host.replaceChildren();
+    if (!comments.length) {
+      host.append(Object.assign(document.createElement("p"), {
+        className: "comment-empty", textContent: "还没有评论，来写下第一条吧。"
+      }));
+    }
+    comments.forEach(comment => {
+      const row = document.createElement("article");
+      row.className = "comment-row";
+      const meta = document.createElement("div");
+      meta.className = "comment-meta";
+      meta.textContent = (comment.author_name || "Juvyn 用户") + " · " +
+        (comment.created_at ? new Date(comment.created_at).toLocaleString("zh-CN") : "");
+      const body = document.createElement("p");
+      body.className = "comment-body";
+      body.textContent = comment.body || "";
+      row.append(meta, body);
+      const canDelete = developerPreview || (currentUser &&
+        (comment.user_id === currentUser.id || entry.user_id === currentUser.id));
+      if (canDelete) {
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "text-button comment-delete";
+        remove.textContent = "删除评论";
+        remove.addEventListener("click", async () => {
+          if (!confirm("确定删除这条评论吗？")) return;
+          if (developerPreview) {
+            localComments = localComments.filter(item => item.id !== comment.id);
+            saveLocalComments();
+          } else {
+            const { error } = await client.from("diary_comments").delete().eq("id", comment.id);
+            if (error) {
+              host.append(Object.assign(document.createElement("p"), {
+                className: "notice", textContent: "删除失败，请稍后重试。"
+              }));
+              return;
+            }
+          }
+          await loadDiaryComments(entry, host);
+        });
+        row.append(remove);
+      }
+      host.append(row);
+    });
+  }
+
+  async function loadDiaryComments(entry, host) {
+    host.replaceChildren();
+    const list = document.createElement("div");
+    list.className = "comment-list";
+    list.textContent = "正在加载评论…";
+    host.append(list);
+    let comments = [];
+    if (developerPreview) {
+      comments = localComments.filter(item => item.diary_id === entry.id)
+        .slice().sort((a, b) => a.created_at.localeCompare(b.created_at));
+    } else {
+      const { data, error } = await client.from("diary_comments")
+        .select("id,diary_id,user_id,author_name,body,created_at")
+        .eq("diary_id", entry.id).order("created_at", { ascending: true }).limit(100);
+      if (error) {
+        list.textContent = "评论暂时无法加载，请确认数据库评论迁移已执行。";
+        console.error(error);
+        return;
+      }
+      comments = data || [];
+    }
+    renderDiaryComments(entry, list, comments);
+    if (!currentUser || isGuest) {
+      host.append(Object.assign(document.createElement("p"), {
+        className: "comment-hint", textContent: "登录后即可发表评论。"
+      }));
+      return;
+    }
+    const form = document.createElement("form");
+    form.className = "comment-form";
+    const input = document.createElement("textarea");
+    input.rows = 2;
+    input.maxLength = 1000;
+    input.required = true;
+    input.placeholder = "写下你的评论（最多 1000 字）";
+    const submit = document.createElement("button");
+    submit.type = "submit";
+    submit.className = "secondary-button";
+    submit.textContent = "发送评论";
+    form.append(input, submit);
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      const body = input.value.trim();
+      if (!body || submit.disabled) return;
+      submit.disabled = true;
+      if (developerPreview) {
+        localComments.push({
+          id: crypto.randomUUID(), diary_id: entry.id, user_id: currentUser.id,
+          author_name: "开发者测试账号", body, created_at: new Date().toISOString()
+        });
+        saveLocalComments();
+      } else {
+        const { error } = await client.from("diary_comments").insert({
+          diary_id: entry.id, user_id: currentUser.id, body
+        });
+        if (error) {
+          submit.disabled = false;
+          host.append(Object.assign(document.createElement("p"), {
+            className: "notice", textContent: "评论发送失败，请稍后重试。"
+          }));
+          console.error(error);
+          return;
+        }
+      }
+      await loadDiaryComments(entry, host);
+    });
+    host.append(form);
+  }
+
   function entryCard(entry, mine = false) {
     const card = document.createElement("article");
     card.className = "entry-card";
-    card.dataset.entryId = entry.id;
     const heading = document.createElement("h3");
     heading.textContent = entry.title || "无标题";
     const meta = document.createElement("div");
@@ -109,6 +249,25 @@ import { createClient } from "@supabase/supabase-js";
     body.className = "entry-body";
     body.textContent = entry.body || "";
     card.append(heading, meta, body);
+    if (!mine) {
+      const commentToggle = document.createElement("button");
+      commentToggle.type = "button";
+      commentToggle.className = "text-button comment-toggle";
+      commentToggle.textContent = "评论 / 查看评论";
+      commentToggle.setAttribute("aria-expanded", "false");
+      const commentPanel = document.createElement("section");
+      commentPanel.className = "comment-panel hidden";
+      commentToggle.addEventListener("click", async () => {
+        const opening = commentPanel.classList.contains("hidden");
+        commentPanel.classList.toggle("hidden", !opening);
+        commentToggle.setAttribute("aria-expanded", String(opening));
+        if (opening) await loadDiaryComments(entry, commentPanel);
+      });
+      const commentActions = document.createElement("div");
+      commentActions.className = "entry-tags";
+      commentActions.append(commentToggle);
+      card.append(commentActions, commentPanel);
+    }
     if (Array.isArray(entry.tags) && entry.tags.length) {
       const tags = document.createElement("div");
       tags.className = "entry-tags";
@@ -174,6 +333,14 @@ import { createClient } from "@supabase/supabase-js";
       remove.textContent = "删除";
       remove.addEventListener("click", async () => {
         if (!confirm("确定删除这篇日记吗？")) return;
+        if (developerPreview) {
+          localDiaries = localDiaries.filter(item => item.id !== entry.id);
+          saveLocalDiaries();
+          loadMyDiaries();
+          loadSquare();
+          announce("#diary-message", "本地测试日记已删除。");
+          return;
+        }
         const { error } = await client.from("diaries").delete().eq("id", entry.id);
         if (error) {
           announce("#diary-message", "删除失败，请稍后重试。");
@@ -201,7 +368,7 @@ import { createClient } from "@supabase/supabase-js";
       const paths = Array.isArray(entry.photo_paths) ? entry.photo_paths : [];
       const urls = [];
       for (const path of paths) {
-        const { data } = await client.storage.from("diary-photos").createSignedUrl(path, 60);
+        const { data } = await client.storage.from("diary-photos").createSignedUrl(path, 3600);
         if (data?.signedUrl) urls.push(data.signedUrl);
       }
       return { ...entry, photo_urls: urls };
@@ -211,6 +378,12 @@ import { createClient } from "@supabase/supabase-js";
   async function loadSquare() {
     const list = $("#square-list");
     list.replaceChildren();
+    if (developerPreview) {
+      const entries = localDiaries.filter(entry => entry.visibility === "public").map(entry => ({ ...entry, author_name: "开发者测试账号", photo_urls: entry.photo_urls || [] }));
+      if (!entries.length) list.append(Object.assign(document.createElement("div"), { className: "empty-state", textContent: "本地测试广场暂无公开日记。" }));
+      else entries.forEach(entry => list.append(entryCard(entry, false)));
+      return;
+    }
     if (!client) {
       list.append(Object.assign(document.createElement("div"), {
         className: "empty-state", textContent: "云端服务尚未配置。完成 Supabase 配置后，这里会显示公开日记。"
@@ -236,6 +409,13 @@ import { createClient } from "@supabase/supabase-js";
   }
 
   async function loadMyDiaries() {
+    if (developerPreview) {
+      const list = $("#my-diaries");
+      list.replaceChildren();
+      if (!localDiaries.length) list.append(Object.assign(document.createElement("div"), { className: "empty-state", textContent: "还没有本地测试日记，点击底部“写日记”开始测试。" }));
+      else localDiaries.slice().sort((a,b) => b.created_at.localeCompare(a.created_at)).forEach(entry => list.append(entryCard(entry, true)));
+      return;
+    }
     if (!client || !currentUser || isGuest) return;
     const list = $("#my-diaries");
     list.replaceChildren();
@@ -355,6 +535,11 @@ import { createClient } from "@supabase/supabase-js";
   }
 
   async function loadSocialConnections() {
+    if (developerPreview) {
+      $("#friend-requests").textContent = "开发者预览模式不连接好友服务。";
+      $("#friend-list").textContent = "好友列表需要云端服务。";
+      return;
+    }
     if (!client || !currentUser || isGuest) return;
     const requests = $("#friend-requests");
     const friends = $("#friend-list");
@@ -565,6 +750,10 @@ import { createClient } from "@supabase/supabase-js";
   });
 
   $("#add-friend-button").addEventListener("click", async () => {
+    if (developerPreview) {
+      announce("#friend-message", "开发者本地预览模式：好友申请需要云端服务，当前不会真实发送。");
+      return;
+    }
     if (!client || !currentUser || isGuest) return;
     const identity = $("#friend-identity").value.trim();
     if (!identity) {
@@ -628,6 +817,41 @@ import { createClient } from "@supabase/supabase-js";
 
   $("#diary-form").addEventListener("submit", async event => {
     event.preventDefault();
+    if (developerPreview) {
+      const title = $("#diary-title").value.trim();
+      const body = $("#diary-body").value.trim();
+      if (!title && !body && !selectedPhotos.length && !editingDiary) {
+        announce("#diary-message", "请至少填写文字或选择照片。");
+        return;
+      }
+      const button = $("#diary-submit");
+      button.disabled = true;
+      try {
+        const newPhotos = await Promise.all(selectedPhotos.map(fileAsDataUrl));
+        const tags = $("#diary-tags").value.split(/[，,]/).map(tag => tag.trim()).filter(Boolean).slice(0, 10);
+        const visibility = document.querySelector('input[name="visibility"]:checked').value;
+        const record = {
+          id: editingDiary?.id || crypto.randomUUID(), title: title || "无标题", body, tags, visibility,
+          photo_urls: [...(editingDiary?.photo_urls || []), ...newPhotos], photo_paths: [],
+          created_at: editingDiary?.created_at || new Date().toISOString()
+        };
+        const previous = localDiaries.findIndex(item => item.id === record.id);
+        if (previous >= 0) localDiaries[previous] = record; else localDiaries.unshift(record);
+        saveLocalDiaries();
+        $("#diary-form").reset();
+        selectedPhotos = [];
+        editingDiary = null;
+        clearPhotoPreview();
+        $("#diary-submit").textContent = "保存日记";
+        show("#cancel-edit", false);
+        announce("#diary-message", "本地测试日记已保存（仅此设备可见，不会上传云端）。");
+        loadMyDiaries();
+        loadSquare();
+      } catch (error) {
+        announce("#diary-message", "本地保存失败：" + (error.message || "请减少照片数量或大小后重试。"));
+      } finally { button.disabled = false; }
+      return;
+    }
     if (!client || !currentUser || isGuest) return;
     const title = $("#diary-title").value.trim();
     const body = $("#diary-body").value.trim();
@@ -688,6 +912,12 @@ import { createClient } from "@supabase/supabase-js";
 
   $("#feedback-form").addEventListener("submit", async event => {
     event.preventDefault();
+    if (developerPreview) {
+      const content = $("#feedback-content").value.trim();
+      if (!content) { announce("#feedback-message", "请先填写反馈内容。"); return; }
+      announce("#feedback-message", "开发者本地预览：表单交互正常；此模式不会审核或发送邮件。");
+      return;
+    }
     if (!client || !currentUser || isGuest) return;
     const button = $("#feedback-form button[type=\"submit\"]");
     if (button.disabled) return;
@@ -740,7 +970,12 @@ import { createClient } from "@supabase/supabase-js";
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(console.warn));
   }
-  if (client) {
+  if (developerPreview) {
+    currentUser = { id: "developer-local-preview", email: "developer@local.test" };
+    profile = { display_name: "开发者测试账号", user_code: "LOCAL-TEST", qr_token: "LOCAL-TEST" };
+    show("#auth-screen", false);
+    openApp(false);
+  } else if (client) {
     client.auth.getSession().then(async ({ data, error }) => {
       if (error) return;
       if (data.session?.user) {
@@ -750,5 +985,5 @@ import { createClient } from "@supabase/supabase-js";
       }
     });
   }
-  switchAuthMode("login");
+  if (!developerPreview) switchAuthMode("login");
 })();
