@@ -42,14 +42,14 @@ for update to authenticated
 using (user_id = auth.uid() and deleted_at is null)
 with check (user_id = auth.uid() and deleted_at is not null);
 
-grant select on public.diary_comments to anon, authenticated;
 grant insert on public.diary_comments to authenticated;
 grant update (deleted_at) on public.diary_comments to authenticated;
 
 create or replace function public.guard_diary_comment_write()
 returns trigger
 language plpgsql
-set search_path = public, pg_temp
+security definer
+set search_path = ''
 as $$
 declare
   parent_diary uuid;
