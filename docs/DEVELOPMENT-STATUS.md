@@ -1,11 +1,11 @@
 # JuvynDiary development status
 
-Updated: 2026-12-09 (UTC+8)
+Updated: 2026-12-10 (UTC+8)
 Working branch: `feature/pwa-cross-platform-foundation`
 Latest application code commit: `82affe9cbc642b146699cf34c9adf363fd59a2e7`
 Pull request: [#2](https://github.com/LoveEmma-clud/JuvynDiary/pull/2) — open, draft, not merged.
 
-## Completed in recent development sessions
+## Completed in recent development sessions\n\n- Added public-square comment UI for signed-in users, including replies and author-only soft deletion; guests can read comments but cannot post. Added a dedicated RLS-backed SQL migration with same-diary reply validation and per-user rate limiting.\n- Added iOS/Android safe-area padding to the authentication screen and main app shell so the top status-bar area is not covered on notched devices.
 
 - Repaired the malformed `record_login_failure` PL/pgSQL function in `supabase/schema.sql`, including masked-email validation, transaction locking, and per-identifier hourly rate limiting.
 - Added migration `202612090002_repair_login_failure_function.sql` so an existing database can receive the same repair after the initial schema.
