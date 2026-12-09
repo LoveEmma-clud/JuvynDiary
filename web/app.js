@@ -97,6 +97,7 @@ import { createClient } from "@supabase/supabase-js";
   function entryCard(entry, mine = false) {
     const card = document.createElement("article");
     card.className = "entry-card";
+    card.dataset.entryId = entry.id;
     const heading = document.createElement("h3");
     heading.textContent = entry.title || "无标题";
     const meta = document.createElement("div");
