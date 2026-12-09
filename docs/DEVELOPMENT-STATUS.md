@@ -2,7 +2,7 @@
 
 Updated: 2026-12-10 (UTC+8)
 Working branch: `feature/android-developer-test-apk`
-Pull request: [#2](https://github.com/LoveEmma-clud/JuvynDiary/pull/2) — open, draft, not merged; it still points to `feature/pwa-cross-platform-foundation`. At the latest code-validation commit, the working branch was 66 commits ahead and 43 behind `feature/pwa-cross-platform-foundation`; it is not included in PR #2. Compared with `main`, that code-validation commit was 250 commits ahead and 0 behind. PR #2 still targets the older PWA branch. Do not merge or rebase automatically.
+Pull request: [#2](https://github.com/LoveEmma-clud/JuvynDiary/pull/2) — open, draft, not merged; it still points to `feature/pwa-cross-platform-foundation`. At the latest code-validation commit, the working branch was 76 commits ahead and 43 behind `feature/pwa-cross-platform-foundation`; it is not included in PR #2. Compared with `main`, that code-validation commit was 250 commits ahead and 0 behind. PR #2 still targets the older PWA branch. Do not merge or rebase automatically.
 
 ## Completed in recent development sessions
 
@@ -11,7 +11,7 @@ Pull request: [#2](https://github.com/LoveEmma-clud/JuvynDiary/pull/2) — open,
 - Removed the obsolete email-OTP code-change approval implementation from the feature branch, including its Edge Function, approval page, migration, bootstrap instructions, and workflow configuration.
 - Removed the obsolete email-OTP approval-request and validation workflows, bootstrap guide, Edge Function, migration, and configuration from both `main` and the feature branch after the owner cancelled the email-OTP code-change gate. No OTP-related source files remain in either branch.
 - The dedicated Android developer-test APK workflow runs on pushes to `feature/android-developer-test-apk` and can also be started manually. It enables the local-only preview flag only for this test APK; production PWA builds retain authentication.
-- Added Node's built-in test runner and 29 privacy, access-control, PWA, UI-regression, and cleanup contract tests under `web/tests/`.
+- Added Node's built-in test runner and 35 privacy, access-control, PWA, UI-regression, cleanup, and AI-provider contract tests under `web/tests/`.
 - Added the tests to the PWA build workflow and documented `npm test`. The current suite contains 29 source-contract tests.
 - Added a production-bundle secret scanner that rejects server-secret environment names and Supabase service-role JWTs; it runs automatically after every PWA production build.
 - Lazy-loaded QR generation and camera-scanning libraries. The initial JavaScript bundle is about 254 KB (gzip about 68 KB); QR scanning and QR generation load separately.
@@ -26,17 +26,17 @@ Pull request: [#2](https://github.com/LoveEmma-clud/JuvynDiary/pull/2) — open,
 
 ## Verified checks
 
-For the Android developer-test branch, latest confirmed successful code validation is commit `bec7e90f95f6688f559151d0da27f4eff494fb1d` (Android workflow run #63; PWA workflow run #241). Backend SQL parsing passed in run #176 for the corresponding schema and migration changes.
+Latest AI-provider source validation is commit `1c40ad0b304be365dcf2ab1d882fbe92e0364987`; Edge Function Deno type-check passed in run #114 and backend SQL parsing passed in run #180. Latest test and production-PWA validation is commit `6146332b97f371d06e3dacdbbc99147930119b26`, PWA workflow run #244.
 
-- `npm test`: 29 tests passed, 0 failed in Android workflow run #63 and PWA workflow run #241.
-- Production PWA build: passed; artifact uploaded (run #241).
-- Production bundle secret scan: passed (run #241).
-- Supabase backend SQL parser and PL/pgSQL function-body guard: passed (run #176).
-- Deno type-check for Edge Functions: passed (run #109).
-- Android developer test APK: build and upload passed in Android workflow run #63.
+- `npm test`: 35 tests passed, 0 failed (PWA workflow run #244).
+- Production PWA build: passed; artifact uploaded (run #244).
+- Production bundle secret scan: passed (run #244).
+- Supabase backend SQL parser and PL/pgSQL function-body guard: passed (run #180; no SQL source changed in the AI-provider work).
+- Deno type-check for both Edge Functions and the moderation adapters: passed (run #114).
+- Android developer test APK: previous build passed in run #70 with 33 tests; latest APK workflow run #72 is validating the expanded 35-test suite and multi-protocol adapters.
 
-The test suite contains source-contract checks; it does not replace live RLS integration tests. No browser/device test or production deployment has been performed.
-
+The test suite contains source-contract and mocked-provider tests; it does not replace live provider integration, live RLS integration, or device tests. No production deployment has been performed.
+ 
 ## Live Supabase project inspection (read-only, 2026-12-10)
 
 - The connected project is healthy and runs PostgreSQL 17.12.
@@ -63,13 +63,14 @@ The test suite contains source-contract checks; it does not replace live RLS int
 - Added a regression test confirming the production workflow is branch-triggered and does not enable developer preview.
 - Developer preview no longer creates a Supabase client at all; report, admin-panel, and logout paths are also guarded so local test actions cannot reach the production backend.
 - Friend requests now go only through the authenticated server-side RPC; direct client inserts are revoked. The RPC serializes both directions of a user pair and rejects requests when the users are already friends or either direction already has a pending request.
-- Latest code-validation commit: `bec7e90f95f6688f559151d0da27f4eff494fb1d`; 29 source-contract tests passed. Production PWA workflow run #241 and Android developer APK workflow run #63 passed, including production bundle secret scanning. Backend SQL validation run #176 passed.
-- At the latest code-validation commit, the branch was ahead of `main` by 250 commits with no commits missing from `main`; the old PR branch remained independently diverged (66 ahead / 43 behind). Do not merge either branch automatically.
+- Latest moderation code commit: `1c40ad0b304be365dcf2ab1d882fbe92e0364987`; Edge Function type-check run #114 passed. Latest PWA validation commit: `6146332b97f371d06e3dacdbbc99147930119b26`; 35 tests passed and production PWA build/secret scan passed in run #244. Latest Android APK workflow run #72 is still in progress; previous run #70 passed.
+- At the latest code-validation commit, the branch was ahead of `main` by 260 commits with no commits missing from `main`; the old PR branch remained independently diverged (76 ahead / 43 behind). Do not merge either branch automatically.
 
 ## Next work
 
-1. Add focused live RLS tests after schema deployment is explicitly approved.
-2. Continue reviewing private-diary, photo-storage, guest, and admin boundaries.
-3. Prepare safe, repeatable deployment and database-migration instructions without executing them.
-4. Resolve the PR/working-branch split before requesting review; do not merge automatically.
-5. After the required credentials/approvals are supplied, perform live integration tests and device tests.
+1. Configure one or more genuinely free AI-provider keys only after verifying each vendor's free-tier hard stop; test live failover after the owner supplies credentials.
+2. Add focused live RLS tests after schema deployment is explicitly approved.
+3. Continue reviewing private-diary, photo-storage, guest, and admin boundaries.
+4. Prepare safe, repeatable deployment and database-migration instructions without executing them.
+5. Resolve the PR/working-branch split before requesting review; do not merge automatically.
+6. After the required credentials/approvals are supplied, perform live integration tests and device tests.
