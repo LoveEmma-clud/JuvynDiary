@@ -167,3 +167,23 @@ test("feedback records are inaccessible to browser roles and use private photo s
   assert.match(schema, /storage\.foldername\(name\)\)\[1\] = auth\.uid\(\)::text/);
   assert.match(schema, /d\.visibility = 'public' and name = any\(d\.photo_paths\)/);
 });
+
+\ntest("public diary comments are available in the square and guests cannot post", () => {
+  const comments = readFileSync(new URL("../comments.js", import.meta.url), "utf8");
+  const migration = readFileSync(new URL("../../supabase/migrations/202612100001_public_diary_comments.sql", import.meta.url), "utf8");
+  assert.match(app, /card\.dataset\.entryId = entry\.id/);
+  assert.match(html, /comments\.js/);
+  assert.match(comments, /if \(!currentUser\)/);
+  assert.match(comments, /from\("public_diary_comments"\)/);
+  assert.match(comments, /from\("diary_comments"\)\.insert/);
+  assert.match(migration, /alter table public\.diary_comments enable row level security/i);
+  assert.match(migration, /for insert to authenticated/i);
+  assert.match(migration, /user_id = auth\.uid\(\)/i);
+  assert.match(migration, /grant select on public\.public_diary_comments to anon, authenticated/i);
+});
+
+test("safe-area insets protect the top of the app and auth screen on notched phones", () => {
+  const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+  assert.match(css, /\.app-screen\{[^}]*padding-top:env\(safe-area-inset-top\)/);
+  assert.match(css, /\.auth-screen\{[^}]*env\(safe-area-inset-top\)/);
+});
