@@ -50,6 +50,13 @@ class MainActivity : ComponentActivity() {
         webView.webViewClient = object : WebViewClientCompat() {
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest) =
                 assetLoader.shouldInterceptRequest(request.url)
+
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                // Keep the app inside its packaged origin; do not let remote pages inherit
+                // the app's camera/file-picker capabilities.
+                return request.url.scheme != "https" ||
+                    request.url.host != "appassets.androidplatform.net"
+            }
         }
         webView.webChromeClient = object : WebChromeClient() {
             override fun onShowFileChooser(
@@ -57,6 +64,10 @@ class MainActivity : ComponentActivity() {
                 callback: android.webkit.ValueCallback<Array<Uri>>,
                 params: FileChooserParams
             ): Boolean {
+                if (webView.url?.startsWith("https://appassets.androidplatform.net/") != true) {
+                    callback.onReceiveValue(null)
+                    return false
+                }
                 fileChooserCallback?.onReceiveValue(null)
                 fileChooserCallback = callback
                 imagePicker.launch(arrayOf("image/*"))
@@ -65,7 +76,9 @@ class MainActivity : ComponentActivity() {
 
             override fun onPermissionRequest(request: PermissionRequest) {
                 runOnUiThread {
-                    if (!request.resources.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE)) {
+                    if (request.origin.scheme != "https" ||
+                        request.origin.host != "appassets.androidplatform.net" ||
+                        !request.resources.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE)) {
                         request.deny()
                     } else if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
                         request.grant(arrayOf(PermissionRequest.RESOURCE_VIDEO_CAPTURE))
