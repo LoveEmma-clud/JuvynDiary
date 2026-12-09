@@ -2,7 +2,7 @@
 
 Updated: 2026-12-10 (UTC+8)
 Working branch: `feature/android-developer-test-apk`
-Pull request: [#2](https://github.com/LoveEmma-clud/JuvynDiary/pull/2) — open, draft, not merged; it still points to `feature/pwa-cross-platform-foundation`. The current working branch is 28 commits ahead of that PR head and is not yet included in PR #2.
+Pull request: [#2](https://github.com/LoveEmma-clud/JuvynDiary/pull/2) — open, draft, not merged; it still points to `feature/pwa-cross-platform-foundation`. The current working branch has diverged from the PR branch: it is 46 commits ahead and 41 behind `feature/pwa-cross-platform-foundation`; it is not included in PR #2. Do not merge or rebase automatically.
 
 ## Completed in recent development sessions
 
@@ -12,7 +12,7 @@ Pull request: [#2](https://github.com/LoveEmma-clud/JuvynDiary/pull/2) — open,
 - Removed the obsolete email-OTP approval-request and validation workflows, bootstrap guide, Edge Function, migration, and configuration from both `main` and the feature branch after the owner cancelled the email-OTP code-change gate. No OTP-related source files remain in either branch.
 - The dedicated Android developer-test APK workflow runs on pushes to `feature/android-developer-test-apk` and can also be started manually. It enables the local-only preview flag only for this test APK; production PWA builds retain authentication.
 - Added Node's built-in test runner and 20 privacy, access-control, PWA, and cleanup contract tests under `web/tests/`.
-- Added the tests to the PWA build workflow and documented `npm test`. The current suite contains 26 source-contract tests.
+- Added the tests to the PWA build workflow and documented `npm test`. The current suite contains 25 source-contract tests.
 - Added a production-bundle secret scanner that rejects server-secret environment names and Supabase service-role JWTs; it runs automatically after every PWA production build.
 - Lazy-loaded QR generation and camera-scanning libraries. The initial JavaScript bundle is about 254 KB (gzip about 68 KB); QR scanning and QR generation load separately.
 - Fixed diary-photo cleanup when an upload or diary write fails. Cleanup failures are now non-blocking and logged for diagnosis; diary deletion reports if photo cleanup could not complete. Temporary preview object URLs are revoked when previews are cleared.
@@ -26,15 +26,17 @@ Pull request: [#2](https://github.com/LoveEmma-clud/JuvynDiary/pull/2) — open,
 
 ## Verified checks
 
-For application commit `82affe9cbc642b146699cf34c9adf363fd59a2e7`:
+For the current Android developer-test build at commit `f879f20d8630cb826503df90e79212722690dfa6`:
 
-- `npm test`: 20 tests passed, 0 failed.
-- `npm run build`: passed; production PWA artifact uploaded by GitHub Actions.
+- `npm test`: 25 tests passed, 0 failed.
+- `npm run build`: passed; production PWA assets packaged into the Android test APK.
 - Production bundle secret scan: passed.
+- Android debug APK build and artifact upload: passed (GitHub Actions run `48351340858`).
+- Supabase SQL migration parsing: passed, including the public comments migration (GitHub Actions run `48351340822`).
 - Supabase backend SQL validation: passed.
 - Deno type-check of both Edge Functions: passed.
 
-The test suite contains source-contract checks; it does not replace live RLS integration tests. No browser/device test or production deployment has been performed.
+The test suite contains source-contract checks; it does not replace live RLS integration tests. The developer APK uses local-only preview data and is not a production release. No browser/device test or production deployment has been performed.
 
 ## Live Supabase project inspection (read-only, 2026-12-10)
 
@@ -57,7 +59,7 @@ The test suite contains source-contract checks; it does not replace live RLS int
 
 ## Next work
 
-1. Verify the latest public-profile projection and comment RLS changes in CI, then add focused live RLS tests after schema deployment is explicitly approved.
+1. Add focused live RLS tests after schema deployment is explicitly approved.
 2. Continue reviewing private-diary, photo-storage, guest, and admin boundaries.
 3. Prepare safe, repeatable deployment and database-migration instructions without executing them.
 4. Resolve the PR/working-branch split before requesting review; do not merge automatically.
