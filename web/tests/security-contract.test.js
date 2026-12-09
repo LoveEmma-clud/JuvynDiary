@@ -167,3 +167,7 @@ test("feedback records are inaccessible to browser roles and use private photo s
   assert.match(schema, /storage\.foldername\(name\)\)\[1\] = auth\.uid\(\)::text/);
   assert.match(schema, /d\.visibility = 'public' and name = any\(d\.photo_paths\)/);
 });
+
+test("private diary photo preview links remain valid for a practical reading session", () => {
+  assert.match(app, /createSignedUrl\(path, 3600\)/);
+});
