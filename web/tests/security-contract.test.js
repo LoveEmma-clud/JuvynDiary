@@ -181,8 +181,8 @@ test("feedback records are inaccessible to browser roles and use private photo s
   assert.match(schema, /d\.visibility = 'public' and name = any\(d\.photo_paths\)/);
 });
 
-test("private diary photo preview links remain valid for a practical reading session", () => {
-  assert.match(app, /createSignedUrl\(path, 3600\)/);
+test("diary photo signed URLs expire quickly to reduce stale public-link exposure", () => {
+  assert.match(app, /createSignedUrl\(path, 300\)/);
 });
 
 test("developer preview bypass is build-flagged and supports local diary CRUD without Supabase", () => {
@@ -399,4 +399,24 @@ test("AI moderation supports Gemini generateContent protocol", async () => {
   });
   assert.equal(outcome.status, "approved");
   assert.equal(outcome.result.provider, "gemini");
+});
+
+
+test("AI moderation does not accept contradictory allow decisions with flagged categories", async () => {
+  const outcome = await runAiModeration("Potentially unsafe feedback", {
+    envReader: (name) => ({
+      AI_MODERATION_PROVIDERS: JSON.stringify([{
+        id: "contradictory",
+        endpoint: "https://one.example/v1/chat/completions",
+        model: "free-model",
+        apiKeyEnv: "AI_MODERATION_KEY_ONE",
+        freeOnly: true
+      }]),
+      AI_MODERATION_KEY_ONE: "key-one"
+    })[name],
+    fetcher: async () => new Response(JSON.stringify({
+      choices: [{ message: { content: JSON.stringify({ decision: "allow", confidence: 0.99, categories: ["harassment"] }) } }]
+    }), { status: 200 })
+  });
+  assert.equal(outcome.status, "unavailable");
 });
