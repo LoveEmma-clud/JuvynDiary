@@ -1,4 +1,5 @@
 name: Build JuvynDiary Android developer test APK
+# Developer APK enables local-only preview; production builds keep auth required.
 
 on:
   push:
