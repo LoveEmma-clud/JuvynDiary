@@ -509,3 +509,12 @@ test("interactive surfaces provide touch feedback and visible keyboard focus", (
   assert.match(css, /:focus-visible/);
   assert.match(css, /-webkit-tap-highlight-color: transparent/);
 });
+
+
+test("Android requests the highest supported display refresh rate capped at 120Hz", () => {
+  assert.match(androidActivity, /requestHighRefreshRateIfSupported\(\)/);
+  assert.match(androidActivity, /display\.supportedModes/);
+  assert.match(androidActivity, /filter \{ it <= 120f \}/);
+  assert.match(androidActivity, /preferredRefreshRate = preferredRate/);
+  assert.match(androidActivity, /This is a preference only/);
+});
