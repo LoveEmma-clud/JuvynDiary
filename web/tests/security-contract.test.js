@@ -80,6 +80,9 @@ test("public square is backed by a view that filters private diaries", () => {
   assert.ok(app.includes('.from("public_diaries")\n      .select("id,title,body,tags,photo_paths,created_at,author_name")'));
   assert.ok(!app.includes('.from("public_diaries")\n      .select("id,user_id'));
   assert.ok(publicDiaryViewMigration.includes("drop view if exists public.public_diaries"));
+  assert.ok(publicDiaryViewMigration.includes('drop policy if exists "owners and public diary readers view photos" on storage.objects'));
+  assert.ok(publicDiaryViewMigration.includes('drop policy if exists "authenticated users comment on public diaries" on public.diary_comments'));
+  assert.ok(publicDiaryViewMigration.includes('drop policy if exists "users create reports for public diaries" on public.content_reports'));
   assert.ok(publicDiaryViewMigration.includes("security_invoker = false"));
   const migrationSelectStart = publicDiaryViewMigration.indexOf("as\nselect");
   const migrationSelectEnd = publicDiaryViewMigration.indexOf("from public.diaries");
