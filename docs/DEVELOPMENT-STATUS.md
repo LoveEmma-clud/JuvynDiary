@@ -94,3 +94,11 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - Added a device-local 30/60/120 FPS preference for the decorative Sakura petal animation. CSS keyframe segments use frame-step counts calibrated to their segment durations; actual visible cadence remains limited by browser scheduling and the device display refresh rate. The setting does not claim to force the physical display refresh rate.
 - Strengthened the Sakura palette (pink/ivory tokens, rose-tinted glass surfaces, and more visible petal layers) while retaining reduced-motion suppression.
 - Automated source-contract checks added; real Android/iPhone layout and motion smoothness still require device verification.
+
+
+## Liquid Glass navigation redesign (2026-12-11)
+
+- Replaced the exaggerated custom glass dock appearance with a restrained iOS-style floating tab bar: translucent neutral glass, backdrop blur/saturation, fine edge highlight, subtle shadow, and a simple selected-item glass surface.
+- Removed the moving glint and oversized raised center action treatment; the five destinations and centered diary action remain intact.
+- Kept Sakura identity in the app palette and selected-state accent rather than tinting the entire dock heavily pink.
+- Automated source-contract checks updated. Visual validation on physical Android and iPhone devices remains outstanding.
