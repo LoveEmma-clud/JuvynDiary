@@ -63,7 +63,7 @@ test("public square is backed by a view that filters private diaries", () => {
   assert.match(schema, /revoke all on public\.public_profile_names from public, anon, authenticated/i);
   assert.doesNotMatch(schema, /grant select on public\.public_profile_names to anon, authenticated/i);
   assert.match(schema, /grant select on public\.diaries to authenticated/);
-  assert.match(schema, /revoke all on public\\.diaries from public, anon/i);
+  assert.match(schema, /revoke all on public\.diaries from public, anon/i);
   assert.match(schema, /left join public\.public_profile_names p on p\.user_id = d\.user_id/);
   assert.doesNotMatch(schema, /left join public\.user_profiles p on p\.user_id = d\.user_id/, "public square must not expose private profile columns");
   assert.match(app, /from\("public_diaries"\)/);
