@@ -426,7 +426,7 @@ import { createClient } from "@supabase/supabase-js";
       return;
     }
     const { data, error } = await client.from("public_diaries")
-      .select("id,user_id,title,body,tags,photo_paths,created_at,author_name")
+      .select("id,title,body,tags,photo_paths,created_at,author_name")
       .order("created_at", { ascending: false }).limit(50);
     if (error) {
       list.textContent = "暂时无法加载日记广场，请稍后重试。";
