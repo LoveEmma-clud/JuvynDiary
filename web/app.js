@@ -48,6 +48,57 @@ import { createClient } from "@supabase/supabase-js";
   const show = (selector, visible) => $(selector).classList.toggle("hidden", !visible);
   const announce = (selector, value) => setText(selector, value);
 
+  const SETTINGS_KEY = "juvyndiary.preferences.v1";
+  const DEFAULT_SETTINGS = { fontSize: "normal", defaultVisibility: "private", reduceMotion: false };
+  let userSettings = { ...DEFAULT_SETTINGS };
+
+  function applyDefaultDiaryVisibility() {
+    const choice = document.querySelector('input[name="visibility"][value="' + userSettings.defaultVisibility + '"]');
+    if (choice) choice.checked = true;
+  }
+
+  function applyUserSettings() {
+    document.body.classList.toggle("settings-large-text", userSettings.fontSize === "large");
+    document.body.classList.toggle("settings-reduced-motion", userSettings.reduceMotion);
+    $("#settings-font-size").value = userSettings.fontSize;
+    $("#settings-default-visibility").value = userSettings.defaultVisibility;
+    $("#settings-reduce-motion").checked = userSettings.reduceMotion;
+    applyDefaultDiaryVisibility();
+  }
+
+  function loadUserSettings() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
+      userSettings = {
+        fontSize: saved.fontSize === "large" ? "large" : "normal",
+        defaultVisibility: saved.defaultVisibility === "public" ? "public" : "private",
+        reduceMotion: saved.reduceMotion === true
+      };
+    } catch {
+      userSettings = { ...DEFAULT_SETTINGS };
+    }
+    applyUserSettings();
+  }
+
+  function saveUserSettings() {
+    userSettings = {
+      fontSize: $("#settings-font-size").value === "large" ? "large" : "normal",
+      defaultVisibility: $("#settings-default-visibility").value === "public" ? "public" : "private",
+      reduceMotion: $("#settings-reduce-motion").checked
+    };
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(userSettings));
+      applyUserSettings();
+      announce("#settings-message", "设置已保存到当前设备。");
+    } catch {
+      announce("#settings-message", "当前浏览器无法保存设置，请检查存储权限。");
+    }
+  }
+
+  function updateSettingsAccount() {
+    setText("#settings-account-email", currentUser?.email || "当前为本地开发者测试账号");
+  }
+
   function clearPhotoPreview() {
     photoPreviewUrls.forEach(url => URL.revokeObjectURL(url));
     photoPreviewUrls = [];
@@ -113,6 +164,8 @@ import { createClient } from "@supabase/supabase-js";
     if (name === "square") loadSquare();
     if (name === "messages") loadSocialConnections();
     if (name === "me") { loadMyDiaries(); loadAdminPanel(); }
+    if (name === "settings") { applyUserSettings(); updateSettingsAccount(); }
+    if (name === "write" && !editingDiary) applyDefaultDiaryVisibility();
   }
 
   const LOCAL_COMMENTS_KEY = "juvyndiary.developer-preview.comments.v1";
@@ -726,6 +779,11 @@ import { createClient } from "@supabase/supabase-js";
   document.querySelectorAll("[data-view]").forEach(button =>
     button.addEventListener("click", () => switchView(button.dataset.view)));
 
+  $("#settings-open").addEventListener("click", () => switchView("settings"));
+  $("#settings-back").addEventListener("click", () => switchView("me"));
+  $("#settings-save").addEventListener("click", saveUserSettings);
+  $("#settings-logout-button").addEventListener("click", () => $("#logout-button").click());
+
   $("#resend-confirmation").addEventListener("click", async () => {
     if (!client) {
       announce("#auth-message", "账号服务尚未配置，暂时无法发送验证邮件。");
@@ -895,6 +953,7 @@ import { createClient } from "@supabase/supabase-js";
         if (previous >= 0) localDiaries[previous] = record; else localDiaries.unshift(record);
         saveLocalDiaries();
         $("#diary-form").reset();
+        applyDefaultDiaryVisibility();
         selectedPhotos = [];
         editingDiary = null;
         clearPhotoPreview();
@@ -933,6 +992,7 @@ import { createClient } from "@supabase/supabase-js";
       if (result.error) throw result.error;
       newPhotoPaths = [];
       $("#diary-form").reset();
+        applyDefaultDiaryVisibility();
       selectedPhotos = [];
       editingDiary = null;
       clearPhotoPreview();
@@ -960,6 +1020,7 @@ import { createClient } from "@supabase/supabase-js";
     editingDiary = null;
     selectedPhotos = [];
     $("#diary-form").reset();
+        applyDefaultDiaryVisibility();
     clearPhotoPreview();
     $("#diary-submit").textContent = "保存日记";
     show("#cancel-edit", false);
@@ -1041,5 +1102,6 @@ import { createClient } from "@supabase/supabase-js";
       }
     });
   }
+  loadUserSettings();
   if (!developerPreview) switchAuthMode("login");
 })();

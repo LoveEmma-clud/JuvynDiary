@@ -39,6 +39,13 @@ Latest code-validation commit: `80862b0d8426e232b6994ed4d9c16b38823672e9`
 - The `freeOnly: true` setting is an owner configuration assertion; it cannot detect a provider's billing plan. Only configure providers with a verified free-tier hard stop or billing disabled. No paid fallback, automatic top-up, or unapproved subscription is allowed.
 - No AI provider credentials have been configured and no live AI API calls have been made.
 
+## Settings page
+
+- Added a dedicated Settings entry inside the existing My page; the five-item bottom navigation remains unchanged.
+- Font size, reduced-motion preference, and default visibility for newly created diaries are editable and saved locally on the current device only. The default visibility does not modify existing diaries and can still be changed per diary before saving.
+- Account email and sign-out are available in Settings. Push notifications are explicitly marked as not yet integrated; no nonfunctional notification toggle is shown.
+- Settings are device-local preferences, not cloud-synced account settings. No database schema, migrations, production secrets, or server deployment were changed.
+
 ## Sakura UI progress
 
 - The initial global Sakura palette is applied across the shared app shell and reusable controls; the install theme color and PWA manifest background/theme colors use the same ivory-pink surface.
@@ -50,7 +57,7 @@ Latest code-validation commit: `80862b0d8426e232b6994ed4d9c16b38823672e9`
 ## Automated validation
 
 Latest AI-provider implementation commit: `2d61e9cf35c052c5a4d73e427f5382dbe95d0a61`.
-Latest test/PWA validation commit: `80862b0d8426e232b6994ed4d9c16b38823672e9`.
+Latest test/PWA validation commit: pending settings-page CI.
 
 - PWA workflow run [#272](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/48483344415) on commit `80862b0d8426e232b6994ed4d9c16b38823672e9`: all 48 tests passed (0 failed), production PWA build succeeded, production bundle secret scan passed, and artifact uploaded.
 - Android developer APK workflow run [#129](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/48483344386) on the same commit: all 48 tests passed (0 failed), packaged-web secret scan passed, Android debug APK built, and artifact uploaded. Artifact size 2,333,561 bytes; expires 2027-01-09; archive digest `sha256:33795477e7bd832b012ec72939f590d93cf4bb963a74b281cb6235bae68f18f0` (archive digest, not a separately verified APK-file checksum).

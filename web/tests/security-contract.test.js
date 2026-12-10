@@ -613,3 +613,29 @@ test("primary navigation and key controls meet a 44px touch-target minimum", () 
   assert.ok(touchRule.startsWith(".tab,"));
   assert.ok(touchRule.includes("min-height: 44px;"));
 });
+
+ 
+test("My page exposes a dedicated settings page without adding a sixth bottom-nav item", () => {
+  assert.ok(html.includes('id="settings-open"'));
+  assert.ok(html.includes('id="settings-view" class="view hidden"'));
+  assert.ok(html.includes('id="settings-back"'));
+  assert.equal((html.match(/class="nav-item/g) || []).length, 5);
+});
+
+test("settings are local preferences and do not alter existing diaries or server account records", () => {
+  assert.ok(app.includes('const SETTINGS_KEY = "juvyndiary.preferences.v1"'));
+  assert.ok(app.includes('localStorage.setItem(SETTINGS_KEY, JSON.stringify(userSettings))'));
+  assert.ok(app.includes("function applyDefaultDiaryVisibility()"));
+  assert.ok(html.includes("此选项只影响之后新建日记的默认值"));
+  assert.ok(html.includes("偏好仅保存在当前设备"));
+  assert.ok(html.includes("推送通知</span><span class=\"soft-pill\">暂未接入"));
+});
+
+test("settings support larger text and reduced motion", () => {
+  assert.ok(app.includes("settings-large-text"));
+  assert.ok(app.includes("settings-reduced-motion"));
+  assert.ok(css.includes("body.settings-large-text"));
+  assert.ok(css.includes("body.settings-reduced-motion *"));
+  assert.ok(html.includes('id="settings-font-size"'));
+  assert.ok(html.includes('id="settings-reduce-motion"'));
+});
