@@ -49,7 +49,7 @@ import { createClient } from "@supabase/supabase-js";
   const announce = (selector, value) => setText(selector, value);
 
   const SETTINGS_KEY = "juvyndiary.preferences.v1";
-  const DEFAULT_SETTINGS = { fontSize: "normal", defaultVisibility: "private", reduceMotion: false };
+  const DEFAULT_SETTINGS = { fontSize: "normal", defaultVisibility: "private", reduceMotion: false, frameRate: "60" };
   let userSettings = { ...DEFAULT_SETTINGS };
 
   function applyDefaultDiaryVisibility() {
@@ -63,6 +63,9 @@ import { createClient } from "@supabase/supabase-js";
     $("#settings-font-size").value = userSettings.fontSize;
     $("#settings-default-visibility").value = userSettings.defaultVisibility;
     $("#settings-reduce-motion").checked = userSettings.reduceMotion;
+    $("#settings-frame-rate").value = userSettings.frameRate;
+    document.body.style.setProperty("--petal-before-steps", String(24 * Number(userSettings.frameRate)));
+    document.body.style.setProperty("--petal-after-steps", String(31 * Number(userSettings.frameRate)));
     applyDefaultDiaryVisibility();
   }
 
@@ -72,7 +75,8 @@ import { createClient } from "@supabase/supabase-js";
       userSettings = {
         fontSize: saved.fontSize === "large" ? "large" : "normal",
         defaultVisibility: saved.defaultVisibility === "public" ? "public" : "private",
-        reduceMotion: saved.reduceMotion === true
+        reduceMotion: saved.reduceMotion === true,
+        frameRate: ["30", "60", "120"].includes(String(saved.frameRate)) ? String(saved.frameRate) : "60"
       };
     } catch {
       userSettings = { ...DEFAULT_SETTINGS };
@@ -84,7 +88,8 @@ import { createClient } from "@supabase/supabase-js";
     userSettings = {
       fontSize: $("#settings-font-size").value === "large" ? "large" : "normal",
       defaultVisibility: $("#settings-default-visibility").value === "public" ? "public" : "private",
-      reduceMotion: $("#settings-reduce-motion").checked
+      reduceMotion: $("#settings-reduce-motion").checked,
+      frameRate: ["30", "60", "120"].includes($("#settings-frame-rate").value) ? $("#settings-frame-rate").value : "60"
     };
     try {
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(userSettings));
