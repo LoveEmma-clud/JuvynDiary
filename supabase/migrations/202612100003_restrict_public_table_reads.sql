@@ -10,6 +10,10 @@ drop policy if exists "diary owner reads own diaries" on public.diaries;
 create policy "diary owner reads own diaries" on public.diaries
 for select to authenticated using (user_id = auth.uid());
 
+-- Remove dependent policies before recreating the public diary view.
+drop policy if exists "owners and public diary readers view photos" on storage.objects;
+drop policy if exists "authenticated users comment on public diaries" on public.diary_comments;
+
 drop view if exists public.public_diaries;
 create view public.public_diaries
 with (security_barrier = true, security_invoker = false)
@@ -22,7 +26,6 @@ where d.visibility = 'public';
 grant select on public.public_diaries to anon, authenticated;
 
 -- Storage authorization for public photos uses the safe view, not the base diary table.
-drop policy if exists "owners and public diary readers view photos" on storage.objects;
 create policy "owners and public diary readers view photos" on storage.objects
 for select to anon, authenticated using (
   bucket_id = 'diary-photos' and (
@@ -38,8 +41,6 @@ for select to anon, authenticated using (
 revoke all on public.diary_comments from public, anon, authenticated;
 grant insert on public.diary_comments to authenticated;
 grant update (deleted_at) on public.diary_comments to authenticated;
-drop policy if exists "read comments on public diaries" on public.diary_comments;
-drop policy if exists "authenticated users comment on public diaries" on public.diary_comments;
 create policy "authenticated users comment on public diaries" on public.diary_comments
 for insert to authenticated
 with check (
