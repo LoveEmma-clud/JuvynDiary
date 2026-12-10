@@ -17,6 +17,9 @@ import { createClient } from "@supabase/supabase-js";
       })
     : null;
   const LOCAL_DIARIES_KEY = "juvyndiary.developer-preview.diaries.v1";
+  // Signed Storage URLs are bearer links and cannot be revoked individually.
+  // Keep their exposure window short; the app refreshes them on the next load.
+  const PHOTO_SIGNED_URL_TTL_SECONDS = 300;
   let localDiaries = [];
   if (developerPreview) {
     try { localDiaries = JSON.parse(localStorage.getItem(LOCAL_DIARIES_KEY) || "[]"); }
@@ -403,7 +406,7 @@ import { createClient } from "@supabase/supabase-js";
       const paths = Array.isArray(entry.photo_paths) ? entry.photo_paths : [];
       const urls = [];
       for (const path of paths) {
-        const { data } = await client.storage.from("diary-photos").createSignedUrl(path, 3600);
+        const { data } = await client.storage.from("diary-photos").createSignedUrl(path, PHOTO_SIGNED_URL_TTL_SECONDS);
         if (data?.signedUrl) urls.push(data.signedUrl);
       }
       return { ...entry, photo_urls: urls };
