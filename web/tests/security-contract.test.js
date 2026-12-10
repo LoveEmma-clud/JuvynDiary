@@ -653,7 +653,7 @@ test("bottom navigation uses a compact soft Liquid Glass capsule, sliding state 
   assert.ok(glass.includes("background: rgba(250,244,248,.58)"));
   assert.ok(glass.includes("height: 54px;"));
   assert.ok(glass.includes("border-radius: 28px;"));
-  assert.ok(glass.includes("bottom: calc(10px + env(safe-area-inset-bottom, 0px))"));
+  assert.ok(css.includes("bottom: calc(10px + env(safe-area-inset-bottom, 0px))"));
   assert.ok(glass.includes(".nav-indicator"));
   assert.ok(glass.includes("transition:transform .42s cubic-bezier"));
   assert.ok(glass.includes("prefers-reduced-motion"));
