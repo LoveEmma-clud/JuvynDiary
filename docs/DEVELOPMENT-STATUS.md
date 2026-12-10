@@ -121,3 +121,10 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - Removed the manual Settings save button; every settings control continues to persist immediately on change.
 - Changed Easter egg into a dedicated entry and hidden subview. The greeting appears only after opening the entry.
 - Updated source-contract tests. Real-device appearance, animation smoothness, and Android/iPhone safe-area verification remain necessary.
+
+
+## My Diaries subpage and deleted-comment display (2026-12-11)
+
+- Moved the existing owned-diary list out of the Me landing page into a dedicated "我的日记" entry and subpage under Me, separate from Settings. It lists the signed-in user's own public and private diaries; production reads remain scoped by the authenticated user ID and existing RLS, while developer-preview diaries remain local to that test device.
+- Deleted comments are now omitted from the rendered comment list rather than displayed as "该评论已删除". Replies whose parent comment was deleted are also hidden, preventing orphaned replies from appearing as standalone comments. The underlying soft-delete/audit-compatible record remains in storage.
+- Added source-contract tests for the subpage boundary, owner scoping, local preview behavior, and comment filtering.
