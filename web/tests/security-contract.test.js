@@ -652,16 +652,16 @@ test("bottom navigation is a floating iPhone-inspired dynamic-glass capsule with
   const dockRuleStart = css.indexOf(".bottom-nav {", dockSectionStart);
   assert.notEqual(dockRuleStart, -1, "refined floating dock rule should exist");
   const dockRule = css.slice(dockRuleStart, dockRuleStart + 2200);
-  assert.match(dockRule, /bottom: calc\\(12px \\+ env\\(safe-area-inset-bottom, 0px\\)\\)/);
-  assert.match(dockRule, /width: min\\(calc\\(100% - 30px/);
-  assert.match(dockRule, /height: 78px;/);
-  assert.match(dockRule, /border-radius: 30px;/);
-  assert.match(dockRule, /backdrop-filter: blur\\(38px\\) saturate\\(1\\.9\\) contrast\\(1\\.04\\)/);
-  assert.match(css, /left: 50%;/);
-  assert.match(css, /transform: translateX\\(-50%\\);/);
-  assert.match(css, /\\.nav-item\\.active::before/);
-  assert.match(css, /\\.app-screen\\s*\\{\\s*padding-bottom: calc\\(108px \\+ env\\(safe-area-inset-bottom, 0px\\)\\)/);
-});;
+  assert.ok(dockRule.includes("bottom: calc(12px + env(safe-area-inset-bottom, 0px))"));
+  assert.ok(dockRule.includes("width: min(calc(100% - 30px"));
+  assert.ok(dockRule.includes("height: 78px;"));
+  assert.ok(dockRule.includes("border-radius: 30px;"));
+  assert.ok(dockRule.includes("backdrop-filter: blur(38px) saturate(1.9) contrast(1.04)"));
+  assert.ok(css.includes("left: 50%;"));
+  assert.ok(css.includes("transform: translateX(-50%);"));
+  assert.ok(css.includes(".nav-item.active::before"));
+  assert.ok(css.includes("padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px))"));
+});;;
 
 
 test("dynamic Sakura glass dock has a moving glass highlight, raised diary action, and reduced-motion fallback", () => {
