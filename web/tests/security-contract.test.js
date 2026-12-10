@@ -741,5 +741,6 @@ test("bottom dock restores soft glass color and slides smoothly between tabs", (
   assert.match(css, /border-radius:\s*27px/);
   assert.match(css, /background:\s*rgba\(250,244,248,\.58\)/);
   assert.match(css, /\.nav-indicator[\s\S]*?transition:transform \.42s cubic-bezier/);
-  assert.ok(app.includes("--nav-active-index"));
+  assert.ok(app.includes("--nav-active-offset"));
+  assert.ok(css.includes("var(--nav-active-gap,0px)"));
 });
