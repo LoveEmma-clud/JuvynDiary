@@ -112,3 +112,12 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - Corrected settings toggle flex layout so its label can shrink/wrap while the checkbox retains fixed width; constrained settings panels and increased top/bottom scroll clearance for sticky header, floating navigation and device safe areas.
 - Refined the five-item navigation into a shorter, rounder, darker rose-glass capsule. Added restrained per-page background washes to distinguish page moods without piling decorative objects into one screen.
 - Source-contract tests added. Device/browser layout and persistence behavior still require physical-device verification; clearing browser/app data or uninstalling can erase local preferences.
+
+
+## Japanese scenery and navigation/settings refinement (2026-12-11)
+
+- Added five distinct, restrained CSS landscape scenes: sakura path for Square, quiet Japanese garden for Messages, Mount Fuji morning for Write, Kyoto lantern street for Feedback, and machiya afternoon for My. Each is decorative-only, does not intercept taps, and keeps content readable.
+- Restored the earlier soft translucent ivory-pink glass navigation color, tightened the dock to a compact rounded capsule, and added a shared sliding active indicator with eased movement. Reduced-motion preference disables the transition.
+- Removed the manual Settings save button; every settings control continues to persist immediately on change.
+- Changed Easter egg into a dedicated entry and hidden subview. The greeting appears only after opening the entry.
+- Updated source-contract tests. Real-device appearance, animation smoothness, and Android/iPhone safe-area verification remain necessary.
