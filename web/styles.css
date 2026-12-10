@@ -14,6 +14,11 @@
     padding-bottom: 10px;
     padding-left: max(18px, env(safe-area-inset-left, 0px));
   }
+  /* Keep page content clear of landscape display cutouts on notched iPhones. */
+  .view-root {
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+  }
   .auth-screen {
     min-height: 100vh;
     min-height: 100dvh;
