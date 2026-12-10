@@ -647,7 +647,7 @@ test("settings support larger text and reduced motion", () => {
 
 
 test("bottom navigation is a floating iPhone-inspired dynamic-glass capsule with safe-area clearance", () => {
-  const dockRule = css.slice(css.indexOf(".bottom-nav {"), css.indexOf(".bottom-nav {") + 1800);
+  const dockRuleStart = css.search(/\.bottom-nav\s*\{\s*position:\s*fixed;/);\n  assert.notEqual(dockRuleStart, -1, "floating dock rule should exist");\n  const dockRule = css.slice(dockRuleStart, dockRuleStart + 1800);
   assert.match(dockRule, /left: 50%;/);
   assert.match(dockRule, /transform: translateX\(-50%\);/);
   assert.match(dockRule, /border-radius: 28px;/);
