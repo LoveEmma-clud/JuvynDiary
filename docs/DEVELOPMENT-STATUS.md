@@ -2,7 +2,7 @@
 
 Updated: 2026-12-10 (UTC+8)
 Working branch: `feature/android-developer-test-apk`
-Latest code-validation commit: `b791a43b34c85a05a7c53d2296f02971e0467125`
+Latest code-validation commit: `4c6ee81c3fecf60ec88fbf626e520490a9712786`
 
 ## Branch and pull request
 
@@ -17,7 +17,7 @@ Latest code-validation commit: `b791a43b34c85a05a7c53d2296f02971e0467125`
 - iPhone PWA safe-area and dynamic viewport support, including landscape left/right content insets for display cutouts; Android WebView system-bar/display-cutout inset handling.
 - Registration, email/password login, resend-confirmation flow, public diary feed, private diary CRUD, photo upload, social/friend functions, QR identity, reports, admin review, feedback UI, and public comments/replies are implemented in source. Live environment verification remains outstanding.
 - Guest mode is read-only and limited to the public square; guests cannot publish, comment, use friend features, or submit feedback.
-- Public diary feed uses an invoker-security view and a separate public display-name projection. The public view no longer returns the author's internal auth UUID; the browser requests only the fields it displays. User codes and QR tokens are not included in the public profile projection.
+- Public diary and comment feeds use security-barrier owner-executed views with explicit public-only filters and restricted column projections. Direct SELECT on `public_profile_names` is revoked; the base `diaries` table is owner-only for authenticated users and not readable by anon; the base `diary_comments` table is not directly readable by browser roles. This closes UUID leakage paths through base-table queries while preserving public feeds through the safe views. The views' explicit public filters and owner execution are intentional and require real two-account RLS/Storage validation before production use.
 - Public comments support replies, soft deletion, and rate limiting. Guests can read but cannot post.
 - Friend requests are created through an authenticated server-side RPC; direct client inserts are revoked. The RPC serializes both directions of a user pair and rejects existing friendships or pending requests.
 - Admin functions are server-side role-checked and audited. Admin scope is limited to security events and public-content reports; no admin policy grants access to private diaries, passwords, or login tokens.
@@ -25,7 +25,7 @@ Latest code-validation commit: `b791a43b34c85a05a7c53d2296f02971e0467125`
 - Production PWA bundle scanning rejects server-secret environment names and Supabase service-role JWTs.
 - QR generation/scanning libraries are lazy-loaded. Initial JavaScript bundle is approximately 254 KB (about 68 KB gzip).
 - Photo upload failures clean up newly uploaded objects; temporary preview object URLs are revoked.
-- Diary photo links use five-minute signed Storage URLs instead of one-hour links. Signed URLs are bearer links and cannot be individually revoked, so this reduces (but does not eliminate) the exposure window after a diary is changed to private; refreshed app loads request a new URL under current Storage policies.
+- Diary photo links use five-minute signed Storage URLs instead of one-hour links. When a rendered photo URL expires or fails, the app now attempts one refresh using the corresponding object path; it does not loop or run in developer-local preview. Signed URLs remain bearer links and cannot be individually revoked.
 
 ## Multi-provider AI feedback moderation
 
@@ -42,8 +42,11 @@ Latest code-validation commit: `b791a43b34c85a05a7c53d2296f02971e0467125`
 ## Automated validation
 
 Latest AI-provider implementation commit: `2d61e9cf35c052c5a4d73e427f5382dbe95d0a61`.
-Latest test/PWA validation commit: `307346d80c60180aca3fd7cd45640431d5a41433`.
+Latest test/PWA validation commit: `4c6ee81c3fecf60ec88fbf626e520490a9712786`.
 
+- PWA workflow run [#270](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/48482795432) on commit `4c6ee81c3fecf60ec88fbf626e520490a9712786`: all 47 tests passed (0 failed), production PWA build succeeded, production bundle secret scan passed, and artifact uploaded.
+- Android developer APK workflow run [#126](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/48482795353) on the same commit: all 47 tests passed (0 failed), packaged-web secret scan passed, Android debug APK built, and artifact uploaded. Artifact size 2,333,561 bytes; expires 2027-01-09; archive digest `sha256:0c864aa455d55146b2d6431bb8a9c8e83743e6d71d47501538b8214b17068c68` (archive digest, not a separately verified APK-file checksum).
+- Backend SQL validation run [#194](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/48482731555) passed on the privacy-hardening migration set, including parsing every SQL file and PL/pgSQL contract checks.
 - PWA workflow run [#262](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/48475674343) on privacy-hardening commit `b791a43b34c85a05a7c53d2296f02971e0467125`: all 46 tests passed (0 failed), production PWA build succeeded, production bundle secret scan passed, and the PWA artifact uploaded.
 - Android developer APK workflow run [#113](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/48475675263) on the same commit: all 46 tests passed (0 failed), PWA assets built, packaged-web secret scan passed, Android debug APK built, and artifact uploaded. Artifact `JuvynDiary-Android-Developer-Test-APK` is 2,333,489 bytes, expires 2027-01-09, and its GitHub artifact archive digest is `sha256:52d49c20e61a4f3991de5e282daf3261e7c180b53c673eea4f0c7f1b95af7647` (archive digest, not a separately verified APK-file checksum).
 - Backend SQL validation run [#189](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/48475731097) passed, including the new public-view privacy migration syntax.
@@ -67,10 +70,10 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 
 ## Next work
 
-- Validate the five-minute signed-photo-URL hardening with the PWA and Android CI workflows. Real two-account Storage isolation remains a release gate; signed links already issued remain usable until expiry and cannot be remotely revoked by this client-side change.
+- CI now validates the photo URL refresh behavior and the public-view/table-grant privacy contracts. Real two-account RLS and Storage isolation remain release gates; the new views and migration have not been applied to the connected Supabase project.
 
-1. Install and test the latest developer APK on the user's Android device; the CI build does not prove physical-device behavior. Download it from [Android workflow run #106](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/48474538613).
-2. Apply the new `202612100002_public_diary_view_omit_owner_uuid.sql` migration only after the owner explicitly approves production schema changes; then complete two-account RLS and Storage isolation tests.
+1. Install and test the latest developer APK on the user's Android device; the CI build does not prove physical-device behavior. Download it from [Android workflow run #126](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/48482795353).
+2. After explicit owner approval only, apply the initial schema and migrations `202612100001`–`202612100003` in order; then complete two-account RLS and Storage isolation tests. None has been applied to the connected project.
 3. Verify candidate providers' current free quotas and billing hard-stop behavior, then configure keys only after the owner supplies/approves them.
 4. Test the feedback moderation chain against real provider APIs and Resend only after configuration approval.
 5. Resolve the old PR/current-branch divergence safely.
