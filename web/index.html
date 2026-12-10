@@ -136,6 +136,7 @@
         <div class="section-heading"><div><p class="eyebrow">MY SPACE</p><h2>我的</h2></div>
 </div>
 <div class="japan-scene scene-machiya" aria-hidden="true"><span class="scene-sun"></span><span class="scene-hill"></span><span class="scene-detail"></span><span class="scene-caption">町家の午後 · 町屋午后</span></div>
+        <div id="me-main-content">
         <div id="profile-panel" class="panel">
           <p id="profile-name">尚未登录</p>
           <p id="profile-code" class="user-code"></p>
@@ -143,6 +144,11 @@
           <p class="hint">二维码仅包含随机身份标识，不包含邮箱或密码。</p>
           <button id="logout-button" class="secondary-button" type="button">退出登录</button>
         </div>
+        <button id="my-diaries-open" class="settings-entry panel my-diaries-entry" type="button" aria-label="打开我的日记">
+          <span class="settings-entry-icon" aria-hidden="true">📖</span>
+          <span class="settings-entry-copy"><strong>我的日记</strong><small>收藏并管理自己写下的每一篇日记</small></span>
+          <span class="settings-entry-arrow" aria-hidden="true">›</span>
+        </button>
         <button id="settings-open" class="settings-entry panel" type="button" aria-label="打开软件设置">
           <span class="settings-entry-icon" aria-hidden="true">⚙</span>
           <span class="settings-entry-copy"><strong>设置</strong><small>显示、隐私偏好与账号选项</small></span>
@@ -159,8 +165,15 @@
             <div id="admin-actions-list" class="entry-list"><div class="empty-state">暂无操作。</div></div>
           </div>
         </section>
-        <h3 class="subheading">我的日记</h3>
-        <div id="my-diaries" class="entry-list"><div class="empty-state">登录后查看自己的日记。</div></div>
+        </div>
+        <section id="my-diaries-view" class="my-diaries-view hidden" aria-labelledby="my-diaries-title">
+          <div class="section-heading settings-heading">
+            <div><p class="eyebrow">MY JOURNAL</p><h3 id="my-diaries-title" class="subheading">我的日记</h3></div>
+            <button id="my-diaries-back" class="secondary-button settings-back" type="button">返回我的</button>
+          </div>
+          <p class="hint my-diaries-intro">这里保存并展示你写过的日记，公开与私密内容均仅在本人账号下列出。</p>
+          <div id="my-diaries" class="entry-list"><div class="empty-state">登录后查看自己的日记。</div></div>
+        </section>
       </section>
 
       <section id="settings-view" class="view hidden">
