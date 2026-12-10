@@ -632,7 +632,7 @@ test("settings are local preferences and do not alter existing diaries or server
   assert.ok(app.includes('localStorage.setItem(SETTINGS_KEY, JSON.stringify(userSettings))'));
   assert.ok(app.includes("function applyDefaultDiaryVisibility()"));
   assert.ok(html.includes("此选项只影响之后新建日记的默认值"));
-  assert.ok(html.includes("偏好自动保存在当前设备"));
+  assert.ok(html.includes("偏好会在更改后立即保存在当前设备"));
   assert.ok(html.includes("推送通知</span><span class=\"soft-pill\">暂未接入"));
 });
 
