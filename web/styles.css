@@ -970,7 +970,7 @@ body::after {
   border:1px solid rgba(255,255,255,.72); border-radius:25px;
   background:rgba(255,255,255,.72);
   box-shadow:0 2px 8px rgba(86,53,69,.09),inset 0 1px 0 rgba(255,255,255,.92);
-  transform:translateX(calc(var(--nav-active-index,0)*(100% + 2px)));
+  transform:translateX(calc(var(--nav-active-offset,0%) + var(--nav-active-gap,0px)));
   transition:transform .42s cubic-bezier(.2,.82,.2,1),width .28s ease;
   pointer-events:none;
 }
