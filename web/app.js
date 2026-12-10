@@ -44,12 +44,146 @@ import { createClient } from "@supabase/supabase-js";
   let qrReader = null;
   let qrControls = null;
 
-  const setText = (selector, value) => { $(selector).textContent = value || ""; };
+  const setText = (selector, value) => { $(selector).textContent = translateText(value || ""); };
   const show = (selector, visible) => $(selector).classList.toggle("hidden", !visible);
   const announce = (selector, value) => setText(selector, value);
 
   const SETTINGS_KEY = "juvyndiary.preferences.v1";
   const DEFAULT_SETTINGS = { fontSize: "normal", defaultVisibility: "private", reduceMotion: false, frameRate: "60", language: "zh-CN" };
+  const LOCALE_TEXT = {
+    ja: {
+      "登录":"ログイン","注册":"新規登録","游客浏览":"ゲスト閲覧","昵称":"ニックネーム","给自己取个昵称":"ニックネームを入力",
+      "邮箱":"メールアドレス","密码":"パスワード","至少 8 位":"8文字以上","创建账号":"アカウント作成","重新发送验证邮件":"確認メールを再送",
+      "隐私政策":"プライバシーポリシー","社区规范":"コミュニティガイドライン","日记广场":"日記広場","公开日记":"公開日記",
+      "看看大家愿意分享的生活片段。":"みんなが共有した日々のひとコマを見てみましょう。",
+      "消息":"メッセージ","通过专属编码或二维码身份标识添加好友":"専用コードまたはQRコードで友達を追加",
+      "输入好友数字编码或二维码内容":"友達のコードまたはQRコード情報を入力","发送好友申请":"友達申請を送信","扫描好友二维码":"友達のQRコードをスキャン",
+      "好友申请":"友達申請","我的好友":"友達","还没有好友。":"まだ友達はいません。",
+      "写日记":"日記を書く","标题":"タイトル","给今天起个标题":"今日のタイトルを入力","正文":"本文",
+      "此刻的心情、今天发生的事……":"今の気持ち、今日あったこと……","标签":"タグ","例如：生活、旅行、成长，用逗号分隔":"例：日常、旅行、成長。カンマで区切る",
+      "照片（可选）":"写真（任意）","谁可以看见":"公開範囲","仅自己可见":"自分のみ","发布到日记广场":"日記広場に公開",
+      "保存日记":"日記を保存","取消编辑":"編集をキャンセル","意见反馈":"フィードバック","反馈类型":"種類",
+      "产品建议":"機能の提案","问题 / Bug":"不具合 / バグ","其他":"その他","内容":"内容",
+      "联系邮箱（选填）":"返信先メールアドレス（任意）","提交反馈":"送信","我的":"マイページ","退出登录":"ログアウト",
+      "我的日记":"自分の日記","收藏并管理自己写下的每一篇日记":"自分の日記を保存・管理","设置":"設定",
+      "显示、隐私偏好与账号选项":"表示・プライバシー・アカウント設定","管理员中心":"管理者センター",
+      "语言设置":"言語設定","界面语言":"表示言語","简体中文":"簡体字中国語","日本語":"日本語","English":"英語","繁體中文":"繁体字中国語",
+      "语言偏好会保存在当前设备；其他语言的完整界面翻译将逐步完善。":"言語設定はこの端末に保存されます。翻訳は順次追加されます。",
+      "显示设置":"表示設定","字体大小":"文字サイズ","标准":"標準","较大":"大きい",
+      "动态效果帧率":"アニメーションのフレームレート","省电柔和":"省電力・穏やか","流畅（推荐）":"滑らか（おすすめ）","高刷新率设备":"高リフレッシュレート端末",
+      "减少界面动画":"アニメーションを減らす","关闭装饰性动效，提升舒适度":"装飾アニメーションを停止して快適性を向上",
+      "隐私偏好":"プライバシー設定","新日记默认可见范围":"新しい日記のデフォルト公開範囲","仅自己可见（推荐）":"自分のみ（おすすめ）",
+      "此选项只影响之后新建日记的默认值，不会更改已有日记。发布前仍可在写日记页面单独调整。":"この設定は今後作成する日記にのみ適用され、既存の日記は変更されません。投稿前に個別設定もできます。",
+      "账号与安全":"アカウントとセキュリティ","当前账号":"現在のアカウント","通用设置":"一般設定",
+      "推送通知":"プッシュ通知","暂未接入":"未対応","隐私政策":"プライバシーポリシー","社区规范":"コミュニティガイドライン",
+      "彩蛋":"お楽しみ","藏着一份小小的祝福":"小さなお祝いのメッセージ","返回我的":"マイページに戻る","返回设置":"設定に戻る",
+      "每一篇日记，都是生活的收藏。":"日記の一ページ一ページが、暮らしの宝物。","尚未登录":"未ログイン",
+      "暂无待处理申请。":"保留中の申請はありません。","正在加载公开日记…":"公開日記を読み込み中…","正在加载评论…":"コメントを読み込み中…",
+      "还没有评论，来写下第一条吧。":"まだコメントはありません。最初のコメントを書きましょう。","回复":"返信","删除评论":"コメントを削除",
+      "评论 / 查看评论":"コメント / コメントを見る","发送评论":"コメントを送信","登录后即可发表评论。":"ログインするとコメントできます。",
+      "请至少填写文字或选择照片。":"本文を入力するか写真を選択してください。","日记已保存。":"日記を保存しました。",
+      "请先填写反馈内容。":"フィードバックを入力してください。","反馈已提交，感谢你的建议。":"送信しました。ご意見ありがとうございます。",
+      "本地测试日记已保存（仅此设备可见，不会上传云端）。":"テスト日記を端末に保存しました（この端末のみ。クラウドにはアップロードされません）。"
+    },
+    en: {
+      "登录":"Log in","注册":"Sign up","游客浏览":"Browse as guest","昵称":"Display name","给自己取个昵称":"Choose a display name",
+      "邮箱":"Email","密码":"Password","至少 8 位":"At least 8 characters","创建账号":"Create account","重新发送验证邮件":"Resend verification email",
+      "隐私政策":"Privacy policy","社区规范":"Community guidelines","日记广场":"Diary Square","公开日记":"Public diaries",
+      "看看大家愿意分享的生活片段。":"Explore moments people choose to share.","消息":"Messages",
+      "通过专属编码或二维码身份标识添加好友":"Add friends with a unique code or QR identity","输入好友数字编码或二维码内容":"Enter a friend code or QR content",
+      "发送好友申请":"Send friend request","扫描好友二维码":"Scan friend QR code","好友申请":"Friend requests","我的好友":"My friends",
+      "还没有好友。":"No friends yet.","写日记":"Write diary","标题":"Title","给今天起个标题":"Give today a title","正文":"Entry",
+      "此刻的心情、今天发生的事……":"Your thoughts and moments from today…","标签":"Tags",
+      "例如：生活、旅行、成长，用逗号分隔":"e.g. life, travel, growth; separate with commas","照片（可选）":"Photos (optional)",
+      "谁可以看见":"Who can see this","仅自己可见":"Only me","发布到日记广场":"Publish to Diary Square",
+      "保存日记":"Save diary","取消编辑":"Cancel editing","意见反馈":"Feedback","反馈类型":"Feedback type",
+      "产品建议":"Suggestion","问题 / Bug":"Issue / bug","其他":"Other","内容":"Message","联系邮箱（选填）":"Contact email (optional)",
+      "提交反馈":"Submit feedback","我的":"Me","退出登录":"Log out","我的日记":"My diaries",
+      "收藏并管理自己写下的每一篇日记":"View and manage the diaries you have written","设置":"Settings",
+      "显示、隐私偏好与账号选项":"Display, privacy and account preferences","管理员中心":"Admin center",
+      "语言设置":"Language","界面语言":"Interface language","简体中文":"Simplified Chinese","日本語":"Japanese","English":"English","繁體中文":"Traditional Chinese",
+      "语言偏好会保存在当前设备；其他语言的完整界面翻译将逐步完善。":"Your language preference is saved on this device. More translations are being added.",
+      "显示设置":"Display","字体大小":"Font size","标准":"Default","较大":"Large",
+      "动态效果帧率":"Animation frame rate","省电柔和":"Battery saver","流畅（推荐）":"Smooth (recommended)","高刷新率设备":"High-refresh-rate devices",
+      "减少界面动画":"Reduce motion","关闭装饰性动效，提升舒适度":"Turn off decorative motion for greater comfort",
+      "隐私偏好":"Privacy","新日记默认可见范围":"Default visibility for new diaries","仅自己可见（推荐）":"Private (recommended)",
+      "此选项只影响之后新建日记的默认值，不会更改已有日记。发布前仍可在写日记页面单独调整。":"This only sets the default for new diaries. Existing diaries are unchanged; you can adjust visibility before publishing.",
+      "账号与安全":"Account & security","当前账号":"Current account","通用设置":"General",
+      "推送通知":"Push notifications","暂未接入":"Not available yet","彩蛋":"Easter egg","藏着一份小小的祝福":"A little message for you",
+      "返回我的":"Back to Me","返回设置":"Back to Settings","每一篇日记，都是生活的收藏。":"Every diary is a keepsake of life.",
+      "尚未登录":"Not logged in","暂无待处理申请。":"No pending requests.","正在加载公开日记…":"Loading public diaries…",
+      "正在加载评论…":"Loading comments…","还没有评论，来写下第一条吧。":"No comments yet. Be the first to write one.",
+      "回复":"Reply","删除评论":"Delete comment","评论 / 查看评论":"Comment / View comments","发送评论":"Send comment",
+      "登录后即可发表评论。":"Log in to comment.","请至少填写文字或选择照片。":"Enter text or choose a photo.",
+      "日记已保存。":"Diary saved.","请先填写反馈内容。":"Please enter your feedback.",
+      "反馈已提交，感谢你的建议。":"Feedback submitted. Thank you!","本地测试日记已保存（仅此设备可见，不会上传云端）。":"Test diary saved on this device only. It was not uploaded to the cloud."
+    },
+    "zh-TW": {
+      "登录":"登入","注册":"註冊","游客浏览":"訪客瀏覽","昵称":"暱稱","给自己取个昵称":"為自己取個暱稱",
+      "邮箱":"電子郵件","密码":"密碼","至少 8 位":"至少 8 個字元","创建账号":"建立帳號","重新发送验证邮件":"重新寄送驗證郵件",
+      "隐私政策":"隱私權政策","社区规范":"社群規範","日记广场":"日記廣場","公开日记":"公開日記",
+      "看看大家愿意分享的生活片段。":"看看大家願意分享的生活片段。","消息":"訊息",
+      "通过专属编码或二维码身份标识添加好友":"透過專屬編碼或 QR Code 身分識別新增好友","输入好友数字编码或二维码内容":"輸入好友數字編碼或 QR Code 內容",
+      "发送好友申请":"送出好友邀請","扫描好友二维码":"掃描好友 QR Code","好友申请":"好友邀請","我的好友":"我的好友",
+      "还没有好友。":"目前還沒有好友。","写日记":"寫日記","标题":"標題","给今天起个标题":"為今天取個標題","正文":"內文",
+      "此刻的心情、今天发生的事……":"此刻的心情、今天發生的事……","标签":"標籤",
+      "例如：生活、旅行、成长，用逗号分隔":"例如：生活、旅行、成長，以逗號分隔","照片（可选）":"照片（選填）",
+      "谁可以看见":"誰可以查看","仅自己可见":"僅自己可見","发布到日记广场":"發布到日記廣場",
+      "保存日记":"儲存日記","取消编辑":"取消編輯","意见反馈":"意見回饋","反馈类型":"回饋類型",
+      "产品建议":"產品建議","问题 / Bug":"問題 / Bug","其他":"其他","内容":"內容","联系邮箱（选填）":"聯絡電子郵件（選填）",
+      "提交反馈":"提交回饋","我的":"我的","退出登录":"登出","我的日记":"我的日記",
+      "收藏并管理自己写下的每一篇日记":"收藏並管理自己寫下的每一篇日記","设置":"設定",
+      "显示、隐私偏好与账号选项":"顯示、隱私偏好與帳號選項","管理员中心":"管理員中心",
+      "语言设置":"語言設定","界面语言":"介面語言","简体中文":"簡體中文","日本語":"日文","English":"英文","繁體中文":"繁體中文",
+      "语言偏好会保存在当前设备；其他语言的完整界面翻译将逐步完善。":"語言偏好會儲存在目前裝置；其他語言的完整介面翻譯將逐步完善。",
+      "显示设置":"顯示設定","字体大小":"字體大小","标准":"標準","较大":"較大",
+      "动态效果帧率":"動態效果影格率","省电柔和":"省電柔和","流畅（推荐）":"流暢（推薦）","高刷新率设备":"高更新率裝置",
+      "减少界面动画":"減少介面動畫","关闭装饰性动效，提升舒适度":"關閉裝飾性動效，提升舒適度",
+      "隐私偏好":"隱私偏好","新日记默认可见范围":"新日記預設可見範圍","仅自己可见（推荐）":"僅自己可見（推薦）",
+      "此选项只影响之后新建日记的默认值，不会更改已有日记。发布前仍可在写日记页面单独调整。":"此選項只影響之後新建日記的預設值，不會更改既有日記。發布前仍可在寫日記頁面個別調整。",
+      "账号与安全":"帳號與安全","当前账号":"目前帳號","通用设置":"一般設定","推送通知":"推播通知","暂未接入":"尚未整合",
+      "彩蛋":"彩蛋","藏着一份小小的祝福":"藏著一份小小的祝福","返回我的":"返回我的","返回设置":"返回設定",
+      "每一篇日记，都是生活的收藏。":"每一篇日記，都是生活的收藏。","尚未登录":"尚未登入",
+      "暂无待处理申请。":"目前沒有待處理的邀請。","正在加载公开日记…":"正在載入公開日記…","正在加载评论…":"正在載入留言…",
+      "还没有评论，来写下第一条吧。":"還沒有留言，來寫下第一則吧。","回复":"回覆","删除评论":"刪除留言",
+      "评论 / 查看评论":"留言 / 查看留言","发送评论":"送出留言","登录后即可发表评论。":"登入後即可發表留言。",
+      "请至少填写文字或选择照片。":"請至少輸入文字或選擇照片。","日记已保存。":"日記已儲存。",
+      "请先填写反馈内容。":"請先填寫回饋內容。","反馈已提交，感谢你的建议。":"回饋已送出，感謝你的建議。",
+      "本地测试日记已保存（仅此设备可见，不会上传云端）。":"本機測試日記已儲存（僅此裝置可見，不會上傳雲端）。"
+    }
+  };
+  const localeLookup = (() => {
+    const result = {};
+    for (const [locale, entries] of Object.entries(LOCALE_TEXT)) {
+      result[locale] = new Map(Object.entries(entries));
+      for (const [source, translated] of Object.entries(entries)) result[locale].set(translated, translated);
+    }
+    return result;
+  })();
+  function translateText(value, locale = userSettings.language) {
+    if (!value || locale === "zh-CN") return value;
+    const trimmed = value.trim();
+    const translated = localeLookup[locale]?.get(trimmed);
+    return translated ? value.replace(trimmed, translated) : value;
+  }
+  function applyLocale() {
+    const locale = userSettings.language;
+    document.documentElement.lang = locale;
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (node.parentElement?.closest("script,style,textarea")) continue;
+      node.nodeValue = translateText(node.nodeValue, locale);
+    }
+    document.querySelectorAll("input[placeholder],textarea[placeholder],[aria-label]").forEach(element => {
+      for (const attribute of ["placeholder", "aria-label"]) {
+        const original = element.getAttribute(attribute);
+        if (original) element.setAttribute(attribute, translateText(original, locale));
+      }
+    });
+    const title = document.querySelector("#settings-language-title");
+    if (title) title.textContent = translateText("语言设置", locale);
+  }
   let userSettings = { ...DEFAULT_SETTINGS };
 
   function applyDefaultDiaryVisibility() {
@@ -65,7 +199,7 @@ import { createClient } from "@supabase/supabase-js";
     $("#settings-reduce-motion").checked = userSettings.reduceMotion;
     $("#settings-frame-rate").value = userSettings.frameRate;
     if ($("#settings-language")) $("#settings-language").value = userSettings.language;
-    document.documentElement.lang = userSettings.language;
+    applyLocale();
     document.body.style.setProperty("--petal-before-steps", String(8 * Number(userSettings.frameRate)));
     document.body.style.setProperty("--petal-after-steps", String(10 * Number(userSettings.frameRate)));
     applyDefaultDiaryVisibility();
