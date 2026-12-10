@@ -51,7 +51,23 @@ class MainActivity : ComponentActivity() {
         val assetLoader = WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
             .build()
-        val webView = WebView(this)
+        // Apply system-bar and display-cutout insets to a native parent container,
+        // not to WebView itself. WebView can paint its document into its own padded
+        // area on some Android versions, which allowed the page header under the status bar.
+        val contentRoot = android.widget.FrameLayout(this).apply {
+            setBackgroundColor(android.graphics.Color.parseColor("#fff7fa"))
+            clipToPadding = true
+        }
+        val webView = WebView(this).apply {
+            setBackgroundColor(android.graphics.Color.parseColor("#fff7fa"))
+        }
+        contentRoot.addView(
+            webView,
+            android.widget.FrameLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        )
         webView.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
@@ -101,15 +117,17 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
-        ViewCompat.setOnApplyWindowInsetsListener(webView) { view, windowInsets ->
+        ViewCompat.setOnApplyWindowInsetsListener(contentRoot) { view, windowInsets ->
             val safeInsets = windowInsets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
+            // The WebView's actual viewport now begins below the status bar/cutout
+            // and ends above navigation/system gesture areas on every Android API.
             view.setPadding(safeInsets.left, safeInsets.top, safeInsets.right, safeInsets.bottom)
             windowInsets
         }
-        setContentView(webView)
-        ViewCompat.requestApplyInsets(webView)
+        setContentView(contentRoot)
+        ViewCompat.requestApplyInsets(contentRoot)
         webView.loadUrl("https://appassets.androidplatform.net/assets/web/index.html")
     }
 

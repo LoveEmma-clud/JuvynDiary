@@ -259,11 +259,16 @@ test("developer preview bypass is build-flagged and supports local diary CRUD wi
 });
 
 
-test("Android WebView applies system-bar and display-cutout insets to its content", () => {
+test("Android WebView is laid out inside a native safe-area container below system bars and display cutouts", () => {
   assert.match(androidActivity, /WindowCompat\.setDecorFitsSystemWindows\(window, false\)/);
+  assert.match(androidActivity, /val contentRoot = android\.widget\.FrameLayout\(this\)/);
+  assert.match(androidActivity, /contentRoot\.addView\([\s\S]*?webView[\s\S]*?MATCH_PARENT/);
   assert.match(androidActivity, /WindowInsetsCompat\.Type\.systemBars\(\) or WindowInsetsCompat\.Type\.displayCutout\(\)/);
+  assert.match(androidActivity, /ViewCompat\.setOnApplyWindowInsetsListener\(contentRoot\)/);
   assert.match(androidActivity, /view\.setPadding\(safeInsets\.left, safeInsets\.top, safeInsets\.right, safeInsets\.bottom\)/);
-  assert.match(androidActivity, /ViewCompat\.requestApplyInsets\(webView\)/);
+  assert.match(androidActivity, /setContentView\(contentRoot\)/);
+  assert.match(androidActivity, /ViewCompat\.requestApplyInsets\(contentRoot\)/);
+  assert.doesNotMatch(androidActivity, /setOnApplyWindowInsetsListener\(webView\)/);
 });
 
 test("PWA layout accounts for iPhone safe areas and dynamic viewport sizing", () => {
