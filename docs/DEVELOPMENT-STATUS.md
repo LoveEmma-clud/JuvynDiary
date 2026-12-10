@@ -2,7 +2,7 @@
 
 Updated: 2026-12-10 (UTC+8)
 Working branch: `feature/android-developer-test-apk`
-Latest code-validation commit: `4c6ee81c3fecf60ec88fbf626e520490a9712786`
+Latest code-validation commit: `80862b0d8426e232b6994ed4d9c16b38823672e9`
 
 ## Branch and pull request
 
@@ -42,8 +42,11 @@ Latest code-validation commit: `4c6ee81c3fecf60ec88fbf626e520490a9712786`
 ## Automated validation
 
 Latest AI-provider implementation commit: `2d61e9cf35c052c5a4d73e427f5382dbe95d0a61`.
-Latest test/PWA validation commit: `4c6ee81c3fecf60ec88fbf626e520490a9712786`.
+Latest test/PWA validation commit: `80862b0d8426e232b6994ed4d9c16b38823672e9`.
 
+- PWA workflow run [#272](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/48483344415) on commit `80862b0d8426e232b6994ed4d9c16b38823672e9`: all 48 tests passed (0 failed), production PWA build succeeded, production bundle secret scan passed, and artifact uploaded.
+- Android developer APK workflow run [#129](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/48483344386) on the same commit: all 48 tests passed (0 failed), packaged-web secret scan passed, Android debug APK built, and artifact uploaded. Artifact size 2,333,561 bytes; expires 2027-01-09; archive digest `sha256:33795477e7bd832b012ec72939f590d93cf4bb963a74b281cb6235bae68f18f0` (archive digest, not a separately verified APK-file checksum).
+- Backend SQL validation run [#195](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/48483221987) passed on commit `62121ead830573f157e764e4e963b6150cdbd58e`; all SQL files, including migration `202612100003_restrict_public_table_reads.sql`, parsed successfully.
 - PWA workflow run [#270](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/48482795432) on commit `4c6ee81c3fecf60ec88fbf626e520490a9712786`: all 47 tests passed (0 failed), production PWA build succeeded, production bundle secret scan passed, and artifact uploaded.
 - Android developer APK workflow run [#126](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/48482795353) on the same commit: all 47 tests passed (0 failed), packaged-web secret scan passed, Android debug APK built, and artifact uploaded. Artifact size 2,333,561 bytes; expires 2027-01-09; archive digest `sha256:0c864aa455d55146b2d6431bb8a9c8e83743e6d71d47501538b8214b17068c68` (archive digest, not a separately verified APK-file checksum).
 - Backend SQL validation run [#194](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/48482731555) passed on the privacy-hardening migration set, including parsing every SQL file and PL/pgSQL contract checks.
@@ -70,9 +73,9 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 
 ## Next work
 
-- CI now validates the photo URL refresh behavior and the public-view/table-grant privacy contracts. Real two-account RLS and Storage isolation remain release gates; the new views and migration have not been applied to the connected Supabase project.
+- CI now validates photo URL refresh and public-view/table-grant privacy contracts. Real two-account RLS and Storage isolation remain release gates; the new views and migrations have not been applied to the connected Supabase project.
 
-1. Install and test the latest developer APK on the user's Android device; the CI build does not prove physical-device behavior. Download it from [Android workflow run #126](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/48482795353).
+1. Install and test the latest developer APK on the user's Android device; the CI build does not prove physical-device behavior. Download it from [Android workflow run #129](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/48483344386).
 2. After explicit owner approval only, apply the initial schema and migrations `202612100001`–`202612100003` in order; then complete two-account RLS and Storage isolation tests. None has been applied to the connected project.
 3. Verify candidate providers' current free quotas and billing hard-stop behavior, then configure keys only after the owner supplies/approves them.
 4. Test the feedback moderation chain against real provider APIs and Resend only after configuration approval.
