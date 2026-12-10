@@ -175,6 +175,8 @@ import { createClient } from "@supabase/supabase-js";
     $("#app-screen").style.setProperty("--nav-visible-count", String(Math.max(1, navItems.length)));
     show("#settings-main-content", true);
     show("#settings-easter-egg-view", false);
+    show("#me-main-content", true);
+    show("#my-diaries-view", false);
     $("#view-root").focus({ preventScroll: true });
     if (name === "square") loadSquare();
     if (name === "messages") loadSocialConnections();
@@ -192,7 +194,26 @@ import { createClient } from "@supabase/supabase-js";
   }
   const saveLocalComments = () => localStorage.setItem(LOCAL_COMMENTS_KEY, JSON.stringify(localComments));
 
+  function visibleDiaryComments(comments) {
+    const deletedIds = new Set(comments
+      .filter(comment => Boolean(comment.deleted_at) || (comment.content || comment.body || "") === "该评论已删除")
+      .map(comment => comment.id));
+    const hiddenIds = new Set(deletedIds);
+    let changed = true;
+    while (changed) {
+      changed = false;
+      comments.forEach(comment => {
+        if (comment.parent_comment_id && hiddenIds.has(comment.parent_comment_id) && !hiddenIds.has(comment.id)) {
+          hiddenIds.add(comment.id);
+          changed = true;
+        }
+      });
+    }
+    return comments.filter(comment => !hiddenIds.has(comment.id));
+  }
+
   function renderDiaryComments(entry, list, comments, onReply, reload) {
+    comments = visibleDiaryComments(comments);
     list.replaceChildren();
     if (!comments.length) {
       list.append(Object.assign(document.createElement("p"), {
@@ -201,7 +222,6 @@ import { createClient } from "@supabase/supabase-js";
     }
     comments.forEach(comment => {
       const content = comment.content || comment.body || "";
-      const deleted = Boolean(comment.deleted_at) || content === "该评论已删除";
       const row = document.createElement("article");
       row.className = "comment-row" + (comment.parent_comment_id ? " comment-reply" : "");
       const meta = document.createElement("div");
@@ -210,12 +230,12 @@ import { createClient } from "@supabase/supabase-js";
         (comment.created_at ? new Date(comment.created_at).toLocaleString("zh-CN") : "");
       const body = document.createElement("p");
       body.className = "comment-body";
-      body.textContent = deleted ? "该评论已删除" : content;
+      body.textContent = content;
       row.append(meta, body);
 
       const actions = document.createElement("div");
       actions.className = "comment-actions";
-      if (!deleted && !comment.parent_comment_id && currentUser && !isGuest) {
+      if (!comment.parent_comment_id && currentUser && !isGuest) {
         const reply = document.createElement("button");
         reply.type = "button";
         reply.className = "text-button comment-reply-button";
@@ -224,7 +244,7 @@ import { createClient } from "@supabase/supabase-js";
         actions.append(reply);
       }
       const canDelete = developerPreview || comment.can_delete === true;
-      if (canDelete && !deleted) {
+      if (canDelete) {
         const remove = document.createElement("button");
         remove.type = "button";
         remove.className = "text-button comment-delete";
@@ -794,6 +814,17 @@ import { createClient } from "@supabase/supabase-js";
   document.querySelectorAll("[data-view]").forEach(button =>
     button.addEventListener("click", () => switchView(button.dataset.view)));
 
+  $("#my-diaries-open").addEventListener("click", async () => {
+    show("#me-main-content", false);
+    show("#my-diaries-view", true);
+    $("#view-root").focus({ preventScroll: true });
+    await loadMyDiaries();
+  });
+  $("#my-diaries-back").addEventListener("click", () => {
+    show("#my-diaries-view", false);
+    show("#me-main-content", true);
+    $("#view-root").focus({ preventScroll: true });
+  });
   $("#settings-open").addEventListener("click", () => switchView("settings"));
   $("#settings-back").addEventListener("click", () => switchView("me"));
   $("#settings-easter-egg-open").addEventListener("click", () => {
