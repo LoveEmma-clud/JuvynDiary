@@ -6,6 +6,7 @@ const app = readFileSync(new URL("../app.js", import.meta.url), "utf8");
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const schema = readFileSync(new URL("../../supabase/schema.sql", import.meta.url), "utf8");
 const publicDiaryViewMigration = readFileSync(new URL("../../supabase/migrations/202612100002_public_diary_view_omit_owner_uuid.sql", import.meta.url), "utf8");
+const publicTableAccessMigration = readFileSync(new URL("../../supabase/migrations/202612100003_restrict_public_table_reads.sql", import.meta.url), "utf8");
 const feedback = readFileSync(new URL("../../supabase/functions/submit-feedback/index.ts", import.meta.url), "utf8");
 const moderationModule = readFileSync(new URL("../../supabase/functions/submit-feedback/moderation.js", import.meta.url), "utf8");
 import { runAiModeration } from "../../supabase/functions/submit-feedback/moderation.js";
@@ -88,6 +89,21 @@ test("public square is backed by a view that filters private diaries", () => {
   const migrationSelectEnd = publicDiaryViewMigration.indexOf("from public.diaries");
   assert.ok(migrationSelectStart >= 0 && migrationSelectEnd > migrationSelectStart);
   assert.ok(!publicDiaryViewMigration.slice(migrationSelectStart, migrationSelectEnd).includes("d.user_id"));
+});
+
+test("public table access migration revokes raw UUID-bearing reads before rebuilding safe views", () => {
+  assert.match(publicTableAccessMigration, /revoke all on public\.public_profile_names from public, anon, authenticated/i);
+  assert.match(publicTableAccessMigration, /revoke all on public\.diaries from public, anon/i);
+  assert.match(publicTableAccessMigration, /create policy "diary owner reads own diaries"[\s\S]*?for select to authenticated using \(user_id = auth\.uid\(\)\)/i);
+  assert.match(publicTableAccessMigration, /revoke all on public\.diary_comments from public, anon, authenticated/i);
+  assert.match(publicTableAccessMigration, /create view public\.public_diaries[\s\S]*?security_invoker = false[\s\S]*?where d\.visibility = 'public'/i);
+  assert.match(publicTableAccessMigration, /create view public\.public_diary_comments[\s\S]*?security_invoker = false[\s\S]*?where d\.visibility = 'public'/i);
+  const dropViewAt = publicTableAccessMigration.indexOf("drop view if exists public.public_diaries");
+  for (const dependency of [
+    'drop policy if exists "owners and public diary readers view photos"',
+    'drop policy if exists "authenticated users comment on public diaries"',
+    'drop policy if exists "users create reports for public diaries"'
+  ]) assert.ok(publicTableAccessMigration.indexOf(dependency) >= 0 && publicTableAccessMigration.indexOf(dependency) < dropViewAt);
 });
 
 test("PWA manifest resolves correctly after Vite moves it into the assets directory", () => {
