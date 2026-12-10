@@ -49,7 +49,7 @@ import { createClient } from "@supabase/supabase-js";
   const announce = (selector, value) => setText(selector, value);
 
   const SETTINGS_KEY = "juvyndiary.preferences.v1";
-  const DEFAULT_SETTINGS = { fontSize: "normal", defaultVisibility: "private", reduceMotion: false, frameRate: "60" };
+  const DEFAULT_SETTINGS = { fontSize: "normal", defaultVisibility: "private", reduceMotion: false, frameRate: "60", language: "zh-CN" };
   let userSettings = { ...DEFAULT_SETTINGS };
 
   function applyDefaultDiaryVisibility() {
@@ -64,6 +64,8 @@ import { createClient } from "@supabase/supabase-js";
     $("#settings-default-visibility").value = userSettings.defaultVisibility;
     $("#settings-reduce-motion").checked = userSettings.reduceMotion;
     $("#settings-frame-rate").value = userSettings.frameRate;
+    if ($("#settings-language")) $("#settings-language").value = userSettings.language;
+    document.documentElement.lang = userSettings.language;
     document.body.style.setProperty("--petal-before-steps", String(8 * Number(userSettings.frameRate)));
     document.body.style.setProperty("--petal-after-steps", String(10 * Number(userSettings.frameRate)));
     applyDefaultDiaryVisibility();
@@ -76,7 +78,8 @@ import { createClient } from "@supabase/supabase-js";
         fontSize: saved.fontSize === "large" ? "large" : "normal",
         defaultVisibility: saved.defaultVisibility === "public" ? "public" : "private",
         reduceMotion: saved.reduceMotion === true,
-        frameRate: ["30", "60", "120"].includes(String(saved.frameRate)) ? String(saved.frameRate) : "60"
+        frameRate: ["30", "60", "120"].includes(String(saved.frameRate)) ? String(saved.frameRate) : "60",
+        language: ["zh-CN", "ja", "en", "zh-TW"].includes(saved.language) ? saved.language : "zh-CN"
       };
     } catch {
       userSettings = { ...DEFAULT_SETTINGS };
@@ -89,7 +92,8 @@ import { createClient } from "@supabase/supabase-js";
       fontSize: $("#settings-font-size").value === "large" ? "large" : "normal",
       defaultVisibility: $("#settings-default-visibility").value === "public" ? "public" : "private",
       reduceMotion: $("#settings-reduce-motion").checked,
-      frameRate: ["30", "60", "120"].includes($("#settings-frame-rate").value) ? $("#settings-frame-rate").value : "60"
+      frameRate: ["30", "60", "120"].includes($("#settings-frame-rate").value) ? $("#settings-frame-rate").value : "60",
+      language: ["zh-CN", "ja", "en", "zh-TW"].includes($("#settings-language")?.value) ? $("#settings-language").value : "zh-CN"
     };
     try {
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(userSettings));
@@ -787,6 +791,11 @@ import { createClient } from "@supabase/supabase-js";
   $("#settings-open").addEventListener("click", () => switchView("settings"));
   $("#settings-back").addEventListener("click", () => switchView("me"));
   $("#settings-save").addEventListener("click", saveUserSettings);
+  ["#settings-font-size", "#settings-default-visibility", "#settings-reduce-motion", "#settings-frame-rate", "#settings-language"].forEach(selector => {
+    const control = $(selector);
+    if (!control) return;
+    control.addEventListener("change", saveUserSettings);
+  });
   $("#settings-logout-button").addEventListener("click", () => $("#logout-button").click());
 
   $("#resend-confirmation").addEventListener("click", async () => {
