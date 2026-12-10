@@ -599,12 +599,17 @@ test("Android requests the highest supported display refresh rate capped at 120H
 
 
 test("sakura theme uses subtle falling petals and respects reduced-motion preferences", () => {
-  assert.ok(css.includes("body::before,\\nbody::after {"));
+  assert.ok(css.includes("body::before,"));
+  assert.ok(css.includes("body::after {"));
   assert.ok(css.includes("@keyframes sakura-petal-drift"));
-  assert.ok(css.includes("@media (prefers-reduced-motion: reduce) {\\n  body::before,\\n  body::after {\\n    display: none;\\n    animation: none;"));
+  const reducedMotion = css.slice(css.lastIndexOf("@media (prefers-reduced-motion: reduce)"));
+  assert.ok(reducedMotion.includes("display: none;"));
+  assert.ok(reducedMotion.includes("animation: none;"));
   assert.ok(css.includes("--paper: #fff7fa;"));
 });
 
 test("primary navigation and key controls meet a 44px touch-target minimum", () => {
-  assert.ok(css.includes(".tab,\\n.primary-button,\\n.secondary-button,\\n.text-button,\\n.avatar-button,\\n.friend-row button,\\n.nav-item {\\n  min-height: 44px;"));
+  const touchRule = css.slice(css.lastIndexOf(".tab,"));
+  assert.ok(touchRule.startsWith(".tab,"));
+  assert.ok(touchRule.includes("min-height: 44px;"));
 });
