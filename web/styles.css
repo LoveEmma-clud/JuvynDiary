@@ -968,13 +968,14 @@ body::after {
   background: linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.025) 58%,rgba(218,163,188,.06));
 }
 .bottom-nav .nav-indicator {
-  position:absolute; z-index:0; top:3px; bottom:3px; left:3px;
-  width:calc((100% - 6px - (var(--nav-visible-count,5) - 1)*2px)/var(--nav-visible-count,5));
+  position:absolute; z-index:0; top:3px; bottom:3px; left:0;
+  width:0;
   border:1px solid rgba(255,255,255,.72); border-radius:25px;
   background:rgba(255,255,255,.72);
   box-shadow:0 2px 8px rgba(86,53,69,.09),inset 0 1px 0 rgba(255,255,255,.92);
-  transform:translateX(calc(var(--nav-active-offset,0%) + var(--nav-active-gap,0px)));
-  transition:transform .42s cubic-bezier(.2,.82,.2,1),width .28s ease;
+  transform:translate3d(0,0,0);
+  transition:transform .46s cubic-bezier(.22,.82,.24,1),width .32s cubic-bezier(.22,.82,.24,1);
+  will-change:transform,width;
   pointer-events:none;
 }
 .nav-item { position:relative;z-index:1;min-height:46px;padding:2px 1px;gap:1px;border-radius:24px;color:rgba(91,70,81,.72);transition:color .28s ease,transform .22s ease; }
