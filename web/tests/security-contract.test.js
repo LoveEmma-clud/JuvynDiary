@@ -527,7 +527,16 @@ test("private photo objects are never public and public reads require a public d
 test("signed photo URLs are created only after Storage RLS authorizes the requesting account", () => {
   assert.ok(app.includes("const PHOTO_SIGNED_URL_TTL_SECONDS = 300;"));
   assert.ok(app.includes('client.storage.from("diary-photos").createSignedUrl(path, PHOTO_SIGNED_URL_TTL_SECONDS)'));
-  assert.ok(app.includes("if (data?.signedUrl) urls.push(data.signedUrl);"));
+  assert.ok(app.includes("urls.push(data?.signedUrl || null);"));
+});
+
+test("expired signed photo URLs refresh once using the matching private object path", () => {
+  assert.match(app, /entry\.photo_urls\.forEach\(\(url, index\) => \{/);
+  assert.match(app, /const path = entry\.photo_paths\?\.\[index\]/);
+  assert.match(app, /img\.dataset\.urlRefreshAttempted === "true"/);
+  assert.match(app, /createSignedUrl\(path, PHOTO_SIGNED_URL_TTL_SECONDS\)[\s\S]*?img\.src = data\.signedUrl/);
+  assert.match(app, /\}, \{ once: true \}\)/);
+  assert.match(app, /if \(developerPreview \|\| !client \|\| !path/);
 });
 
 
