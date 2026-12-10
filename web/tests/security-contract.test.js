@@ -647,19 +647,21 @@ test("settings support larger text and reduced motion", () => {
 
 
 test("bottom navigation is a floating iPhone-inspired dynamic-glass capsule with safe-area clearance", () => {
-  const dockSectionStart = css.indexOf("/* Floating Dynamic-Glass capsule navigation");
-  assert.notEqual(dockSectionStart, -1, "floating dock section should exist");
+  const dockSectionStart = css.indexOf("/* Dynamic Sakura Glass Dock — refined iPhone-inspired floating navigation. */");
+  assert.notEqual(dockSectionStart, -1, "refined glass dock section should exist");
   const dockRuleStart = css.indexOf(".bottom-nav {", dockSectionStart);
-  assert.notEqual(dockRuleStart, -1, "floating dock rule should exist");
-  const dockRule = css.slice(dockRuleStart, dockRuleStart + 1800);
-  assert.match(dockRule, /left: 50%;/);
-  assert.match(dockRule, /transform: translateX\(-50%\);/);
-  assert.match(dockRule, /border-radius: 28px;/);
-  assert.match(dockRule, /backdrop-filter: blur\(30px\) saturate\(1\.8\)/);
-  assert.match(css, /bottom: calc\(9px \+ env\(safe-area-inset-bottom, 0px\)\)/);
-  assert.match(css, /\.nav-item\.active::before/);
-  assert.match(css, /\.app-screen\s*\{\s*padding-bottom: calc\(108px \+ env\(safe-area-inset-bottom, 0px\)\)/);
-});
+  assert.notEqual(dockRuleStart, -1, "refined floating dock rule should exist");
+  const dockRule = css.slice(dockRuleStart, dockRuleStart + 2200);
+  assert.match(dockRule, /bottom: calc\\(12px \\+ env\\(safe-area-inset-bottom, 0px\\)\\)/);
+  assert.match(dockRule, /width: min\\(calc\\(100% - 30px/);
+  assert.match(dockRule, /height: 78px;/);
+  assert.match(dockRule, /border-radius: 30px;/);
+  assert.match(dockRule, /backdrop-filter: blur\\(38px\\) saturate\\(1\\.9\\) contrast\\(1\\.04\\)/);
+  assert.match(css, /left: 50%;/);
+  assert.match(css, /transform: translateX\\(-50%\\);/);
+  assert.match(css, /\\.nav-item\\.active::before/);
+  assert.match(css, /\\.app-screen\\s*\\{\\s*padding-bottom: calc\\(108px \\+ env\\(safe-area-inset-bottom, 0px\\)\\)/);
+});;
 
 
 test("dynamic Sakura glass dock has a moving glass highlight, raised diary action, and reduced-motion fallback", () => {
