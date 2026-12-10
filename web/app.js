@@ -98,7 +98,7 @@ import { createClient } from "@supabase/supabase-js";
     try {
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(userSettings));
       applyUserSettings();
-      announce("#settings-message", "设置已保存到当前设备。");
+      announce("#settings-message", "已立即保存到当前设备。");
     } catch {
       announce("#settings-message", "当前浏览器无法保存设置，请检查存储权限。");
     }
@@ -167,8 +167,13 @@ import { createClient } from "@supabase/supabase-js";
     if (isGuest && name !== "square") return;
     document.querySelectorAll(".view").forEach(view => view.classList.add("hidden"));
     $("#" + name + "-view").classList.remove("hidden");
-    document.querySelectorAll(".nav-item").forEach(button =>
-      button.classList.toggle("active", button.dataset.view === name));
+    const navItems = [...document.querySelectorAll(".nav-item")].filter(button => !button.classList.contains("hidden"));
+    navItems.forEach(button => button.classList.toggle("active", button.dataset.view === name));
+    const activeIndex = Math.max(0, navItems.findIndex(button => button.dataset.view === name));
+    $("#app-screen").style.setProperty("--nav-active-index", String(activeIndex));
+    $("#app-screen").style.setProperty("--nav-visible-count", String(Math.max(1, navItems.length)));
+    show("#settings-main-content", true);
+    show("#settings-easter-egg-view", false);
     $("#view-root").focus({ preventScroll: true });
     if (name === "square") loadSquare();
     if (name === "messages") loadSocialConnections();
@@ -790,7 +795,16 @@ import { createClient } from "@supabase/supabase-js";
 
   $("#settings-open").addEventListener("click", () => switchView("settings"));
   $("#settings-back").addEventListener("click", () => switchView("me"));
-  $("#settings-save").addEventListener("click", saveUserSettings);
+  $("#settings-easter-egg-open").addEventListener("click", () => {
+    show("#settings-main-content", false);
+    show("#settings-easter-egg-view", true);
+    $("#view-root").focus({ preventScroll: true });
+  });
+  $("#settings-easter-egg-back").addEventListener("click", () => {
+    show("#settings-easter-egg-view", false);
+    show("#settings-main-content", true);
+    $("#view-root").focus({ preventScroll: true });
+  });
   ["#settings-font-size", "#settings-default-visibility", "#settings-reduce-motion", "#settings-frame-rate", "#settings-language"].forEach(selector => {
     const control = $(selector);
     if (!control) return;
