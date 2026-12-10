@@ -314,13 +314,13 @@ body::after {
   width: 9px;
   height: 13px;
   opacity: .25;
-  animation-duration: 31s;
+  animation-duration: 30s;
   animation-delay: -13s;
 }
 @keyframes sakura-petal-drift {
   0% { transform: translate3d(0, -8vh, 0) rotate(0deg); }
-  35% { transform: translate3d(7vw, 34vh, 0) rotate(170deg); }
-  70% { transform: translate3d(-3vw, 76vh, 0) rotate(360deg); }
+  33.333% { transform: translate3d(7vw, 34vh, 0) rotate(170deg); }
+  66.667% { transform: translate3d(-3vw, 76vh, 0) rotate(360deg); }
   100% { transform: translate3d(12vw, 112vh, 0) rotate(540deg); }
 }
 .tab,
@@ -693,8 +693,8 @@ body {
 .settings-toggle span { min-width: 0; }
 .settings-account-value { max-width: 100%; }
 body {
-  --petal-before-steps: 1440;
-  --petal-after-steps: 1860;
+  --petal-before-steps: 480;
+  --petal-after-steps: 600;
 }
 body::before { animation-timing-function: steps(var(--petal-before-steps), end); }
 body::after { animation-timing-function: steps(var(--petal-after-steps), end); }
