@@ -644,3 +644,11 @@ test("settings support larger text and reduced motion", () => {
   assert.ok(html.includes('id="settings-font-size"'));
   assert.ok(html.includes('id="settings-reduce-motion"'));
 });
+
+
+test("bottom navigation is a floating iPhone-inspired dynamic-glass capsule with safe-area clearance", () => {
+  assert.match(css, /\.bottom-nav\s*\{[\s\S]*?left: 50%;[\s\S]*?transform: translateX\(-50%\);[\s\S]*?border-radius: 28px;[\s\S]*?backdrop-filter: blur\(30px\) saturate\(1\.8\)/);
+  assert.match(css, /bottom: calc\(9px \+ env\(safe-area-inset-bottom, 0px\)\)/);
+  assert.match(css, /\.nav-item\.active::before/);
+  assert.match(css, /\.app-screen\s*\{\s*padding-bottom: calc\(108px \+ env\(safe-area-inset-bottom, 0px\)\)/);
+});
