@@ -853,3 +853,50 @@ body::after {
   .bottom-nav::after { display: none; animation: none; }
   .nav-item, .nav-item::before { transition: none; }
 }
+
+
+/* Settings layout guard: prevent flex children and form controls from squeezing labels. */
+.settings-panel { width: 100%; max-width: 100%; min-width: 0; overflow: visible; }
+.settings-panel > * { min-width: 0; }
+.settings-toggle { width: 100%; min-width: 0; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 14px; }
+.settings-toggle > span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.settings-toggle small { display: block; max-width: 100%; line-height: 1.5; white-space: normal; overflow-wrap: anywhere; }
+.settings-toggle input { flex: 0 0 22px; width: 22px; min-width: 22px; height: 22px; margin: 0; }
+.settings-panel .field, .settings-panel select { width: 100%; min-width: 0; }
+.settings-heading { gap: 10px; flex-wrap: wrap; }
+.settings-heading > div { min-width: 0; flex: 1 1 150px; }
+.settings-back { width: auto; min-width: 92px; min-height: 44px; }
+.settings-easter-egg .easter-egg-message { margin: 10px 2px 2px; color: #9b5874; font-family: Georgia, "Noto Serif", serif; font-size: 15px; letter-spacing: .04em; }
+.settings-storage-note { padding: 0 12px 12px; }
+.view-root { padding-top: max(20px, env(safe-area-inset-top, 0px)); padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)); scroll-padding-top: 84px; }
+#settings-view { scroll-margin-top: 76px; }
+#settings-view .settings-panel + .settings-panel { margin-top: 14px; }
+
+/* Page-specific atmosphere: restrained changes in paper tone, never a shared collage. */
+#square-view { --page-wash: rgba(247, 225, 235, .24); }
+#messages-view { --page-wash: rgba(229, 225, 241, .24); }
+#write-view { --page-wash: rgba(250, 237, 216, .28); }
+#feedback-view { --page-wash: rgba(225, 237, 232, .25); }
+#me-view { --page-wash: rgba(242, 229, 220, .25); }
+#settings-view { --page-wash: rgba(237, 229, 239, .22); }
+.view:not(.hidden) { background: linear-gradient(145deg, var(--page-wash, transparent), transparent 48%); border-radius: 22px; }
+
+/* Compact, rounder and deeper rose-glass navigation. */
+.bottom-nav { height: 60px; padding: 4px; border-radius: 30px; background: rgba(91, 61, 78, .82); border-color: rgba(255,255,255,.34); box-shadow: 0 8px 26px rgba(55,34,46,.25), inset 0 1px 0 rgba(255,255,255,.24); }
+.bottom-nav::before { border-radius: inherit; border-color: rgba(255,255,255,.16); background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.015)); }
+.nav-item { min-height: 48px; border-radius: 26px; color: rgba(255,246,250,.82); }
+.nav-item::before { border-radius: 24px; border-color: rgba(255,255,255,.28); background: rgba(255,255,255,.19); box-shadow: inset 0 1px 0 rgba(255,255,255,.22); }
+.nav-item.active, .nav-item.active span, .nav-item.active small { color: #fff8fb; }
+.nav-item.active small { font-weight: 700; }
+.nav-write span { color: #ffe4ef; }
+.nav-write.active::before { background: rgba(255,255,255,.23); }
+.nav-write.active span { color: #fff8fb; }
+@media (max-width: 420px) {
+  .bottom-nav { height: 58px; padding: 3px; border-radius: 29px; }
+  .nav-item { min-height: 48px; }
+  .settings-panel { padding: 16px; }
+  .settings-toggle { gap: 10px; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .bottom-nav { background: rgba(91, 61, 78, .96); }
+}
