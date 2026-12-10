@@ -951,6 +951,9 @@ body::after {
 
 /* Compact, softly rounded translucent Sakura dock with a true sliding selection. */
 .bottom-nav {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
   height: 54px;
   padding: 3px;
   gap: 2px;
