@@ -2,19 +2,19 @@
 
 Updated: 2026-12-10 (UTC+8)
 Working branch: `feature/android-developer-test-apk`
-Latest checked branch head: `b40d7bd510c6d5fc929bbc68c07e0be92994d843`
+Latest code-validation commit: `307346d80c60180aca3fd7cd45640431d5a41433`
 
 ## Branch and pull request
 
 - PR [#2](https://github.com/LoveEmma-clud/JuvynDiary/pull/2) remains Draft and unmerged. It still targets the older `feature/pwa-cross-platform-foundation` branch, not the current Android developer-test branch.
-- Current branch is 106 commits ahead and 43 behind `feature/pwa-cross-platform-foundation`; the histories have diverged (merge base `e054b90ff4dd89b84e8d1e8075fb5984b95b00d4`). Do not merge or rebase automatically.
-- Current branch is 290 commits ahead of `main` and 0 behind it (comparison checked against `main` at `367a1c5bcaf04d2d70546de353febd65649af808`).
+- Current branch and `feature/pwa-cross-platform-foundation` have diverged (merge base `e054b90ff4dd89b84e8d1e8075fb5984b95b00d4`). Do not merge or rebase automatically.
+- Current development branch is ahead of `main`; preserve the branch split and do not merge/rebase automatically.
 - Resolve the PR/branch split only after reviewing the complete commit and file differences.
 
 ## Implemented
 
 - Android developer-test APK opens in local-only preview mode without login. It stores test diaries/comments locally and does not initialize or call Supabase. Production PWA builds retain normal authentication.
-- iPhone PWA safe-area and dynamic viewport support; Android WebView system-bar/display-cutout inset handling.
+- iPhone PWA safe-area and dynamic viewport support, including landscape left/right content insets for display cutouts; Android WebView system-bar/display-cutout inset handling.
 - Registration, email/password login, resend-confirmation flow, public diary feed, private diary CRUD, photo upload, social/friend functions, QR identity, reports, admin review, feedback UI, and public comments/replies are implemented in source. Live environment verification remains outstanding.
 - Guest mode is read-only and limited to the public square; guests cannot publish, comment, use friend features, or submit feedback.
 - Public diary feed uses an invoker-security view and a separate public display-name projection. User codes and QR tokens are not included in the public profile projection.
@@ -41,10 +41,10 @@ Latest checked branch head: `b40d7bd510c6d5fc929bbc68c07e0be92994d843`
 ## Automated validation
 
 Latest AI-provider implementation commit: `2d61e9cf35c052c5a4d73e427f5382dbe95d0a61`.
-Latest test/PWA validation commit: `7bf8863fc5f7eb68deec45bb6812be7f330b2f95`.
+Latest test/PWA validation commit: `307346d80c60180aca3fd7cd45640431d5a41433`.
 
-- PWA workflow run #256 on `b40d7bd510c6d5fc929bbc68c07e0be92994d843`: all 44 tests passed (0 failed), production PWA build succeeded, production bundle secret scan passed, and PWA artifact uploaded. The detailed job log confirms test cases 1–44 and `# pass 44`, `# fail 0`.
-- Android developer APK workflow run #103 on the same commit: all web access-control tests, PWA asset build, packaged-web secret scan, Gradle setup, Android debug APK build, and developer APK artifact upload completed successfully. Artifact `JuvynDiary-Android-Developer-Test-APK` is 2,333,458 bytes, expires 2027-01-09, artifact archive digest `sha256:1e91340f5e0e2e03e1e71bfa83d54a6f3563804d371febdcb572d795cc14f7d5`. This digest is for the GitHub artifact archive, not a separately verified APK-file checksum.
+- PWA workflow run [#258](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/48474538571) on code-validation commit `307346d80c60180aca3fd7cd45640431d5a41433`: all 46 tests passed (0 failed), production PWA build succeeded, production bundle secret scan passed, and the PWA artifact uploaded. The job log confirms `# tests 46`, `# pass 46`, `# fail 0`.
+- Android developer APK workflow run [#106](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/48474538613) on the same commit: all 46 tests passed (0 failed), PWA assets built, packaged-web secret scan passed, Gradle setup succeeded, Android debug APK built, and developer APK artifact uploaded. Artifact `JuvynDiary-Android-Developer-Test-APK` is 2,333,492 bytes, expires 2027-01-09, and its GitHub artifact archive digest is `sha256:80a712d9898702722d22f504a3805829d0c9ed27480bdbb9e72d1b6e6ece518c`. This is the archive digest, not a separately verified APK-file checksum.
 - Edge Function Deno type-check run #117: passed for the feedback function and all moderation adapters.
 - Backend SQL validation run #185: passed. No database schema changes were made as part of the AI moderation work.
 - Android developer APK workflow run #97: passed; the 40-test suite, PWA asset build, secret scan, Android debug APK build, and artifact upload all succeeded. Artifact expires 2027-01-09; SHA-256 `287ca9575af533f2103c0b427c0b7e0c08d6cbd16c06e24b982778781060235d`.
@@ -65,7 +65,7 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 
 ## Next work
 
-1. Install and test the latest developer APK on the user's Android device; the CI build does not prove physical-device behavior. Download artifact from [Android workflow run #103](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/48473567893).
+1. Install and test the latest developer APK on the user's Android device; the CI build does not prove physical-device behavior. Download it from [Android workflow run #106](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/48474538613).
 2. Review and test the complete private-diary and Storage RLS boundary; do not deploy schema until explicitly approved.
 3. Verify candidate providers' current free quotas and billing hard-stop behavior, then configure keys only after the owner supplies/approves them.
 4. Test the feedback moderation chain against real provider APIs and Resend only after configuration approval.
