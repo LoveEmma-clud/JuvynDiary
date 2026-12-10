@@ -2,13 +2,13 @@
 
 Updated: 2026-12-10 (UTC+8)
 Working branch: `feature/android-developer-test-apk`
-Latest checked branch head: `729603e29da2b92508243f06e6cc1c80aa341c23`
+Latest checked branch head: `b40d7bd510c6d5fc929bbc68c07e0be92994d843`
 
 ## Branch and pull request
 
 - PR [#2](https://github.com/LoveEmma-clud/JuvynDiary/pull/2) remains Draft and unmerged. It still targets the older `feature/pwa-cross-platform-foundation` branch, not the current Android developer-test branch.
-- Current branch is 100 commits ahead and 43 behind the old PWA branch; the histories have diverged. Do not merge or rebase automatically.
-- Current branch is 284 commits ahead of `main` and 0 behind it.
+- Current branch is 106 commits ahead and 43 behind `feature/pwa-cross-platform-foundation`; the histories have diverged (merge base `e054b90ff4dd89b84e8d1e8075fb5984b95b00d4`). Do not merge or rebase automatically.
+- Current branch is 290 commits ahead of `main` and 0 behind it (comparison checked against `main` at `367a1c5bcaf04d2d70546de353febd65649af808`).
 - Resolve the PR/branch split only after reviewing the complete commit and file differences.
 
 ## Implemented
@@ -43,7 +43,8 @@ Latest checked branch head: `729603e29da2b92508243f06e6cc1c80aa341c23`
 Latest AI-provider implementation commit: `2d61e9cf35c052c5a4d73e427f5382dbe95d0a61`.
 Latest test/PWA validation commit: `7bf8863fc5f7eb68deec45bb6812be7f330b2f95`.
 
-- PWA workflow run #253: 40 tests passed, 0 failed; production PWA build and bundle secret scan passed. Android developer APK workflow runs #96 and #97: both completed successfully; all 40 tests passed, PWA assets built, secret scan passed, Android debug APK built, and artifact uploaded. The earlier run #95 failure was a syntax error in the first draft of new test assertions; corrected in commit `7bf8863fc5f7eb68deec45bb6812be7f330b2f95`.
+- PWA workflow run #256 on `b40d7bd510c6d5fc929bbc68c07e0be92994d843`: all 44 tests passed (0 failed), production PWA build succeeded, production bundle secret scan passed, and PWA artifact uploaded. The detailed job log confirms test cases 1–44 and `# pass 44`, `# fail 0`.
+- Android developer APK workflow run #103 on the same commit: all web access-control tests, PWA asset build, packaged-web secret scan, Gradle setup, Android debug APK build, and developer APK artifact upload completed successfully. Artifact `JuvynDiary-Android-Developer-Test-APK` is 2,333,458 bytes, expires 2027-01-09, artifact archive digest `sha256:1e91340f5e0e2e03e1e71bfa83d54a6f3563804d371febdcb572d795cc14f7d5`. This digest is for the GitHub artifact archive, not a separately verified APK-file checksum.
 - Edge Function Deno type-check run #117: passed for the feedback function and all moderation adapters.
 - Backend SQL validation run #185: passed. No database schema changes were made as part of the AI moderation work.
 - Android developer APK workflow run #97: passed; the 40-test suite, PWA asset build, secret scan, Android debug APK build, and artifact upload all succeeded. Artifact expires 2027-01-09; SHA-256 `287ca9575af533f2103c0b427c0b7e0c08d6cbd16c06e24b982778781060235d`.
@@ -64,7 +65,7 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 
 ## Next work
 
-1. Install and test the latest developer APK on the user's Android device; the CI build does not prove physical-device behavior.
+1. Install and test the latest developer APK on the user's Android device; the CI build does not prove physical-device behavior. Download artifact from [Android workflow run #103](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/48473567893).
 2. Review and test the complete private-diary and Storage RLS boundary; do not deploy schema until explicitly approved.
 3. Verify candidate providers' current free quotas and billing hard-stop behavior, then configure keys only after the owner supplies/approves them.
 4. Test the feedback moderation chain against real provider APIs and Resend only after configuration approval.
