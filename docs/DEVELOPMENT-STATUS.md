@@ -25,6 +25,7 @@ Latest code-validation commit: `b791a43b34c85a05a7c53d2296f02971e0467125`
 - Production PWA bundle scanning rejects server-secret environment names and Supabase service-role JWTs.
 - QR generation/scanning libraries are lazy-loaded. Initial JavaScript bundle is approximately 254 KB (about 68 KB gzip).
 - Photo upload failures clean up newly uploaded objects; temporary preview object URLs are revoked.
+- Diary photo links use five-minute signed Storage URLs instead of one-hour links. Signed URLs are bearer links and cannot be individually revoked, so this reduces (but does not eliminate) the exposure window after a diary is changed to private; refreshed app loads request a new URL under current Storage policies.
 
 ## Multi-provider AI feedback moderation
 
@@ -65,6 +66,8 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - The foreign server location alone cannot guarantee stable or fast access from mainland China.
 
 ## Next work
+
+- Validate the five-minute signed-photo-URL hardening with the PWA and Android CI workflows. Real two-account Storage isolation remains a release gate; signed links already issued remain usable until expiry and cannot be remotely revoked by this client-side change.
 
 1. Install and test the latest developer APK on the user's Android device; the CI build does not prove physical-device behavior. Download it from [Android workflow run #106](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/48474538613).
 2. Apply the new `202612100002_public_diary_view_omit_owner_uuid.sql` migration only after the owner explicitly approves production schema changes; then complete two-account RLS and Storage isolation tests.
