@@ -77,6 +77,25 @@ test("failed diary writes clean up newly uploaded photo objects", () => {
   assert.match(app, /if \(newPhotoPaths\.length\) \{[\s\S]*?client\.storage\.from\("diary-photos"\)\.remove\(newPhotoPaths\)/);
 });
 
+test("safe-area insets protect the app header, main content, navigation, and auth screen", () => {
+  assert.match(css, /padding-top: calc\(10px \+ env\(safe-area-inset-top, 0px\)\)/);
+  assert.match(css, /\.view-root \{[\s\S]*?env\(safe-area-inset-right, 0px\)[\s\S]*?env\(safe-area-inset-left, 0px\)/);
+  assert.match(css, /\.bottom-nav \{[\s\S]*?env\(safe-area-inset-bottom, 0px\)/);
+  assert.match(css, /\.auth-screen \{[\s\S]*?env\(safe-area-inset-top, 0px\)[\s\S]*?env\(safe-area-inset-bottom, 0px\)/);
+});
+
+test("liquid-glass surfaces target elements present in the rendered app shell", () => {
+  assert.match(html, /class="app-header"/);
+  assert.match(html, /class="bottom-nav"/);
+  assert.match(html, /class="nav-item/);
+  assert.match(html, /class="panel"/);
+  assert.match(html, /class="entry-list"/);
+  assert.match(css, /\.app-header,[\s\S]*?\.bottom-nav/);
+  assert.match(css, /\.nav-item\.active::before/);
+  assert.match(css, /\.panel,[\s\S]*?\.auth-card/);
+  assert.match(css, /\.entry-card/);
+});
+
 test("iOS home-screen installation metadata is present", () => {
   assert.match(html, /apple-mobile-web-app-capable" content="yes"/);
   assert.match(html, /apple-mobile-web-app-status-bar-style/);
