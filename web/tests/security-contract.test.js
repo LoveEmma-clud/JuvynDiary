@@ -646,32 +646,21 @@ test("settings support larger text and reduced motion", () => {
 });
 
 
-test("bottom navigation is a floating iPhone-inspired dynamic-glass capsule with safe-area clearance", () => {
-  const dockSectionStart = css.indexOf("/* Dynamic Sakura Glass Dock — refined iPhone-inspired floating navigation. */");
-  assert.notEqual(dockSectionStart, -1, "refined glass dock section should exist");
-  const dockRuleStart = css.indexOf(".bottom-nav {", dockSectionStart);
-  assert.notEqual(dockRuleStart, -1, "refined floating dock rule should exist");
-  const dockRule = css.slice(dockRuleStart, dockRuleStart + 2200);
-  assert.ok(dockRule.includes("bottom: calc(12px + env(safe-area-inset-bottom, 0px))"));
-  assert.ok(dockRule.includes("width: min(calc(100% - 30px"));
-  assert.ok(dockRule.includes("height: 78px;"));
-  assert.ok(dockRule.includes("border-radius: 30px;"));
-  assert.ok(dockRule.includes("backdrop-filter: blur(38px) saturate(1.9) contrast(1.04)"));
-  assert.ok(css.includes("left: 50%;"));
-  assert.ok(css.includes("transform: translateX(-50%);"));
-  assert.ok(css.includes(".nav-item.active::before"));
+test("bottom navigation uses a restrained iOS Liquid Glass tab-bar treatment and safe areas", () => {
+  const glassStart = css.lastIndexOf("/* iOS-style Liquid Glass tab bar");
+  assert.notEqual(glassStart, -1);
+  const glass = css.slice(glassStart);
+  assert.ok(glass.includes("background: rgba(250, 244, 248, .54)"));
+  assert.ok(glass.includes("backdrop-filter: blur(26px) saturate(1.65)"));
+  assert.ok(glass.includes("height: 68px;"));
+  assert.ok(glass.includes("border-radius: 25px;"));
+  assert.ok(glass.includes("bottom: calc(10px + env(safe-area-inset-bottom, 0px))"));
+  assert.ok(glass.includes(".nav-item.active::before"));
+  assert.ok(glass.includes(".nav-write span"));
+  assert.ok(glass.includes(".bottom-nav::after { display: none; animation: none; }"));
+  assert.ok(glass.includes("prefers-reduced-motion"));
   assert.ok(css.includes("padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px))"));
 });
-
-
-test("dynamic Sakura glass dock has a moving glass highlight, raised diary action, and reduced-motion fallback", () => {
-  assert.match(css, /@keyframes glass-dock-glint/);
-  assert.match(css, /\.bottom-nav::after[\s\S]*?animation: glass-dock-glint/);
-  assert.match(css, /\.nav-write span[\s\S]*?width: 48px;[\s\S]*?height: 48px/);
-  assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.bottom-nav::after \{ animation: none; display: none; \}/);
-  assert.match(css, /backdrop-filter: blur\(38px\) saturate\(1\.9\) contrast\(1\.04\)/);
-});
-
 
 test("settings expose a persisted 30/60/120 FPS motion preference with device-limit disclosure", () => {
   assert.ok(html.includes('id="settings-frame-rate"'));
