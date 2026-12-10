@@ -737,13 +737,17 @@ test("settings save immediately without a manual save button", () => {
   assert.ok(html.includes("偏好会在更改后立即保存在当前设备"));
 });
 
-test("bottom dock restores soft glass color and slides smoothly between tabs", () => {
+test("bottom dock slides its indicator using measured tab geometry", () => {
   assert.match(css, /height:\s*52px/);
   assert.match(css, /border-radius:\s*27px/);
   assert.match(css, /background:\s*rgba\(250,244,248,\.58\)/);
-  assert.match(css, /\.nav-indicator[\s\S]*?transition:transform \.42s cubic-bezier/);
-  assert.ok(app.includes("--nav-active-offset"));
-  assert.ok(css.includes("var(--nav-active-gap,0px)"));
+  assert.match(css, /\.nav-indicator[\s\S]*?transition:transform \.46s cubic-bezier/);
+  assert.ok(app.includes("function updateNavIndicator()"));
+  assert.ok(app.includes('activeItem.getBoundingClientRect()'));
+  assert.ok(app.includes('indicator.style.transform = `translate3d(${x}px, 0, 0)`'));
+  assert.ok(app.includes("updateNavIndicator();"));
+  assert.ok(app.includes('window.addEventListener("resize", updateNavIndicator'));
+  assert.doesNotMatch(css, /--nav-active-offset|--nav-active-gap/);
 });
 
 
