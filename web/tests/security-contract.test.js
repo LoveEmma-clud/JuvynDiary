@@ -646,19 +646,19 @@ test("settings support larger text and reduced motion", () => {
 });
 
 
-test("bottom navigation uses a restrained iOS Liquid Glass tab-bar treatment and safe areas", () => {
-  const glassStart = css.lastIndexOf("/* iOS-style Liquid Glass tab bar");
+test("bottom navigation uses a compact soft Liquid Glass capsule, sliding state and safe areas", () => {
+  const glassStart = css.lastIndexOf("/* Compact, softly rounded translucent Sakura dock");
   assert.notEqual(glassStart, -1);
   const glass = css.slice(glassStart);
-  assert.ok(glass.includes("background: rgba(250, 244, 248, .54)"));
-  assert.ok(glass.includes("backdrop-filter: blur(26px) saturate(1.65)"));
-  assert.ok(glass.includes("height: 68px;"));
-  assert.ok(glass.includes("border-radius: 25px;"));
+  assert.ok(glass.includes("background: rgba(250,244,248,.58)"));
+  assert.ok(glass.includes("height: 54px;"));
+  assert.ok(glass.includes("border-radius: 28px;"));
   assert.ok(glass.includes("bottom: calc(10px + env(safe-area-inset-bottom, 0px))"));
-  assert.ok(glass.includes(".nav-item.active::before"));
-  assert.ok(glass.includes(".nav-write span"));
-  assert.ok(glass.includes(".bottom-nav::after { display: none; animation: none; }"));
+  assert.ok(glass.includes(".nav-indicator"));
+  assert.ok(glass.includes("transition:transform .42s cubic-bezier"));
   assert.ok(glass.includes("prefers-reduced-motion"));
+  assert.ok(glass.includes("left: 50%;"));
+  assert.ok(css.includes("backdrop-filter: blur(26px) saturate(1.65)"));
   assert.ok(css.includes("padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px))"));
 });
 
@@ -702,11 +702,12 @@ test("settings toggle layout keeps text flexible and the checkbox fixed at the r
   assert.match(css, /\.settings-toggle input\s*\{[\s\S]*?flex:\s*0 0 22px/);
 });
 
-test("bottom navigation is compact, round and uses a darker rose glass surface", () => {
-  assert.match(css, /height:\s*60px/);
-  assert.match(css, /border-radius:\s*30px/);
-  assert.match(css, /background:\s*rgba\(91, 61, 78, \.82\)/);
-  assert.match(css, /\.nav-item\.active, \.nav-item\.active span, \.nav-item\.active small/);
+test("bottom navigation is compact, rounded and restores the earlier soft glass color", () => {
+  const finalDock = css.slice(css.lastIndexOf("/* Compact, softly rounded translucent Sakura dock"));
+  assert.match(finalDock, /height:\s*54px/);
+  assert.match(finalDock, /border-radius:\s*28px/);
+  assert.match(finalDock, /background:\s*rgba\(250,244,248,\.58\)/);
+  assert.match(finalDock, /\.nav-item\.active,\.nav-item\.active span,\.nav-item\.active small/);
 });
 
 
