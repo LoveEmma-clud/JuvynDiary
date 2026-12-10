@@ -323,16 +323,28 @@ import { createClient } from "@supabase/supabase-js";
     if (!guest) loadMyDiaries();
   }
 
+  function updateNavIndicator() {
+    const nav = document.querySelector(".bottom-nav");
+    const indicator = nav?.querySelector(".nav-indicator");
+    const activeItem = nav?.querySelector(".nav-item.active:not(.hidden)");
+    if (!nav || !indicator || !activeItem) return;
+    const navRect = nav.getBoundingClientRect();
+    const itemRect = activeItem.getBoundingClientRect();
+    if (!navRect.width || !itemRect.width) return;
+    const x = itemRect.left - navRect.left;
+    indicator.style.width = `${itemRect.width}px`;
+    indicator.style.transform = `translate3d(${x}px, 0, 0)`;
+  }
+
+  window.addEventListener("resize", updateNavIndicator, { passive: true });
+
   function switchView(name) {
     if (isGuest && name !== "square") return;
     document.querySelectorAll(".view").forEach(view => view.classList.add("hidden"));
     $("#" + name + "-view").classList.remove("hidden");
     const navItems = [...document.querySelectorAll(".nav-item")].filter(button => !button.classList.contains("hidden"));
     navItems.forEach(button => button.classList.toggle("active", button.dataset.view === name));
-    const activeIndex = Math.max(0, navItems.findIndex(button => button.dataset.view === name));
-    $("#app-screen").style.setProperty("--nav-active-offset", `${activeIndex * 100}%`);
-    $("#app-screen").style.setProperty("--nav-active-gap", `${activeIndex * 2}px`);
-    $("#app-screen").style.setProperty("--nav-visible-count", String(Math.max(1, navItems.length)));
+    updateNavIndicator();
     show("#settings-main-content", true);
     show("#settings-easter-egg-view", false);
     show("#me-main-content", true);
