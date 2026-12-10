@@ -84,6 +84,13 @@ import { createClient } from "@supabase/supabase-js";
       "请至少填写文字或选择照片。":"本文を入力するか写真を選択してください。","日记已保存。":"日記を保存しました。",
       "请先填写反馈内容。":"フィードバックを入力してください。","反馈已提交，感谢你的建议。":"送信しました。ご意見ありがとうございます。",
       "本地测试日记已保存（仅此设备可见，不会上传云端）。":"テスト日記を端末に保存しました（この端末のみ。クラウドにはアップロードされません）。"
+
+      ,"广场":"広場","意见":"フィードバック","COMMUNITY":"コミュニティ","MESSAGES":"メッセージ","YOUR MOMENT":"あなたのひととき","YOUR VOICE":"あなたの声","MY SPACE":"マイスペース","PREFERENCES":"設定",
+      "春の小径 · 春日樱径":"春の小径","静かな庭 · 静谧庭院":"静かな庭","朝の富士 · 富士晨光":"朝の富士","京の灯り · 京都灯影":"京の灯り","町家の午後 · 町屋午后":"町家の午後",
+      "30 FPS · 省电柔和":"30 FPS · 省電力","60 FPS · 流畅（推荐）":"60 FPS · 滑らか（おすすめ）","120 FPS · 高刷新率设备":"120 FPS · 高リフレッシュレート端末",
+      "照片仅在你授权选择后上传。私密日记及其照片只允许作者访问。":"写真は許可された場合のみアップロードされます。非公開の日記と写真にアクセスできるのは作成者のみです。",
+      "反馈仅供产品改进。提交后，反馈内容会交由 AI 内容安全服务审核；审核通过后通过邮件发送给开发者。请勿填写密码、验证码或私密日记内容。":"フィードバックは製品改善にのみ使用されます。送信後、AI安全審査を通過した内容のみ開発者にメール送信されます。パスワード、確認コード、非公開の日記は入力しないでください。",
+      "语言偏好会保存在当前设备；其他语言的完整界面翻译将逐步完善。":"言語設定はこの端末に保存されます。ほかの言語の翻訳は順次追加されます。"
     },
     en: {
       "登录":"Log in","注册":"Sign up","游客浏览":"Browse as guest","昵称":"Display name","给自己取个昵称":"Choose a display name",
@@ -117,6 +124,13 @@ import { createClient } from "@supabase/supabase-js";
       "登录后即可发表评论。":"Log in to comment.","请至少填写文字或选择照片。":"Enter text or choose a photo.",
       "日记已保存。":"Diary saved.","请先填写反馈内容。":"Please enter your feedback.",
       "反馈已提交，感谢你的建议。":"Feedback submitted. Thank you!","本地测试日记已保存（仅此设备可见，不会上传云端）。":"Test diary saved on this device only. It was not uploaded to the cloud."
+
+      ,"广场":"Square","意见":"Feedback","COMMUNITY":"COMMUNITY","MESSAGES":"MESSAGES","YOUR MOMENT":"YOUR MOMENT","YOUR VOICE":"YOUR VOICE","MY SPACE":"MY SPACE","PREFERENCES":"PREFERENCES",
+      "春の小径 · 春日樱径":"Sakura path","静かな庭 · 静谧庭院":"Quiet garden","朝の富士 · 富士晨光":"Mount Fuji at dawn","京の灯り · 京都灯影":"Kyoto lanterns","町家の午後 · 町屋午后":"Machiya afternoon",
+      "30 FPS · 省电柔和":"30 FPS · Battery saver","60 FPS · 流畅（推荐）":"60 FPS · Smooth (recommended)","120 FPS · 高刷新率设备":"120 FPS · High-refresh-rate devices",
+      "照片仅在你授权选择后上传。私密日记及其照片只允许作者访问。":"Photos are uploaded only after you choose them. Only the author can access private diaries and their photos.",
+      "反馈仅供产品改进。提交后，反馈内容会交由 AI 内容安全服务审核；审核通过后通过邮件发送给开发者。请勿填写密码、验证码或私密日记内容。":"Feedback is used to improve the product. After submission, it is reviewed by an AI safety service and emailed to the developer only if approved. Never include passwords, verification codes, or private diary content.",
+      "语言偏好会保存在当前设备；其他语言的完整界面翻译将逐步完善。":"Your language preference is saved on this device. Additional interface translations are being completed."
     },
     "zh-TW": {
       "登录":"登入","注册":"註冊","游客浏览":"訪客瀏覽","昵称":"暱稱","给自己取个昵称":"為自己取個暱稱",
@@ -150,6 +164,12 @@ import { createClient } from "@supabase/supabase-js";
       "请至少填写文字或选择照片。":"請至少輸入文字或選擇照片。","日记已保存。":"日記已儲存。",
       "请先填写反馈内容。":"請先填寫回饋內容。","反馈已提交，感谢你的建议。":"回饋已送出，感謝你的建議。",
       "本地测试日记已保存（仅此设备可见，不会上传云端）。":"本機測試日記已儲存（僅此裝置可見，不會上傳雲端）。"
+      ,"广场":"廣場","意见":"意見回饋","COMMUNITY":"社群","MESSAGES":"訊息","YOUR MOMENT":"你的時刻","YOUR VOICE":"你的聲音","MY SPACE":"我的空間","PREFERENCES":"偏好設定",
+      "春の小径 · 春日樱径":"春日櫻花小徑","静かな庭 · 静谧庭院":"靜謐庭院","朝の富士 · 富士晨光":"富士晨光","京の灯り · 京都灯影":"京都燈影","町家の午後 · 町屋午后":"町屋午後",
+      "30 FPS · 省电柔和":"30 FPS · 省電柔和","60 FPS · 流畅（推荐）":"60 FPS · 流暢（推薦）","120 FPS · 高刷新率设备":"120 FPS · 高更新率裝置",
+      "照片仅在你授权选择后上传。私密日记及其照片只允许作者访问。":"照片僅在你授權選取後上傳。私密日記及其照片只允許作者存取。",
+      "反馈仅供产品改进。提交后，反馈内容会交由 AI 内容安全服务审核；审核通过后通过邮件发送给开发者。请勿填写密码、验证码或私密日记内容。":"回饋僅供產品改進。提交後，內容會交由 AI 內容安全服務審核；審核通過後才會以電子郵件寄送給開發者。請勿填寫密碼、驗證碼或私密日記內容。",
+      "语言偏好会保存在当前设备；其他语言的完整界面翻译将逐步完善。":"語言偏好會儲存在目前裝置；其他語言的完整介面翻譯將逐步完善。"
     }
   };
   const localeLookup = (() => {
