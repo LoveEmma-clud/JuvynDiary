@@ -596,3 +596,15 @@ test("Android requests the highest supported display refresh rate capped at 120H
   assert.match(androidActivity, /preferredRefreshRate = preferredRate/);
   assert.match(androidActivity, /This is a preference only/);
 });
+
+
+test("sakura theme uses subtle falling petals and respects reduced-motion preferences", () => {
+  assert.match(css, /body::before,\\s*body::after\\s*\\{/);
+  assert.match(css, /@keyframes sakura-petal-drift/);
+  assert.match(css, /@media \\(prefers-reduced-motion: reduce\\) \\{\\s*body::before,\\s*body::after \\{\\s*display: none;\\s*animation: none;/);
+  assert.match(css, /--paper:\\s*#fff7fa/);
+});
+
+test("primary navigation and key controls meet a 44px touch-target minimum", () => {
+  assert.match(css, /\\.tab,[\\s\\S]*?\\.nav-item \\{\\s*min-height: 44px;/);
+});

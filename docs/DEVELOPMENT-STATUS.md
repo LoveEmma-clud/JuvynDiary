@@ -39,6 +39,14 @@ Latest code-validation commit: `80862b0d8426e232b6994ed4d9c16b38823672e9`
 - The `freeOnly: true` setting is an owner configuration assertion; it cannot detect a provider's billing plan. Only configure providers with a verified free-tier hard stop or billing disabled. No paid fallback, automatic top-up, or unapproved subscription is allowed.
 - No AI provider credentials have been configured and no live AI API calls have been made.
 
+## Sakura UI progress
+
+- The initial global Sakura palette is applied across the shared app shell and reusable controls; the install theme color and PWA manifest background/theme colors use the same ivory-pink surface.
+- The current refinement adds two low-opacity CSS sakura petals with compositor-only drift, decorative pointer-events disabled, and automatic suppression under `prefers-reduced-motion`.
+- Shared navigation and primary controls now have a 44px minimum touch target. Existing iOS safe-area CSS and Android native WebView WindowInsets remain in place; CSS regression tests guard the safe-area selectors.
+- User-uploaded image themes, AI-generated custom themes, theme saving/switching, and user-defined visual styles are explicitly out of scope until the owner asks to resume them.
+- This is a visual implementation milestone only. Physical iPhone/Android layout and appearance still require real-device verification.
+
 ## Automated validation
 
 Latest AI-provider implementation commit: `2d61e9cf35c052c5a4d73e427f5382dbe95d0a61`.

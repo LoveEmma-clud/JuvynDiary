@@ -284,3 +284,67 @@ input:focus, textarea:focus, select:focus {
     50% { box-shadow: 0 12px 30px rgba(215,127,164,.34), inset 0 1px 0 rgba(255,255,255,.7); }
   }
 }
+
+
+/* Sakura motion and touch refinements: subtle, decorative, and motion-safe. */
+.auth-screen,
+.app-screen {
+  position: relative;
+  z-index: 1;
+}
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  z-index: 0;
+  top: -8vh;
+  left: 13%;
+  width: 11px;
+  height: 16px;
+  border-radius: 85% 15% 85% 15%;
+  background: linear-gradient(145deg, rgba(255, 232, 241, .92), rgba(226, 139, 174, .62));
+  opacity: .34;
+  pointer-events: none;
+  transform-origin: center;
+  will-change: transform;
+  animation: sakura-petal-drift 24s linear infinite;
+}
+body::after {
+  left: 72%;
+  width: 9px;
+  height: 13px;
+  opacity: .25;
+  animation-duration: 31s;
+  animation-delay: -13s;
+}
+@keyframes sakura-petal-drift {
+  0% { transform: translate3d(0, -8vh, 0) rotate(0deg); }
+  35% { transform: translate3d(7vw, 34vh, 0) rotate(170deg); }
+  70% { transform: translate3d(-3vw, 76vh, 0) rotate(360deg); }
+  100% { transform: translate3d(12vw, 112vh, 0) rotate(540deg); }
+}
+.tab,
+.primary-button,
+.secondary-button,
+.text-button,
+.avatar-button,
+.friend-row button,
+.nav-item {
+  min-height: 44px;
+  touch-action: manipulation;
+}
+.avatar-button {
+  width: 44px;
+  height: 44px;
+}
+@media (max-width: 420px) {
+  body::before,
+  body::after { opacity: .2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  body::after {
+    display: none;
+    animation: none;
+  }
+}
