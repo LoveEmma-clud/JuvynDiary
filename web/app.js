@@ -64,8 +64,8 @@ import { createClient } from "@supabase/supabase-js";
     $("#settings-default-visibility").value = userSettings.defaultVisibility;
     $("#settings-reduce-motion").checked = userSettings.reduceMotion;
     $("#settings-frame-rate").value = userSettings.frameRate;
-    document.body.style.setProperty("--petal-before-steps", String(24 * Number(userSettings.frameRate)));
-    document.body.style.setProperty("--petal-after-steps", String(31 * Number(userSettings.frameRate)));
+    document.body.style.setProperty("--petal-before-steps", String(8 * Number(userSettings.frameRate)));
+    document.body.style.setProperty("--petal-after-steps", String(10 * Number(userSettings.frameRate)));
     applyDefaultDiaryVisibility();
   }
 
