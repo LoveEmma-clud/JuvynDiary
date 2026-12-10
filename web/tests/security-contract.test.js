@@ -661,7 +661,7 @@ test("bottom navigation is a floating iPhone-inspired dynamic-glass capsule with
   assert.ok(css.includes("transform: translateX(-50%);"));
   assert.ok(css.includes(".nav-item.active::before"));
   assert.ok(css.includes("padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px))"));
-});;;
+});
 
 
 test("dynamic Sakura glass dock has a moving glass highlight, raised diary action, and reduced-motion fallback", () => {
