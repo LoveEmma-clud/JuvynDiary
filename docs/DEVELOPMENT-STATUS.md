@@ -106,11 +106,11 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 
 ## Settings persistence and layout refinement (2026-12-11)
 
-- Settings save on each control change to device-local persistent storage and restore during app startup; the explicit Save button remains a manual fallback. Storage errors are announced rather than silently treated as success.
+- Settings save on each control change to device-local persistent storage and restore during app startup; the redundant manual Save button has been removed. Storage errors are announced rather than silently treated as success.
 - Added a language preference selector in the requested order (Simplified Chinese, Japanese, English, Traditional Chinese). The selected locale is persisted and applied to document language metadata. Full translation of all interface strings is not yet complete and is explicitly disclosed in Settings.
-- Added the requested small Easter-egg card with the exact message.
+- Added a dedicated Easter-egg entry; the exact greeting appears only after opening its separate subview.
 - Corrected settings toggle flex layout so its label can shrink/wrap while the checkbox retains fixed width; constrained settings panels and increased top/bottom scroll clearance for sticky header, floating navigation and device safe areas.
-- Refined the five-item navigation into a shorter, rounder, darker rose-glass capsule. Added restrained per-page background washes to distinguish page moods without piling decorative objects into one screen.
+- Refined the five-item navigation into a shorter, rounder, soft translucent ivory-pink glass capsule with a sliding active indicator. Added restrained per-page background washes to distinguish page moods without piling decorative objects into one screen.
 - Source-contract tests added. Device/browser layout and persistence behavior still require physical-device verification; clearing browser/app data or uninstalling can erase local preferences.
 
 
