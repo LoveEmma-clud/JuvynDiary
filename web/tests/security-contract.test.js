@@ -525,7 +525,8 @@ test("private photo objects are never public and public reads require a public d
 });
 
 test("signed photo URLs are created only after Storage RLS authorizes the requesting account", () => {
-  assert.ok(app.includes('client.storage.from("diary-photos").createSignedUrl(path, 3600)'));
+  assert.ok(app.includes("const PHOTO_SIGNED_URL_TTL_SECONDS = 300;"));
+  assert.ok(app.includes('client.storage.from("diary-photos").createSignedUrl(path, PHOTO_SIGNED_URL_TTL_SECONDS)'));
   assert.ok(app.includes("if (data?.signedUrl) urls.push(data.signedUrl);"));
 });
 
