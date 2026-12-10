@@ -55,7 +55,9 @@ test("browser bundle never contains the Supabase service-role secret", () => {
 
 test("public square is backed by a view that filters private diaries", () => {
   assert.match(schema, /create or replace view public\.public_diaries[\s\S]*?where d\.visibility = 'public'/);
-  assert.match(schema, /security_invoker\s*=\s*true/i, "public_diaries must enforce caller privileges and underlying RLS");
+  assert.match(schema, /security_invoker\s*=\s*false/i, "public_diaries must use its owner only for the explicitly public projection");
+  assert.match(schema, /create policy "diary owner reads own diaries"[\s\S]*?for select to authenticated using \(user_id = auth\.uid\(\)\)/);
+  assert.match(schema, /revoke all on public\.public_profile_names from public, anon, authenticated/i);
   assert.match(schema, /create table if not exists public\.public_profile_names/);
   assert.match(schema, /alter table public\.public_profile_names enable row level security/);
   assert.match(schema, /create policy "public profile names are readable"[\s\S]*?using \(true\)/);
@@ -253,12 +255,13 @@ test("PWA layout accounts for iPhone safe areas and dynamic viewport sizing", ()
 test("public diary comments use an invoker view, rate limits, and owner-aware soft deletion", () => {
   const migration = readFileSync(new URL("../../supabase/migrations/202612100001_public_diary_comments.sql", import.meta.url), "utf8");
   assert.match(migration, /alter table public\.diary_comments enable row level security/i);
-  assert.match(migration, /grant select on public\.diary_comments to anon, authenticated/i);
+  assert.match(migration, /revoke all on public\.diary_comments from public, anon, authenticated/i);
+  assert.doesNotMatch(migration, /grant select on public\.diary_comments to anon, authenticated/i);
   assert.match(migration, /for select to anon, authenticated[\s\S]*?d\.visibility = 'public'/i);
   assert.match(migration, /for insert to authenticated[\s\S]*?user_id = auth\.uid\(\)[\s\S]*?d\.visibility = 'public'/i);
   assert.match(migration, /recent_count >= 10/);
   assert.match(migration, /security definer[\s\S]*?set search_path = ''[\s\S]*?auth\.uid\(\)/i);
-  assert.match(migration, /create or replace view public\.public_diary_comments[\s\S]*?security_invoker = true/i);
+  assert.match(migration, /create or replace view public\.public_diary_comments[\s\S]*?security_invoker = false/i);
   assert.match(migration, /left join public\.public_profile_names p/);
   assert.match(migration, /create policy "authors or diary owners soft delete comments"[\s\S]*?d\.user_id = auth\.uid\(\)/i);
   assert.match(app, /client\.from\("public_diary_comments"\)/);
@@ -514,7 +517,8 @@ test("private photo objects are never public and public reads require a public d
   assert.ok(schema.includes("values ('diary-photos', 'diary-photos', false,"));
   assert.ok(schema.includes('create policy "owners and public diary readers view photos" on storage.objects'));
   assert.ok(schema.includes("for select to anon, authenticated using ("));
-  assert.ok(schema.includes("d.visibility = 'public' and name = any(d.photo_paths)"));
+  assert.ok(schema.includes("from public.public_diaries d"));
+  assert.ok(schema.includes("name = any(d.photo_paths)"));
   assert.ok(schema.includes('create policy "users upload photos to own folder" on storage.objects'));
   assert.ok(schema.includes("for insert to authenticated with check ("));
   assert.ok(schema.includes('create policy "owners delete own photos" on storage.objects'));

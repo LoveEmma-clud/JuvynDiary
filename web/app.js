@@ -320,24 +320,11 @@ import { createClient } from "@supabase/supabase-js";
     if (Array.isArray(entry.photo_urls) && entry.photo_urls.length) {
       const photos = document.createElement("div");
       photos.className = "entry-photos";
-      entry.photo_urls.forEach((url, index) => {
-        if (!url) return;
+      entry.photo_urls.forEach(url => {
         const img = document.createElement("img");
         img.src = url;
         img.alt = "日记照片";
         img.loading = "lazy";
-        img.addEventListener("error", async () => {
-          const path = entry.photo_paths?.[index];
-          if (developerPreview || !client || !path || img.dataset.urlRefreshAttempted === "true") return;
-          img.dataset.urlRefreshAttempted = "true";
-          try {
-            const { data, error } = await client.storage.from("diary-photos")
-              .createSignedUrl(path, PHOTO_SIGNED_URL_TTL_SECONDS);
-            if (!error && data?.signedUrl) img.src = data.signedUrl;
-          } catch {
-            // Do not loop: leave the failed image visible if refresh is unavailable.
-          }
-        }, { once: true });
         photos.append(img);
       });
       card.append(photos);
@@ -420,8 +407,7 @@ import { createClient } from "@supabase/supabase-js";
       const urls = [];
       for (const path of paths) {
         const { data } = await client.storage.from("diary-photos").createSignedUrl(path, PHOTO_SIGNED_URL_TTL_SECONDS);
-        // Keep array positions aligned with photo_paths so an expired URL can be refreshed.
-        urls.push(data?.signedUrl || null);
+        if (data?.signedUrl) urls.push(data.signedUrl);
       }
       return { ...entry, photo_urls: urls };
     }));

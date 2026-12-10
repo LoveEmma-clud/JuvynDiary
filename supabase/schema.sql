@@ -227,7 +227,7 @@ create table if not exists public.feedback_submissions (
 
 -- A view for the public square: only public diary fields and the author's display name.
 create or replace view public.public_diaries
-with (security_barrier = true, security_invoker = true)
+with (security_barrier = true, security_invoker = false)
 as
 select d.id, d.title, d.body, d.tags, d.photo_paths, d.created_at,
        coalesce(p.display_name, 'Juvyn 用户') as author_name
@@ -255,12 +255,11 @@ create policy "profile owner reads own profile" on public.user_profiles
 for select to authenticated using (user_id = auth.uid());
 
 drop policy if exists "public profile names are readable" on public.public_profile_names;
-create policy "public profile names are readable" on public.public_profile_names
-for select to anon, authenticated using (true);
 
 drop policy if exists "diary owner or public can read" on public.diaries;
-create policy "diary owner or public can read" on public.diaries
-for select to anon, authenticated using (visibility = 'public' or user_id = auth.uid());
+drop policy if exists "diary owner reads own diaries" on public.diaries;
+create policy "diary owner reads own diaries" on public.diaries
+for select to authenticated using (user_id = auth.uid());
 
 drop policy if exists "authenticated user creates own diary" on public.diaries;
 create policy "authenticated user creates own diary" on public.diaries
@@ -340,8 +339,8 @@ for select to anon, authenticated using (
   bucket_id = 'diary-photos' and (
     (storage.foldername(name))[1] = auth.uid()::text
     or exists (
-      select 1 from public.diaries d
-      where d.visibility = 'public' and name = any(d.photo_paths)
+      select 1 from public.public_diaries d
+      where name = any(d.photo_paths)
     )
   )
 );
@@ -484,8 +483,9 @@ grant execute on function public.get_my_social_connections() to authenticated;
 
 -- Explicit table grants; row-level security remains the authorization boundary.
 grant select on public.user_profiles to authenticated;
-grant select on public.public_profile_names to anon, authenticated;
-grant select on public.diaries to anon, authenticated;
+revoke all on public.public_profile_names from public, anon, authenticated;
+grant select on public.diaries to authenticated;
+revoke all on public.diaries from anon;
 grant insert, update, delete on public.diaries to authenticated;
 grant select, update on public.friend_requests to authenticated;
 revoke insert on public.friend_requests from public, anon, authenticated;

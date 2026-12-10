@@ -16,15 +16,6 @@ create index if not exists diary_comments_parent_created_idx
 
 alter table public.diary_comments enable row level security;
 revoke all on public.diary_comments from public, anon, authenticated;
-grant select on public.diary_comments to anon, authenticated;
-
-drop policy if exists "read comments on public diaries" on public.diary_comments;
-create policy "read comments on public diaries" on public.diary_comments
-for select to anon, authenticated
-using (exists (
-  select 1 from public.diaries d
-  where d.id = diary_comments.diary_id and d.visibility = 'public'
-));
 
 drop policy if exists "authenticated users comment on public diaries" on public.diary_comments;
 create policy "authenticated users comment on public diaries" on public.diary_comments
@@ -32,8 +23,8 @@ for insert to authenticated
 with check (
   user_id = auth.uid()
   and exists (
-    select 1 from public.diaries d
-    where d.id = diary_id and d.visibility = 'public'
+    select 1 from public.public_diaries d
+    where d.id = diary_id
   )
 );
 
@@ -134,7 +125,7 @@ revoke all on function public.guard_diary_comment_write() from public, anon, aut
 -- The view deliberately omits account UUIDs and returns only comments attached
 -- to public diaries. Deleted comments retain their position without their text.
 create or replace view public.public_diary_comments
-with (security_barrier = true, security_invoker = true)
+with (security_barrier = true, security_invoker = false)
 as
 select c.id, c.diary_id, c.parent_comment_id,
        case when c.deleted_at is null then c.content else '该评论已删除' end as content,
