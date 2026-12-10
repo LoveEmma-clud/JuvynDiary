@@ -86,3 +86,11 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 4. Test the feedback moderation chain against real provider APIs and Resend only after configuration approval.
 5. Resolve the old PR/current-branch divergence safely after reviewing the complete diffs.
 6. Complete real-device, hosting, legal, and privacy release checks before public launch.
+
+
+## Latest user-reported visual refinements (2026-12-11)
+
+- Settings heading and preference cards now wrap and constrain their contents on narrow screens to prevent button/select overflow.
+- Added a device-local 30/60/120 FPS preference for the decorative Sakura petal animation. CSS step pacing follows the selected target cadence; actual visible cadence remains limited by browser scheduling and the device display refresh rate. The setting does not claim to force the physical display refresh rate.
+- Strengthened the Sakura palette (pink/ivory tokens, rose-tinted glass surfaces, and more visible petal layers) while retaining reduced-motion suppression.
+- Automated source-contract checks added; real Android/iPhone layout and motion smoothness still require device verification.
