@@ -229,7 +229,7 @@ create table if not exists public.feedback_submissions (
 create or replace view public.public_diaries
 with (security_barrier = true, security_invoker = true)
 as
-select d.id, d.user_id, d.title, d.body, d.tags, d.photo_paths, d.created_at,
+select d.id, d.title, d.body, d.tags, d.photo_paths, d.created_at,
        coalesce(p.display_name, 'Juvyn 用户') as author_name
 from public.diaries d
 left join public.public_profile_names p on p.user_id = d.user_id
