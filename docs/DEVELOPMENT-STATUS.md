@@ -2,13 +2,13 @@
 
 Updated: 2026-12-10 (UTC+8)
 Working branch: `feature/android-developer-test-apk`
-Latest checked branch head: `ec6a3c310b161d454286d029683fd2d217ca240e`
+Latest checked branch head: `7c199d0f216d0a1a45bc5af278ed3a177bfd97ab`
 
 ## Branch and pull request
 
 - PR [#2](https://github.com/LoveEmma-clud/JuvynDiary/pull/2) remains Draft and unmerged. It still targets the older `feature/pwa-cross-platform-foundation` branch, not the current Android developer-test branch.
-- Current branch is 95 commits ahead and 43 behind the old PWA branch; the histories have diverged. Do not merge or rebase automatically.
-- Current branch is 279 commits ahead of `main` and 0 behind it.
+- Current branch is 97 commits ahead and 43 behind the old PWA branch; the histories have diverged. Do not merge or rebase automatically.
+- Current branch is 281 commits ahead of `main` and 0 behind it.
 - Resolve the PR/branch split only after reviewing the complete commit and file differences.
 
 ## Implemented
@@ -43,7 +43,7 @@ Latest checked branch head: `ec6a3c310b161d454286d029683fd2d217ca240e`
 Latest AI-provider implementation commit: `2d61e9cf35c052c5a4d73e427f5382dbe95d0a61`.
 Latest test/PWA validation commit: `a817271ee4679eaff693b7d8f2c9de0058a13be4`.
 
-- PWA workflow run #250: 37 tests passed, 0 failed; production PWA build and bundle secret scan passed. Three additional static security-contract tests now cover private diary row policies, private photo Storage policies, and signed-photo URL authorization; the updated 40-test suite is awaiting CI confirmation.
+- PWA workflow run #250: 37 tests passed, 0 failed; production PWA build and bundle secret scan passed. Three additional static security-contract tests now cover private diary row policies, private photo Storage policies, and signed-photo URL authorization; the updated 40-test suite is awaiting CI confirmation; the GitHub connector did not expose a workflow-dispatch action, so no new CI result is claimed.
 - Edge Function Deno type-check run #117: passed for the feedback function and all moderation adapters.
 - Backend SQL validation run #185: passed. No database schema changes were made as part of the AI moderation work.
 - Android developer APK workflow run #87: passed; the 37-test suite, PWA asset build, secret scan, Android debug APK build, and artifact upload all succeeded. Artifact expires 2027-01-08; SHA-256 `9af50857d5a80c6cb360276683093f69343529758e87d6072dd6a392a009c247`.
