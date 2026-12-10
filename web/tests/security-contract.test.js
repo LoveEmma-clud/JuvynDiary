@@ -456,3 +456,27 @@ test("AI moderation sends only the user-submitted feedback text to providers", a
   assert.equal(outcome.status, "approved");
   assert.deepEqual(submittedText, { feedback: "Only this feedback body" });
 });
+
+
+test("private diary rows are visible only to their owner or when explicitly public", () => {
+  assert.match(schema, /create policy "diary owner or public can read" on public\\.diaries[\\s\\S]*?for select to anon, authenticated using \\(visibility = 'public' or user_id = auth\\.uid\\(\\)\\)/i);
+  assert.match(schema, /create policy "authenticated user creates own diary" on public\\.diaries[\\s\\S]*?with check \\(user_id = auth\\.uid\\(\\)\\)/i);
+  assert.match(schema, /create policy "owner updates own diary" on public\\.diaries[\\s\\S]*?using \\(user_id = auth\\.uid\\(\\)\\) with check \\(user_id = auth\\.uid\\(\\)\\)/i);
+  assert.match(schema, /create policy "owner deletes own diary" on public\\.diaries[\\s\\S]*?using \\(user_id = auth\\.uid\\(\\)\\)/i);
+  assert.doesNotMatch(schema, /create policy[^;]*on public\\.diaries[\\s\\S]*?to anon, authenticated[\\s\\S]*?using \\(true\\)/i);
+});
+
+test("private photo objects are never public and public reads require a public diary reference", () => {
+  assert.match(schema, /values \\('diary-photos', 'diary-photos', false,/i);
+  assert.match(schema, /create policy "owners and public diary readers view photos" on storage\\.objects[\\s\\S]*?for select to anon, authenticated using \\([\\s\\S]*?bucket_id = 'diary-photos'[\\s\\S]*?storage\\.foldername\\(name\\)\\)\\[1\\] = auth\\.uid\\(\\)::text[\\s\\S]*?d\\.visibility = 'public' and name = any\\(d\\.photo_paths\\)/i);
+  assert.match(schema, /create policy "users upload photos to own folder" on storage\\.objects[\\s\\S]*?for insert to authenticated with check \\([\\s\\S]*?bucket_id = 'diary-photos' and \\(storage\\.foldername\\(name\\)\\)\\[1\\] = auth\\.uid\\(\\)::text/i);
+  assert.match(schema, /create policy "owners delete own photos" on storage\\.objects[\\s\\S]*?for delete to authenticated using \\([\\s\\S]*?bucket_id = 'diary-photos' and \\(storage\\.foldername\\(name\\)\\)\\[1\\] = auth\\.uid\\(\\)::text/i);
+  assert.match(schema, /new\\.photo_paths\\) > 6/);
+  assert.match(schema, /split_part\\(photo_path, '\/', 1\\) <> new\\.user_id::text[\\s\\S]*?split_part\\(photo_path, '\/', 2\\) <> new\\.id::text/i);
+});
+
+test("signed photo URLs are created only after Storage RLS authorizes the requesting account", () => {
+  assert.match(app, /client\\.storage\\.from\\("diary-photos"\\)\\.createSignedUrl\\(path, 3600\\)/);
+  assert.match(app, /const \\{ data, error \\} = await client\\.storage\\.from\\("diary-photos"\\)\\.createSignedUrl\\(path, 3600\\)/);
+  assert.match(app, /if \\(error\\) \\{[\\s\\S]*?continue;[\\s\\S]*?urls\\.push\\(data\\.signedUrl\\)/);
+});
