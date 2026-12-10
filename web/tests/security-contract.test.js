@@ -780,3 +780,24 @@ test("My Diaries is a dedicated subpage inside Me, not inside Settings", () => {
   assert.ok(app.includes('.eq("user_id", currentUser.id)'));
   assert.ok(app.includes('localDiaries.slice().sort'));
 });
+
+
+test("language preference applies core Japanese English and Traditional Chinese translations", () => {
+  assert.ok(app.includes("const LOCALE_TEXT ="));
+  for (const locale of ["ja", "en", '"zh-TW"']) assert.ok(app.includes(locale));
+  for (const phrase of ["日记广场", "我的日记", "语言设置", "提交反馈", "隐私偏好"]) {
+    assert.ok(app.includes('"' + phrase + '"'));
+  }
+  assert.ok(app.includes("function applyLocale()"));
+  assert.ok(app.includes("originalTextNodes"));
+  assert.ok(app.includes("translateText(originalTextNodes.get(node), locale)"));
+  assert.ok(app.includes("applyLocale();"));
+  assert.ok(app.includes("translateText(value || \"\")"));
+});
+
+test("language switching retains original interface text so users can switch back and forth", () => {
+  assert.ok(app.includes("const originalTextNodes = new WeakMap()"));
+  assert.ok(app.includes("const originalAttributes = new WeakMap()"));
+  assert.ok(app.includes("document.documentElement.lang = locale"));
+  assert.ok(app.includes("settings-language"));
+});
