@@ -1002,3 +1002,10 @@ body::after {
 .settings-easter-egg-message-panel .easter-egg-message { margin:16px 4px;color:#9b5874;font:17px/1.8 Georgia,"Noto Serif",serif;letter-spacing:.06em; }
 .view-root { padding-bottom:calc(94px + env(safe-area-inset-bottom,0px)); }
 @media(max-width:420px) { .view-root { padding-bottom:calc(92px + env(safe-area-inset-bottom,0px)); } }
+
+
+/* My Diaries is a dedicated subpage inside Me, separate from Settings. */
+.my-diaries-entry { margin-top: 12px; }
+.my-diaries-view .section-heading { margin-bottom: 12px; }
+.my-diaries-intro { margin: 0 2px 14px; line-height: 1.65; }
+.my-diaries-view .entry-list { display: grid; gap: 12px; }
