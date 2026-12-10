@@ -744,3 +744,10 @@ test("bottom dock restores soft glass color and slides smoothly between tabs", (
   assert.ok(app.includes("--nav-active-offset"));
   assert.ok(css.includes("var(--nav-active-gap,0px)"));
 });
+
+
+test("floating navigation dock remains horizontally centered", () => {
+  const finalDock = css.slice(css.lastIndexOf("/* Compact, softly rounded translucent Sakura dock"));
+  assert.ok(finalDock.includes("left: 50%;"));
+  assert.ok(finalDock.includes("transform: translateX(-50%);"));
+});
