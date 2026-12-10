@@ -63,6 +63,8 @@
       <section id="square-view" class="view">
         <div class="section-heading">
           <div><p class="eyebrow">COMMUNITY</p><h2>日记广场</h2></div>
+        <div class="japan-scene scene-sakura" aria-hidden="true"><span class="scene-sun"></span><span class="scene-hill"></span><span class="scene-detail"></span><span class="scene-caption">春の小径 · 春日樱径</span></div>
+
           <span class="soft-pill">公开日记</span>
         </div>
         <p class="muted">看看大家愿意分享的生活片段。</p>
@@ -71,7 +73,9 @@
       </section>
 
       <section id="messages-view" class="view hidden">
-        <div class="section-heading"><div><p class="eyebrow">MESSAGES</p><h2>消息</h2></div></div>
+        <div class="section-heading"><div><p class="eyebrow">MESSAGES</p><h2>消息</h2></div>
+        <div class="japan-scene scene-garden" aria-hidden="true"><span class="scene-sun"></span><span class="scene-hill"></span><span class="scene-detail"></span><span class="scene-caption">静かな庭 · 静谧庭院</span></div>
+</div>
         <div id="message-content" class="panel">
           <label class="field">通过专属编码或二维码身份标识添加好友
             <input id="friend-identity" maxlength="64" placeholder="输入好友数字编码或二维码内容">
@@ -90,7 +94,9 @@
       </section>
 
       <section id="write-view" class="view hidden">
-        <div class="section-heading"><div><p class="eyebrow">YOUR MOMENT</p><h2>写日记</h2></div></div>
+        <div class="section-heading"><div><p class="eyebrow">YOUR MOMENT</p><h2>写日记</h2></div>
+        <div class="japan-scene scene-fuji" aria-hidden="true"><span class="scene-sun"></span><span class="scene-hill"></span><span class="scene-detail"></span><span class="scene-caption">朝の富士 · 富士晨光</span></div>
+</div>
         <form id="diary-form" class="panel">
           <label class="field">标题<input id="diary-title" maxlength="80" placeholder="给今天起个标题"></label>
           <label class="field">正文<textarea id="diary-body" rows="7" maxlength="20000" placeholder="此刻的心情、今天发生的事……"></textarea></label>
@@ -111,7 +117,9 @@
       </section>
 
       <section id="feedback-view" class="view hidden">
-        <div class="section-heading"><div><p class="eyebrow">YOUR VOICE</p><h2>意见反馈</h2></div></div>
+        <div class="section-heading"><div><p class="eyebrow">YOUR VOICE</p><h2>意见反馈</h2></div>
+        <div class="japan-scene scene-kyoto" aria-hidden="true"><span class="scene-sun"></span><span class="scene-hill"></span><span class="scene-detail"></span><span class="scene-caption">京の灯り · 京都灯影</span></div>
+</div>
         <form id="feedback-form" class="panel">
           <label class="field">反馈类型
             <select id="feedback-type"><option value="suggestion">产品建议</option><option value="bug">问题 / Bug</option><option value="other">其他</option></select>
@@ -125,7 +133,9 @@
       </section>
 
       <section id="me-view" class="view hidden">
-        <div class="section-heading"><div><p class="eyebrow">MY SPACE</p><h2>我的</h2></div></div>
+        <div class="section-heading"><div><p class="eyebrow">MY SPACE</p><h2>我的</h2></div>
+        <div class="japan-scene scene-machiya" aria-hidden="true"><span class="scene-sun"></span><span class="scene-hill"></span><span class="scene-detail"></span><span class="scene-caption">町家の午後 · 町屋午后</span></div>
+</div>
         <div id="profile-panel" class="panel">
           <p id="profile-name">尚未登录</p>
           <p id="profile-code" class="user-code"></p>
@@ -158,6 +168,7 @@
           <div><p class="eyebrow">PREFERENCES</p><h2>设置</h2></div>
           <button id="settings-back" class="secondary-button settings-back" type="button">返回我的</button>
         </div>
+        <div id="settings-main-content">
         <section class="panel settings-panel settings-language-panel" aria-labelledby="settings-language-title">
           <h3 id="settings-language-title" class="subheading">语言设置</h3>
           <label class="field" for="settings-language">界面语言
@@ -169,7 +180,15 @@
             </select>
           </label>
           <p class="hint">语言偏好会保存在当前设备；其他语言的完整界面翻译将逐步完善。</p>
+          </div>
+        <section id="settings-easter-egg-view" class="settings-easter-egg-view hidden" aria-labelledby="settings-easter-egg-title">
+          <div class="section-heading settings-heading">
+            <div><p class="eyebrow">A LITTLE SURPRISE</p><h3 id="settings-easter-egg-title" class="subheading">彩蛋</h3></div>
+            <button id="settings-easter-egg-back" class="secondary-button settings-back" type="button">返回设置</button>
+          </div>
+          <div class="panel settings-panel settings-easter-egg-message-panel"><p class="easter-egg-message">Juvynz天天开心 安乐无忧</p></div>
         </section>
+      </section>
         <section class="panel settings-panel" aria-labelledby="settings-display-title">
           <h3 id="settings-display-title" class="subheading">显示设置</h3>
           <label class="field">字体大小
@@ -206,17 +225,18 @@
           <p class="hint">当前版本尚未接入云端推送通知，因此不会显示无法生效的通知开关。</p>
           <div class="settings-links"><a href="./privacy.html">隐私政策</a><a href="./community-rules.html">社区规范</a></div>
         </section>
-        <section class="panel settings-panel settings-easter-egg" aria-labelledby="settings-easter-egg-title">
-          <h3 id="settings-easter-egg-title" class="subheading">彩蛋</h3>
-          <p class="easter-egg-message">Juvynz天天开心 安乐无忧</p>
-        </section>
-        <button id="settings-save" class="primary-button settings-save" type="button">保存设置</button>
+        <button id="settings-easter-egg-open" class="settings-entry panel settings-easter-egg-entry" type="button" aria-label="打开彩蛋">
+          <span class="settings-entry-icon" aria-hidden="true">✿</span>
+          <span class="settings-entry-copy"><strong>彩蛋</strong><small>藏着一份小小的祝福</small></span>
+          <span class="settings-entry-arrow" aria-hidden="true">›</span>
+        </button>
         <p id="settings-message" class="notice" role="status" aria-live="polite"></p>
         <p class="settings-storage-note">偏好自动保存在当前设备，不会上传到服务器。</p>
       </section>
     </main>
 
     <nav class="bottom-nav" aria-label="主导航">
+      <span class="nav-indicator" aria-hidden="true"></span>
       <button class="nav-item active" data-view="square"><span>⌂</span><small>广场</small></button>
       <button class="nav-item" data-view="messages"><span>✉</span><small>消息</small></button>
       <button class="nav-item nav-write" data-view="write"><span>＋</span><small>写日记</small></button>
