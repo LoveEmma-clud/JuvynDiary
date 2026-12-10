@@ -487,3 +487,25 @@ test("signed photo URLs are created only after Storage RLS authorizes the reques
   assert.ok(app.includes('client.storage.from("diary-photos").createSignedUrl(path, 3600)'));
   assert.ok(app.includes("if (data?.signedUrl) urls.push(data.signedUrl);"));
 });
+
+
+test("liquid-glass navigation uses translucent blur with a readable fallback", () => {
+  assert.match(css, /backdrop-filter: blur\(24px\) saturate\(1\.55\)/);
+  assert.match(css, /@supports not \(\(backdrop-filter: blur\(1px\)\) or \(-webkit-backdrop-filter: blur\(1px\)\)\)/);
+  assert.match(css, /\.nav-item\.active::before/);
+  assert.match(css, /\.bottom-nav[\s\S]*?isolation: isolate/);
+});
+
+test("motion uses transform and opacity transitions and respects reduced-motion preferences", () => {
+  assert.match(css, /@keyframes view-arrive/);
+  assert.match(css, /translate3d\(0,10px,0\)/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+  assert.match(css, /\.view \{ animation: none; \}/);
+});
+
+test("interactive surfaces provide touch feedback and visible keyboard focus", () => {
+  assert.match(css, /\.primary-button:active/);
+  assert.match(css, /\.nav-item:active/);
+  assert.match(css, /:focus-visible/);
+  assert.match(css, /-webkit-tap-highlight-color: transparent/);
+});
