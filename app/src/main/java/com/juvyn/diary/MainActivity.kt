@@ -40,6 +40,7 @@ class MainActivity : ComponentActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        requestHighRefreshRateIfSupported()
         // Draw edge-to-edge, then inset the WebView content so web UI never sits
         // underneath Android's status bar, display cutout, or navigation area.
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -110,6 +111,29 @@ class MainActivity : ComponentActivity() {
         setContentView(webView)
         ViewCompat.requestApplyInsets(webView)
         webView.loadUrl("https://appassets.androidplatform.net/assets/web/index.html")
+    }
+
+
+    /**
+     * Ask Android for the highest refresh rate supported by this display up to 120 Hz.
+     * This is a preference only: Android, the display mode, thermal state, and battery
+     * policy retain final control. PWA browsers on iOS use the system-selected cadence.
+     */
+    @Suppress("DEPRECATION")
+    private fun requestHighRefreshRateIfSupported() {
+        val display = windowManager.defaultDisplay
+        val preferredRate = if (android.os.Build.VERSION.SDK_INT >= 23) {
+            display.supportedModes
+                .map { it.refreshRate }
+                .filter { it <= 120f }
+                .maxOrNull()
+                ?: display.refreshRate.coerceAtMost(120f)
+        } else {
+            display.refreshRate.coerceAtMost(120f)
+        }
+        window.attributes = window.attributes.apply {
+            preferredRefreshRate = preferredRate
+        }
     }
 
     @Deprecated("Deprecated in Android API; retained for WebView navigation compatibility")
