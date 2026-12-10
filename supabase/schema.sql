@@ -316,7 +316,7 @@ drop policy if exists "users create reports for public diaries" on public.conten
 create policy "users create reports for public diaries" on public.content_reports
 for insert to authenticated with check (
   reporter_id = auth.uid() and exists (
-    select 1 from public.diaries d where d.id = diary_id and d.visibility = 'public'
+    select 1 from public.public_diaries d where d.id = diary_id
   )
 );
 

@@ -26,7 +26,7 @@ test("admin UI is gated by a server-side role check and never queries private di
   assert.match(app, /client\.rpc\("is_current_user_admin"\)/);
   assert.match(app, /client\.from\("public_diaries"\)/);
   assert.doesNotMatch(app, /admin[^\n]*from\(["']diaries["']\)/i);
-  assert.match(schema, /create policy "diary owner or public can read"[\s\S]*?visibility = 'public' or user_id = auth\.uid\(\)/);
+  assert.match(schema, /create policy "diary owner reads own diaries"[\s\S]*?for select to authenticated using \(user_id = auth\.uid\(\)\)/);
   assert.match(schema, /if auth\.uid\(\) is null or not public\.is_current_user_admin\(\) then/);
   assert.match(schema, /insert into public\.admin_action_logs/);
 });
@@ -60,8 +60,10 @@ test("public square is backed by a view that filters private diaries", () => {
   assert.match(schema, /revoke all on public\.public_profile_names from public, anon, authenticated/i);
   assert.match(schema, /create table if not exists public\.public_profile_names/);
   assert.match(schema, /alter table public\.public_profile_names enable row level security/);
-  assert.match(schema, /create policy "public profile names are readable"[\s\S]*?using \(true\)/);
-  assert.match(schema, /grant select on public\.public_profile_names to anon, authenticated/);
+  assert.match(schema, /revoke all on public\.public_profile_names from public, anon, authenticated/i);
+  assert.doesNotMatch(schema, /grant select on public\.public_profile_names to anon, authenticated/i);
+  assert.match(schema, /grant select on public\.diaries to authenticated/);
+  assert.match(schema, /revoke all on public\.diaries from anon/i);
   assert.match(schema, /left join public\.public_profile_names p on p\.user_id = d\.user_id/);
   assert.doesNotMatch(schema, /left join public\.user_profiles p on p\.user_id = d\.user_id/, "public square must not expose private profile columns");
   assert.match(app, /from\("public_diaries"\)/);
@@ -78,7 +80,7 @@ test("public square is backed by a view that filters private diaries", () => {
   assert.ok(app.includes('.from("public_diaries")\n      .select("id,title,body,tags,photo_paths,created_at,author_name")'));
   assert.ok(!app.includes('.from("public_diaries")\n      .select("id,user_id'));
   assert.ok(publicDiaryViewMigration.includes("drop view if exists public.public_diaries"));
-  assert.ok(publicDiaryViewMigration.includes("security_invoker = true"));
+  assert.ok(publicDiaryViewMigration.includes("security_invoker = false"));
   const migrationSelectStart = publicDiaryViewMigration.indexOf("as\nselect");
   const migrationSelectEnd = publicDiaryViewMigration.indexOf("from public.diaries");
   assert.ok(migrationSelectStart >= 0 && migrationSelectEnd > migrationSelectStart);
@@ -218,7 +220,7 @@ test("feedback records are inaccessible to browser roles and use private photo s
   assert.match(schema, /grant select, insert, update on public\.feedback_submissions to service_role/i);
   assert.match(schema, /values \('diary-photos', 'diary-photos', false,/);
   assert.match(schema, /storage\.foldername\(name\)\)\[1\] = auth\.uid\(\)::text/);
-  assert.match(schema, /d\.visibility = 'public' and name = any\(d\.photo_paths\)/);
+  assert.match(schema, /from public\.public_diaries d[\s\S]*?name = any\(d\.photo_paths\)/);
 });
 
 test("signed photo URLs have a short five-minute bearer-link exposure window", () => {
@@ -257,8 +259,8 @@ test("public diary comments use an invoker view, rate limits, and owner-aware so
   assert.match(migration, /alter table public\.diary_comments enable row level security/i);
   assert.match(migration, /revoke all on public\.diary_comments from public, anon, authenticated/i);
   assert.doesNotMatch(migration, /grant select on public\.diary_comments to anon, authenticated/i);
-  assert.match(migration, /for select to anon, authenticated[\s\S]*?d\.visibility = 'public'/i);
-  assert.match(migration, /for insert to authenticated[\s\S]*?user_id = auth\.uid\(\)[\s\S]*?d\.visibility = 'public'/i);
+  assert.doesNotMatch(migration, /create policy "read comments on public diaries"/i);
+  assert.match(migration, /for insert to authenticated[\s\S]*?user_id = auth\.uid\(\)[\s\S]*?from public\.public_diaries d/i);
   assert.match(migration, /recent_count >= 10/);
   assert.match(migration, /security definer[\s\S]*?set search_path = ''[\s\S]*?auth\.uid\(\)/i);
   assert.match(migration, /create or replace view public\.public_diary_comments[\s\S]*?security_invoker = false/i);
@@ -502,9 +504,11 @@ test("AI moderation sends only the user-submitted feedback text to providers", a
 });
 
 
-test("private diary rows are visible only to their owner or when explicitly public", () => {
-  assert.ok(schema.includes('create policy "diary owner or public can read" on public.diaries'));
-  assert.ok(schema.includes("for select to anon, authenticated using (visibility = 'public' or user_id = auth.uid());"));
+test("direct diary table reads are restricted to the owner; public access uses the safe view", () => {
+  assert.ok(schema.includes('create policy "diary owner reads own diaries" on public.diaries'));
+  assert.ok(schema.includes("for select to authenticated using (user_id = auth.uid());"));
+  assert.ok(schema.includes("grant select on public.public_diaries to anon, authenticated;"));
+  assert.ok(!schema.includes("grant select on public.diaries to anon, authenticated;"));
   assert.ok(schema.includes('create policy "authenticated user creates own diary" on public.diaries'));
   assert.ok(schema.includes("for insert to authenticated with check (user_id = auth.uid());"));
   assert.ok(schema.includes('create policy "owner updates own diary" on public.diaries'));

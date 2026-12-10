@@ -13,6 +13,7 @@ for select to authenticated using (user_id = auth.uid());
 -- Remove dependent policies before recreating the public diary view.
 drop policy if exists "owners and public diary readers view photos" on storage.objects;
 drop policy if exists "authenticated users comment on public diaries" on public.diary_comments;
+drop policy if exists "users create reports for public diaries" on public.content_reports;
 
 drop view if exists public.public_diaries;
 create view public.public_diaries
@@ -24,6 +25,12 @@ from public.diaries d
 left join public.public_profile_names p on p.user_id = d.user_id
 where d.visibility = 'public';
 grant select on public.public_diaries to anon, authenticated;
+
+create policy "users create reports for public diaries" on public.content_reports
+for insert to authenticated with check (
+  reporter_id = auth.uid()
+  and exists (select 1 from public.public_diaries d where d.id = diary_id)
+);
 
 -- Storage authorization for public photos uses the safe view, not the base diary table.
 create policy "owners and public diary readers view photos" on storage.objects
