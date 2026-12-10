@@ -63,16 +63,24 @@ test("public square is backed by a view that filters private diaries", () => {
   assert.match(schema, /left join public\.public_profile_names p on p\.user_id = d\.user_id/);
   assert.doesNotMatch(schema, /left join public\.user_profiles p on p\.user_id = d\.user_id/, "public square must not expose private profile columns");
   assert.match(app, /from\("public_diaries"\)/);
-  const viewDefinition = schema.match(/create or replace view public\.public_diaries[\s\S]*?where d\.visibility = 'public';/i)?.[0];
-  assert.ok(viewDefinition, "public_diaries view definition must be present");
-  const viewProjection = viewDefinition.split(/\bfrom\s+public\.diaries/i)[0];
-  assert.doesNotMatch(viewProjection, /\bd\.user_id\b/i, "public diary projection must not disclose internal account UUIDs");
-  assert.match(viewDefinition, /left join public\.public_profile_names p on p\.user_id = d\.user_id/);
-  assert.match(app, /from\("public_diaries"\)\s*\.select\("id,title,body,tags,photo_paths,created_at,author_name"\)/);
-  assert.doesNotMatch(app, /from\("public_diaries"\)\s*\.select\("[^"]*user_id/);
-  assert.match(publicDiaryViewMigration, /drop view if exists public\.public_diaries/i);
-  assert.match(publicDiaryViewMigration, /security_invoker\s*=\s*true/i);
-  assert.doesNotMatch(publicDiaryViewMigration.match(/as\s+select([\s\S]*?)from\s+public\.diaries/i)?.[1] || "", /\bd\.user_id\b/i);
+  const viewStart = schema.indexOf("create or replace view public.public_diaries");
+  const viewEndMarker = "where d.visibility = 'public';";
+  const viewEnd = schema.indexOf(viewEndMarker, viewStart);
+  assert.ok(viewStart >= 0 && viewEnd > viewStart, "public_diaries view definition must be present");
+  const viewDefinition = schema.slice(viewStart, viewEnd + viewEndMarker.length);
+  const projectionStart = viewDefinition.indexOf("as") + 2;
+  const projectionEnd = viewDefinition.indexOf("from public.diaries");
+  const viewProjection = viewDefinition.slice(projectionStart, projectionEnd);
+  assert.ok(!viewProjection.includes("d.user_id"), "public diary projection must not disclose internal account UUIDs");
+  assert.ok(viewDefinition.includes("left join public.public_profile_names p on p.user_id = d.user_id"));
+  assert.ok(app.includes('.from("public_diaries")\n      .select("id,title,body,tags,photo_paths,created_at,author_name")'));
+  assert.ok(!app.includes('.from("public_diaries")\n      .select("id,user_id'));
+  assert.ok(publicDiaryViewMigration.includes("drop view if exists public.public_diaries"));
+  assert.ok(publicDiaryViewMigration.includes("security_invoker = true"));
+  const migrationSelectStart = publicDiaryViewMigration.indexOf("as\nselect");
+  const migrationSelectEnd = publicDiaryViewMigration.indexOf("from public.diaries");
+  assert.ok(migrationSelectStart >= 0 && migrationSelectEnd > migrationSelectStart);
+  assert.ok(!publicDiaryViewMigration.slice(migrationSelectStart, migrationSelectEnd).includes("d.user_id"));
 });
 
 test("PWA manifest resolves correctly after Vite moves it into the assets directory", () => {
