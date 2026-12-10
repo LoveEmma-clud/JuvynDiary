@@ -166,6 +166,8 @@ import { createClient } from "@supabase/supabase-js";
     const translated = localeLookup[locale]?.get(trimmed);
     return translated ? value.replace(trimmed, translated) : value;
   }
+  const originalTextNodes = new WeakMap();
+  const originalAttributes = new WeakMap();
   function applyLocale() {
     const locale = userSettings.language;
     document.documentElement.lang = locale;
@@ -173,12 +175,16 @@ import { createClient } from "@supabase/supabase-js";
     let node;
     while ((node = walker.nextNode())) {
       if (node.parentElement?.closest("script,style,textarea")) continue;
-      node.nodeValue = translateText(node.nodeValue, locale);
+      if (!originalTextNodes.has(node)) originalTextNodes.set(node, node.nodeValue);
+      node.nodeValue = translateText(originalTextNodes.get(node), locale);
     }
     document.querySelectorAll("input[placeholder],textarea[placeholder],[aria-label]").forEach(element => {
+      let originals = originalAttributes.get(element);
+      if (!originals) { originals = {}; originalAttributes.set(element, originals); }
       for (const attribute of ["placeholder", "aria-label"]) {
-        const original = element.getAttribute(attribute);
-        if (original) element.setAttribute(attribute, translateText(original, locale));
+        const current = element.getAttribute(attribute);
+        if (current && !(attribute in originals)) originals[attribute] = current;
+        if (originals[attribute]) element.setAttribute(attribute, translateText(originals[attribute], locale));
       }
     });
     const title = document.querySelector("#settings-language-title");
