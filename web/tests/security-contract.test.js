@@ -477,6 +477,6 @@ test("private photo objects are never public and public reads require a public d
 
 test("signed photo URLs are created only after Storage RLS authorizes the requesting account", () => {
   assert.match(app, /client\\.storage\\.from\\("diary-photos"\\)\\.createSignedUrl\\(path, 3600\\)/);
-  assert.match(app, /const \\{ data, error \\} = await client\\.storage\\.from\\("diary-photos"\\)\\.createSignedUrl\\(path, 3600\\)/);
-  assert.match(app, /if \\(error\\) \\{[\\s\\S]*?continue;[\\s\\S]*?urls\\.push\\(data\\.signedUrl\\)/);
+  assert.match(app, /const \\{ data \\} = await client\\.storage\\.from\\("diary-photos"\\)\\.createSignedUrl\\(path, 3600\\)/);
+  assert.match(app, /if \\(data\\?\\.signedUrl\\) urls\\.push\\(data\\.signedUrl\\)/);
 });
