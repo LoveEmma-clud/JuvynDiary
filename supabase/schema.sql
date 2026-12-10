@@ -485,7 +485,7 @@ grant execute on function public.get_my_social_connections() to authenticated;
 grant select on public.user_profiles to authenticated;
 revoke all on public.public_profile_names from public, anon, authenticated;
 grant select on public.diaries to authenticated;
-revoke all on public.diaries from anon;
+revoke all on public.diaries from public, anon;
 grant insert, update, delete on public.diaries to authenticated;
 grant select, update on public.friend_requests to authenticated;
 revoke insert on public.friend_requests from public, anon, authenticated;

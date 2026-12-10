@@ -3,7 +3,7 @@
 revoke all on public.public_profile_names from public, anon, authenticated;
 drop policy if exists "public profile names are readable" on public.public_profile_names;
 
-revoke all on public.diaries from anon;
+revoke all on public.diaries from public, anon;
 grant select on public.diaries to authenticated;
 drop policy if exists "diary owner or public can read" on public.diaries;
 drop policy if exists "diary owner reads own diaries" on public.diaries;
