@@ -681,3 +681,30 @@ test("settings layout wraps safely and Sakura theme uses a clear pink palette wi
   assert.match(css, /body::before\s*\{[\s\S]*?opacity:\s*\.58/);
   assert.match(css, /steps\(var\(--petal-before-steps\), end\)/);
 });
+
+
+test("settings are restored on startup and saved immediately whenever a preference changes", () => {
+  assert.ok(app.includes('const DEFAULT_SETTINGS = { fontSize: "normal", defaultVisibility: "private", reduceMotion: false, frameRate: "60", language: "zh-CN" }'));
+  assert.ok(app.includes('control.addEventListener("change", saveUserSettings)'));
+  assert.ok(app.includes('localStorage.setItem(SETTINGS_KEY, JSON.stringify(userSettings))'));
+  assert.match(app, /^\s*loadUserSettings\(\);\s*$/m);
+  assert.ok(html.includes('id="settings-language"'));
+  assert.ok(html.includes('value="zh-CN">简体中文'));
+  assert.ok(html.includes('value="ja">日本語'));
+  assert.ok(html.includes('value="en">English'));
+  assert.ok(html.includes('value="zh-TW">繁體中文'));
+  assert.ok(html.includes("Juvynz天天开心 安乐无忧"));
+});
+
+test("settings toggle layout keeps text flexible and the checkbox fixed at the right", () => {
+  assert.match(css, /\.settings-toggle\s*\{[\s\S]*?flex-wrap:\s*nowrap/);
+  assert.match(css, /\.settings-toggle > span\s*\{[\s\S]*?min-width:\s*0/);
+  assert.match(css, /\.settings-toggle input\s*\{[\s\S]*?flex:\s*0 0 22px/);
+});
+
+test("bottom navigation is compact, round and uses a darker rose glass surface", () => {
+  assert.match(css, /height:\s*60px/);
+  assert.match(css, /border-radius:\s*30px/);
+  assert.match(css, /background:\s*rgba\(91, 61, 78, \.82\)/);
+  assert.match(css, /\.nav-item\.active, \.nav-item\.active span, \.nav-item\.active small/);
+});
