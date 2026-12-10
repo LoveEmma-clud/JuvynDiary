@@ -671,3 +671,24 @@ test("dynamic Sakura glass dock has a moving glass highlight, raised diary actio
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.bottom-nav::after \{ animation: none; display: none; \}/);
   assert.match(css, /backdrop-filter: blur\(38px\) saturate\(1\.9\) contrast\(1\.04\)/);
 });
+
+
+test("settings expose a persisted 30/60/120 FPS motion preference with device-limit disclosure", () => {
+  assert.ok(html.includes('id="settings-frame-rate"'));
+  assert.ok(html.includes('value="30"'));
+  assert.ok(html.includes('value="60"'));
+  assert.ok(html.includes('value="120"'));
+  assert.ok(app.includes('frameRate: ["30", "60", "120"].includes(String(saved.frameRate))'));
+  assert.ok(app.includes('$("#settings-frame-rate").value = userSettings.frameRate'));
+  assert.ok(app.includes('$("#settings-frame-rate").value === "120"') === false);
+  assert.ok(app.includes('--petal-before-steps'));
+  assert.ok(html.includes("实际显示效果受浏览器与屏幕刷新率限制"));
+});
+
+test("settings layout wraps safely and Sakura theme uses a clear pink palette with visible petals", () => {
+  assert.match(css, /\.settings-heading\s*\{[\s\S]*?flex-wrap:\s*wrap/);
+  assert.match(css, /--paper:\s*#fff5f9/);
+  assert.match(css, /--accent:\s*#d47fa2/);
+  assert.match(css, /body::before\s*\{[\s\S]*?opacity:\s*\.58/);
+  assert.match(css, /steps\(var\(--petal-before-steps\), end\)/);
+});
