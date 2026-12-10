@@ -900,3 +900,102 @@ body::after {
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .bottom-nav { background: rgba(91, 61, 78, .96); }
 }
+
+
+/* Sakura Japanese scenery: one restrained landscape per destination, not a decorative collage. */
+.japan-scene {
+  position: relative;
+  isolation: isolate;
+  height: 104px;
+  width: 100%;
+  margin: 12px 0 18px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.72);
+  border-radius: 20px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.72), 0 8px 22px rgba(112,76,88,.07);
+}
+.japan-scene::before, .japan-scene::after, .japan-scene span { position: absolute; display: block; content: ""; pointer-events: none; }
+.japan-scene .scene-sun { width: 35px; height: 35px; border-radius: 50%; top: 18px; right: 16%; background: rgba(255,250,226,.88); box-shadow: 0 0 26px rgba(255,250,226,.5); }
+.japan-scene .scene-hill { left: -4%; right: -4%; bottom: -34px; height: 78px; border-radius: 50% 50% 0 0; }
+.japan-scene .scene-detail { z-index: 2; }
+.japan-scene .scene-caption { z-index: 3; left: 15px; bottom: 12px; font: 10px/1.2 Georgia, "Noto Serif", serif; letter-spacing: .12em; color: rgba(104,75,83,.74); }
+.scene-sakura { background: linear-gradient(180deg,#f9e8ee 0%,#f7edf0 58%,#e8d9d9 100%); }
+.scene-sakura .scene-hill { background: linear-gradient(160deg,#d5bfc4,#b9b1a5); transform: rotate(-3deg); }
+.scene-sakura::before { width: 170px; height: 130px; right: -18px; top: -47px; border-left: 5px solid rgba(111,82,76,.42); border-radius: 50%; transform: rotate(-24deg); }
+.scene-sakura::after { width: 116px; height: 58px; right: 8px; top: 7px; background: radial-gradient(circle at 20% 45%,#f2c5d4 0 7px,transparent 8px),radial-gradient(circle at 44% 20%,#f7d7df 0 9px,transparent 10px),radial-gradient(circle at 70% 52%,#edb7ca 0 8px,transparent 9px),radial-gradient(circle at 88% 16%,#f8dce4 0 7px,transparent 8px); }
+.scene-garden { background: linear-gradient(180deg,#e7edf0 0%,#e5ece7 60%,#c7d5c9 100%); }
+.scene-garden .scene-sun { width:24px;height:24px;right:22%;background:#f8f1d9; }
+.scene-garden .scene-hill { height:56px; bottom:-28px; background:linear-gradient(160deg,#a9bdb0,#819e8e); }
+.scene-garden::before { left:12%;bottom:19px;width:42px;height:38px;border-radius:50% 50% 10% 10%;background:rgba(91,126,104,.38);box-shadow:30px 8px 0 rgba(91,126,104,.24),270px 8px 0 rgba(91,126,104,.22); }
+.scene-garden::after { left:calc(12% + 12px);bottom:9px;width:16px;height:23px;border-radius:7px 7px 2px 2px;background:rgba(238,224,194,.85);box-shadow:0 -6px 0 -2px rgba(115,102,84,.7); }
+.scene-fuji { background:linear-gradient(180deg,#f7e9e4 0%,#f5eee8 58%,#dce5e6 100%); }
+.scene-fuji .scene-sun { right:18%;top:15px;width:32px;height:32px;background:#f4c8ae; }
+.scene-fuji .scene-hill { left:28%;right:14%;bottom:-42px;height:105px;border-radius:55% 55% 0 0;background:linear-gradient(140deg,#8d9ba8,#718594);clip-path:polygon(50% 0,100% 100%,0 100%); }
+.scene-fuji::before { left:28%;right:14%;bottom:24px;height:52px;background:#fffaf4;clip-path:polygon(50% 0,65% 29%,58% 24%,50% 39%,42% 26%,35% 34%); }
+.scene-fuji::after { left:0;right:0;bottom:0;height:25px;background:linear-gradient(90deg,rgba(162,183,171,.6),rgba(215,192,183,.3)); }
+.scene-kyoto { background:linear-gradient(180deg,#f3e8e3 0%,#f3e7df 56%,#dfd1c7 100%); }
+.scene-kyoto .scene-sun { right:20%;top:15px;width:27px;height:27px;background:#f2d8bc; }
+.scene-kyoto .scene-hill { height:48px;bottom:-29px;background:linear-gradient(160deg,#bda79c,#a48f86); }
+.scene-kyoto::before { right:12%;bottom:20px;width:50px;height:47px;border:3px solid rgba(111,75,65,.48);border-bottom:0;border-radius:28px 28px 0 0;box-shadow:inset 0 10px 0 rgba(111,75,65,.12); }
+.scene-kyoto::after { right:calc(12% + 21px);bottom:18px;width:8px;height:17px;border-radius:5px;background:rgba(212,155,111,.8);box-shadow:0 0 15px rgba(212,155,111,.35); }
+.scene-machiya { background:linear-gradient(180deg,#f4e9df 0%,#f3e8dc 58%,#d9c7b7 100%); }
+.scene-machiya .scene-sun { right:17%;top:17px;width:29px;height:29px;background:#f4d4ad; }
+.scene-machiya .scene-hill { bottom:-33px;height:55px;background:linear-gradient(160deg,#c5b09e,#a28c7b); }
+.scene-machiya::before { left:14%;bottom:18px;width:88px;height:48px;background:linear-gradient(90deg,transparent 0 8%,rgba(112,83,70,.54) 8% 12%,transparent 12% 88%,rgba(112,83,70,.54) 88% 92%,transparent 92%),linear-gradient(180deg,rgba(104,77,67,.72) 0 8px,rgba(233,215,195,.8) 8px 100%); clip-path:polygon(0 20%,50% 0,100% 20%,94% 30%,94% 100%,6% 100%,6% 30%); }
+.scene-machiya::after { left:calc(14% + 28px);bottom:22px;width:30px;height:25px;background:repeating-linear-gradient(90deg,rgba(124,95,76,.48) 0 2px,transparent 2px 9px),rgba(248,235,214,.62); }
+#messages-view .japan-scene { margin-bottom: 14px; }
+#write-view .japan-scene { height: 92px; }
+#feedback-view .japan-scene { height: 88px; }
+#me-view .japan-scene { height: 96px; }
+#settings-view .japan-scene { display:none; }
+
+/* Compact, softly rounded translucent Sakura dock with a true sliding selection. */
+.bottom-nav {
+  height: 54px;
+  padding: 3px;
+  gap: 2px;
+  border: 1px solid rgba(255,255,255,.66);
+  border-radius: 28px;
+  background: rgba(250,244,248,.58);
+  box-shadow: 0 7px 22px rgba(76,45,61,.13), inset 0 1px 0 rgba(255,255,255,.84);
+}
+.bottom-nav::before {
+  border-radius: inherit;
+  border-color: rgba(255,255,255,.28);
+  background: linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.025) 58%,rgba(218,163,188,.06));
+}
+.bottom-nav .nav-indicator {
+  position:absolute; z-index:0; top:3px; bottom:3px; left:3px;
+  width:calc((100% - 6px - (var(--nav-visible-count,5) - 1)*2px)/var(--nav-visible-count,5));
+  border:1px solid rgba(255,255,255,.72); border-radius:25px;
+  background:rgba(255,255,255,.72);
+  box-shadow:0 2px 8px rgba(86,53,69,.09),inset 0 1px 0 rgba(255,255,255,.92);
+  transform:translateX(calc(var(--nav-active-index,0)*(100% + 2px)));
+  transition:transform .42s cubic-bezier(.2,.82,.2,1),width .28s ease;
+  pointer-events:none;
+}
+.nav-item { position:relative;z-index:1;min-height:46px;padding:2px 1px;gap:1px;border-radius:24px;color:rgba(91,70,81,.72);transition:color .28s ease,transform .22s ease; }
+.nav-item::before { display:none; }
+.nav-item.active,.nav-item.active span,.nav-item.active small { color:#a94f77; }
+.nav-item.active small { font-weight:700; }
+.nav-item span { transition:transform .32s cubic-bezier(.2,.82,.2,1),color .28s ease; }
+.nav-item.active span { transform:translateY(-1px) scale(1.06); }
+.nav-item small { transition:color .28s ease,opacity .28s ease; }
+.nav-write span { color:#b75f86; }
+.nav-item:active { transform:scale(.96); }
+@media(max-width:420px) {
+  .bottom-nav { height:52px;padding:2px;border-radius:27px; }
+  .bottom-nav .nav-indicator { top:2px;bottom:2px;border-radius:24px; }
+  .nav-item { min-height:44px; }
+  .nav-item span { font-size:19px; }
+  .nav-item small { font-size:9px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .bottom-nav .nav-indicator,.nav-item,.nav-item span,.nav-item small { transition:none; }
+}
+.settings-easter-egg-entry { margin-top:14px; }
+.settings-easter-egg-view .section-heading { margin-bottom:14px; }
+.settings-easter-egg-message-panel { min-height:150px;display:grid;place-items:center;text-align:center;background:linear-gradient(145deg,#fffafd,#fff0f5); }
+.settings-easter-egg-message-panel .easter-egg-message { margin:16px 4px;color:#9b5874;font:17px/1.8 Georgia,"Noto Serif",serif;letter-spacing:.06em; }
+.view-root { padding-bottom:calc(94px + env(safe-area-inset-bottom,0px)); }
+@media(max-width:420px) { .view-root { padding-bottom:calc(92px + env(safe-area-inset-bottom,0px)); } }
