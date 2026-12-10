@@ -708,3 +708,38 @@ test("bottom navigation is compact, round and uses a darker rose glass surface",
   assert.match(css, /background:\s*rgba\(91, 61, 78, \.82\)/);
   assert.match(css, /\.nav-item\.active, \.nav-item\.active span, \.nav-item\.active small/);
 });
+
+
+test("each main page has its own restrained Japanese scenery motif", () => {
+  for (const scene of ["sakura", "garden", "fuji", "kyoto", "machiya"]) {
+    assert.ok(html.includes("scene-" + scene));
+  }
+  assert.ok(css.includes(".scene-sakura"));
+  assert.ok(css.includes(".scene-garden"));
+  assert.ok(css.includes(".scene-fuji"));
+  assert.ok(css.includes(".scene-kyoto"));
+  assert.ok(css.includes(".scene-machiya"));
+});
+
+test("Easter egg is a separate subview opened only by its settings entry", () => {
+  assert.ok(html.includes('id="settings-easter-egg-open"'));
+  assert.ok(html.includes('id="settings-easter-egg-view" class="settings-easter-egg-view hidden"'));
+  assert.ok(html.includes("Juvynz天天开心 安乐无忧"));
+  assert.ok(app.includes('show("#settings-easter-egg-view", true)'));
+  assert.ok(app.includes('show("#settings-main-content", false)'));
+});
+
+test("settings save immediately without a manual save button", () => {
+  assert.ok(!html.includes('id="settings-save"'));
+  assert.ok(!app.includes('$("#settings-save")'));
+  assert.ok(app.includes('control.addEventListener("change", saveUserSettings)'));
+  assert.ok(html.includes("偏好会在更改后立即保存在当前设备"));
+});
+
+test("bottom dock restores soft glass color and slides smoothly between tabs", () => {
+  assert.match(css, /height:\s*52px/);
+  assert.match(css, /border-radius:\s*27px/);
+  assert.match(css, /background:\s*rgba\(250,244,248,\.58\)/);
+  assert.match(css, /\.nav-indicator[\s\S]*?transition:transform \.42s cubic-bezier/);
+  assert.ok(app.includes("--nav-active-index"));
+});
