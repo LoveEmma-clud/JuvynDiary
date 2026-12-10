@@ -219,8 +219,11 @@ test("feedback records are inaccessible to browser roles and use private photo s
   assert.match(schema, /d\.visibility = 'public' and name = any\(d\.photo_paths\)/);
 });
 
-test("private diary photo preview links remain valid for a practical reading session", () => {
-  assert.match(app, /createSignedUrl\(path, 3600\)/);
+test("signed photo URLs have a short five-minute bearer-link exposure window", () => {
+  assert.match(app, /PHOTO_SIGNED_URL_TTL_SECONDS = 300/);
+  assert.match(app, /createSignedUrl\(path, PHOTO_SIGNED_URL_TTL_SECONDS\)/);
+  assert.match(app, /Signed Storage URLs are bearer links and cannot be revoked individually/);
+  assert.doesNotMatch(app, /createSignedUrl\(path, 3600\)/);
 });
 
 test("developer preview bypass is build-flagged and supports local diary CRUD without Supabase", () => {
