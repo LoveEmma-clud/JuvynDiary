@@ -752,3 +752,31 @@ test("floating navigation dock remains horizontally centered", () => {
   assert.ok(finalDock.includes("left: 50%;"));
   assert.ok(finalDock.includes("transform: translateX(-50%);"));
 });
+
+
+test("deleted public comments and their replies are omitted instead of shown as tombstones", () => {
+  assert.ok(app.includes("function visibleDiaryComments(comments)"));
+  assert.ok(app.includes('(comment.content || comment.body || "") === "该评论已删除"'));
+  assert.ok(app.includes("comments = visibleDiaryComments(comments)"));
+  assert.ok(app.includes("hiddenIds.has(comment.parent_comment_id)"));
+  assert.doesNotMatch(app, /body\.textContent = deleted \? "该评论已删除"/);
+  assert.ok(app.includes('update({ deleted_at: new Date().toISOString() })'));
+});
+
+test("My Diaries is a dedicated subpage inside Me, not inside Settings", () => {
+  assert.ok(html.includes('id="my-diaries-open"'));
+  assert.ok(html.includes('id="my-diaries-view" class="my-diaries-view hidden"'));
+  assert.ok(html.includes('id="my-diaries-back"'));
+  assert.ok(html.includes('id="my-diaries"'));
+  const meStart = html.indexOf('id="me-view"');
+  const settingsStart = html.indexOf('id="settings-view"');
+  const diaryEntry = html.indexOf('id="my-diaries-open"');
+  const diaryView = html.indexOf('id="my-diaries-view"');
+  assert.ok(diaryEntry > meStart && diaryEntry < settingsStart);
+  assert.ok(diaryView > meStart && diaryView < settingsStart);
+  assert.ok(app.includes('$("#my-diaries-open").addEventListener("click"'));
+  assert.ok(app.includes('await loadMyDiaries()'));
+  assert.ok(app.includes('$("#my-diaries-back").addEventListener("click"'));
+  assert.ok(app.includes('.eq("user_id", currentUser.id)'));
+  assert.ok(app.includes('localDiaries.slice().sort'));
+});
