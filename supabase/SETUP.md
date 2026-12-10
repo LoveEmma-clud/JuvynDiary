@@ -22,7 +22,7 @@ This project uses Supabase for authentication, database access, and private phot
 6. Run `migrations/202612090002_repair_login_failure_function.sql` to install the corrected masked-login audit function, especially if the initial schema was applied before this repair.
 7. Run `migrations/202612100001_public_diary_comments.sql` to enable public-square comments and replies, enforce authenticated-only posting, validate reply targets, apply soft deletion, and rate-limit comment submissions.
 8. Run `migrations/202612100002_public_diary_view_omit_owner_uuid.sql` to remove the internal account UUID from the public diary projection. This migration drops and recreates only the public view, then reapplies its read grants.
-10. In Authentication settings, configure the site URL and allowed redirect URLs for the eventual production domain.
+9. In Authentication settings, configure the site URL and allowed redirect URLs for the eventual production domain.
 10. Enable email confirmation and configure the email templates. Test registration, resend-confirmation, and sign-in using test accounts first. Supabase default SMTP is restricted to pre-authorized team addresses; configure a custom SMTP provider such as the existing Resend account before expecting public users to receive confirmation emails.
 11. In the web build environment, set:
    - `VITE_SUPABASE_URL`: the project URL
