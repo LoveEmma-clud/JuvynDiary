@@ -1,5 +1,5 @@
-const CACHE = "juvyndiary-shell-v7";
-const SHELL = ["./", "./index.html", "./assets/seasonal/spring.webp", "./assets/seasonal/summer.webp", "./assets/seasonal/autumn.webp", "./assets/seasonal/winter.svg", "./assets/seasonal/spring.svg", "./assets/seasonal/summer.svg", "./assets/seasonal/autumn.svg"];
+const CACHE = "juvyndiary-shell-v8";
+const SHELL = ["./", "./index.html", "./assets/seasonal/spring.webp", "./assets/seasonal/summer.webp", "./assets/seasonal/autumn.webp", "./assets/seasonal/winter.webp"];
 const STATIC_DESTINATIONS = new Set(["document", "script", "style", "image", "font"]);
 
 self.addEventListener("install", event => {
