@@ -378,58 +378,55 @@ import { createClient } from "@supabase/supabase-js";
   }
 
   // Long-press the dock, then drag the selection across items. The dock stays
-  // anchored; the active page and glass indicator follow the item under the finger.
+  // Direct-manipulation navigation: no long-press timer and no animated catch-up.
   (() => {
     const nav = document.querySelector(".bottom-nav");
     if (!nav) return;
-    let holdTimer = 0, activePointer = null, startX = 0, dragging = false;
+    let activePointer = null, startX = 0, dragging = false;
     let dragItems = [], lastIndex = -1;
-    const clearHold = () => { if (holdTimer) window.clearTimeout(holdTimer); holdTimer = 0; };
     const selectAt = clientX => {
       if (!dragItems.length) return;
       let nearest = 0, distance = Infinity;
-      dragItems.forEach((item, index) => {
-        const rect = item.getBoundingClientRect();
-        const center = rect.left + rect.width / 2;
-        const delta = Math.abs(clientX - center);
-        if (delta < distance) { distance = delta; nearest = index; }
-      });
+      for (let i = 0; i < dragItems.length; i++) {
+        const rect = dragItems[i].getBoundingClientRect();
+        const delta = Math.abs(clientX - (rect.left + rect.width / 2));
+        if (delta < distance) { distance = delta; nearest = i; }
+      }
       if (nearest !== lastIndex) {
         lastIndex = nearest;
-        switchView(dragItems[nearest].dataset.view);
+        switchView(dragItems[nearest].dataset.view, { deferData: true });
       }
     };
     nav.addEventListener("pointerdown", event => {
       if (event.pointerType === "mouse" && event.button !== 0) return;
-      clearHold();
       activePointer = event.pointerId;
       startX = event.clientX;
       dragging = false;
-      holdTimer = window.setTimeout(() => {
-        dragging = true;
-        nav.classList.add("nav-drag-test");
-        dragItems = [...nav.querySelectorAll(".nav-item:not(.hidden)")];
-        lastIndex = dragItems.findIndex(item => item.classList.contains("active"));
-        try { nav.setPointerCapture(activePointer); } catch {}
-        selectAt(startX);
-      }, 480);
-    });
+      dragItems = [...nav.querySelectorAll(".nav-item:not(.hidden)")];
+      lastIndex = dragItems.findIndex(item => item.classList.contains("active"));
+      try { nav.setPointerCapture(activePointer); } catch {}
+    }, { passive: true });
     nav.addEventListener("pointermove", event => {
       if (event.pointerId !== activePointer) return;
-      if (!dragging && Math.abs(event.clientX - startX) > 9) clearHold();
+      if (!dragging && Math.abs(event.clientX - startX) >= 5) {
+        dragging = true;
+        nav.classList.add("nav-drag-test");
+        nav.dataset.dragged = "true";
+        selectAt(startX);
+      }
       if (!dragging) return;
       selectAt(event.clientX);
       event.preventDefault();
-    });
+    }, { passive: false });
     const finish = event => {
       if (event.pointerId !== activePointer) return;
-      clearHold();
       if (dragging) {
+        const selected = dragItems[lastIndex]?.dataset.view;
         nav.classList.remove("nav-drag-test");
         nav.style.setProperty("--nav-test-x", "0px");
         updateNavIndicator();
-        nav.dataset.dragged = "true";
-        window.setTimeout(() => { delete nav.dataset.dragged; }, 180);
+        if (selected) refreshViewData(selected);
+        window.setTimeout(() => { delete nav.dataset.dragged; }, 220);
       }
       activePointer = null;
       dragging = false;
@@ -510,7 +507,15 @@ import { createClient } from "@supabase/supabase-js";
     paintSeasonalParticles(season);
   }
 
-  function switchView(name) {
+  function refreshViewData(name) {
+    if (name === "square") loadSquare();
+    if (name === "messages") loadSocialConnections();
+    if (name === "me") { loadMyDiaries(); loadAdminPanel(); }
+    if (name === "settings") { applyUserSettings(); updateSettingsAccount(); }
+    if (name === "write" && !editingDiary) applyDefaultDiaryVisibility();
+  }
+
+  function switchView(name, options = {}) {
     if (isGuest && name !== "square") return;
     updateSeasonalAtmosphere(name);
     document.querySelectorAll(".view").forEach(view => view.classList.add("hidden"));
@@ -522,12 +527,10 @@ import { createClient } from "@supabase/supabase-js";
     show("#settings-easter-egg-view", false);
     show("#me-main-content", true);
     show("#my-diaries-view", false);
-    $("#view-root").focus({ preventScroll: true });
-    if (name === "square") loadSquare();
-    if (name === "messages") loadSocialConnections();
-    if (name === "me") { loadMyDiaries(); loadAdminPanel(); }
-    if (name === "settings") { applyUserSettings(); updateSettingsAccount(); }
-    if (name === "write" && !editingDiary) applyDefaultDiaryVisibility();
+    if (!options.deferData) {
+      $("#view-root").focus({ preventScroll: true });
+      refreshViewData(name);
+    }
   }
 
   const LOCAL_COMMENTS_KEY = "juvyndiary.developer-preview.comments.v1";
