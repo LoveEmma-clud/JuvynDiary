@@ -174,3 +174,12 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - Confirmed the current source tree contains the PWA, Android WebView shell, backend schema/functions/migrations, and source-contract tests. The active branch is distinct from the older PR #1/#2 feature branches; no branch switch, merge, or rebase was attempted.
 - Reconfirmed that the Japanese four-season photo assets are not present in the repository tree and are not packaged in the APK. No external-image substitution was made because the accepted direction requires locally bundled imagery; the existing scene layer remains a CSS atmosphere. Do not report the photo-background work as complete.
 - The code-validation suite is source-contract/mocked-provider based. Real Supabase RLS/Storage isolation, live provider moderation, real-device iOS/Android rendering and drag smoothness, and mainland-China carrier testing remain unverified. Production schema/functions/secrets and paid services remain untouched.
+
+
+## Seasonal Japanese scenery integration status (2026-12-11)
+
+- Recovered the owner's existing four-season Tokyo Tower composite from the Library and inspected its four independent seasonal panels.
+- Cropped and optimized local WebP working assets for spring, summer, autumn, and winter. These working files are not yet committed to the repository and are not included in either PWA or APK.
+- The current execution path can create Git blobs only from text or caller-supplied base64 strings; it has no direct binary-file upload bridge from the working container. Do not treat this as completed integration. Resume by transferring the four WebP files through an authorized binary-capable upload path, then wire them through Vite CSS asset URLs and verify the PWA and Android packaged assets.
+- Existing view-to-season mapping remains square=spring, messages=summer, write=autumn, feedback=winter. The current seasonal landscape remains CSS-generated until the image assets are actually committed.
+- Updated the service-worker cache namespace and corrected its fallback static-asset matcher to recognize WebP files, in preparation for offline image caching. Runtime image requests already use the normal same-origin static cache path.
