@@ -377,67 +377,73 @@ import { createClient } from "@supabase/supabase-js";
     };
   }
 
-  // Long-press the dock for a horizontal drag test. A normal tap still activates navigation.
+  // Long-press the dock, then drag the selection across items. The dock stays
+  // anchored; the active page and glass indicator follow the item under the finger.
   (() => {
     const nav = document.querySelector(".bottom-nav");
     if (!nav) return;
-    let holdTimer = 0, activePointer = null, startX = 0, baseX = 0, dragging = false, moved = false;
-    let dragViews = [], dragStartIndex = 0, lastPreviewIndex = -1;
-    const limit = () => Math.min(34, Math.max(16, (window.innerWidth - nav.getBoundingClientRect().width) / 2 + 22));
+    let holdTimer = 0, activePointer = null, startX = 0, dragging = false;
+    let dragItems = [], lastIndex = -1;
     const clearHold = () => { if (holdTimer) window.clearTimeout(holdTimer); holdTimer = 0; };
+    const selectAt = clientX => {
+      if (!dragItems.length) return;
+      let nearest = 0, distance = Infinity;
+      dragItems.forEach((item, index) => {
+        const rect = item.getBoundingClientRect();
+        const center = rect.left + rect.width / 2;
+        const delta = Math.abs(clientX - center);
+        if (delta < distance) { distance = delta; nearest = index; }
+      });
+      if (nearest !== lastIndex) {
+        lastIndex = nearest;
+        switchView(dragItems[nearest].dataset.view);
+      }
+    };
     nav.addEventListener("pointerdown", event => {
       if (event.pointerType === "mouse" && event.button !== 0) return;
-      clearHold(); activePointer = event.pointerId; startX = event.clientX; moved = false; dragging = false;
+      clearHold();
+      activePointer = event.pointerId;
+      startX = event.clientX;
+      dragging = false;
       holdTimer = window.setTimeout(() => {
-        dragging = true; nav.classList.add("nav-drag-test");
-        dragViews = [...nav.querySelectorAll(".nav-item:not(.hidden)")].map(button => button.dataset.view);
-        dragStartIndex = Math.max(0, dragViews.indexOf(nav.querySelector(".nav-item.active:not(.hidden)")?.dataset.view));
-        lastPreviewIndex = dragStartIndex;
+        dragging = true;
+        nav.classList.add("nav-drag-test");
+        dragItems = [...nav.querySelectorAll(".nav-item:not(.hidden)")];
+        lastIndex = dragItems.findIndex(item => item.classList.contains("active"));
         try { nav.setPointerCapture(activePointer); } catch {}
+        selectAt(startX);
       }, 480);
     });
     nav.addEventListener("pointermove", event => {
       if (event.pointerId !== activePointer) return;
       if (!dragging && Math.abs(event.clientX - startX) > 9) clearHold();
       if (!dragging) return;
-      moved = true;
-      const dx = event.clientX - startX;
-      nav.style.setProperty("--nav-test-x", Math.max(-limit(), Math.min(limit(), baseX + dx * .28)) + "px");
-      // Each horizontal drag step previews the corresponding page, so the whole
-      // interface follows the finger instead of merely moving the dock.
-      const itemWidth = Math.max(42, nav.getBoundingClientRect().width / Math.max(1, dragViews.length));
-      const steps = Math.trunc(Math.abs(dx) / (itemWidth * .72));
-      const direction = dx < 0 ? 1 : -1;
-      const nextIndex = Math.max(0, Math.min(dragViews.length - 1, dragStartIndex + direction * steps));
-      if (dragViews[nextIndex] && nextIndex !== lastPreviewIndex) {
-        lastPreviewIndex = nextIndex;
-        switchView(dragViews[nextIndex]);
-      }
+      selectAt(event.clientX);
       event.preventDefault();
     });
     const finish = event => {
       if (event.pointerId !== activePointer) return;
       clearHold();
       if (dragging) {
-        baseX = 0;
         nav.classList.remove("nav-drag-test");
         updateNavIndicator();
-        nav.style.setProperty("--nav-test-x", "0px");
         nav.dataset.dragged = "true";
-        window.setTimeout(() => { delete nav.dataset.dragged; }, 120);
+        window.setTimeout(() => { delete nav.dataset.dragged; }, 180);
       }
-      activePointer = null; dragging = false;
+      activePointer = null;
+      dragging = false;
+      dragItems = [];
     };
     nav.addEventListener("pointerup", finish);
     nav.addEventListener("pointercancel", finish);
     nav.addEventListener("lostpointercapture", finish);
     nav.addEventListener("click", event => {
-      if (nav.dataset.dragged === "true") { event.preventDefault(); event.stopPropagation(); delete nav.dataset.dragged; }
+      if (nav.dataset.dragged === "true") {
+        event.preventDefault();
+        event.stopPropagation();
+        delete nav.dataset.dragged;
+      }
     }, true);
-    window.addEventListener("resize", () => {
-      baseX = Math.max(-limit(), Math.min(limit(), baseX));
-      nav.style.setProperty("--nav-test-x", baseX + "px");
-    }, { passive: true });
   })();
 
   window.addEventListener("resize", updateNavIndicator, { passive: true });
