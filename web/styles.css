@@ -1750,3 +1750,44 @@ html,body{
   from{opacity:.92;transform:translate3d(0,2px,0)}
   to{opacity:1;transform:translate3d(0,0,0)}
 }
+
+
+/* Background integrity hotfix: prevent the seasonal WebP scenery from tiling
+   into the repeated mosaic visible in Android WebView screenshots. */
+#seasonal-landscape {
+  background-repeat: no-repeat !important;
+  background-position: center center !important;
+  background-size: cover !important;
+  image-rendering: auto;
+  filter: none !important;
+  transform: translateZ(0);
+}
+#seasonal-landscape::before,
+#seasonal-landscape::after {
+  filter: none !important;
+  opacity: .42 !important;
+  pointer-events: none;
+}
+body[data-season="summer"] #seasonal-landscape::before,
+body[data-season="summer"] #seasonal-landscape::after {
+  opacity: .30 !important;
+}
+#app-screen, .app-screen, #view-root {
+  background-color: transparent !important;
+}
+#messages-view .panel,
+#messages-view .entry-card {
+  background: rgba(255, 251, 253, .94) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(1.08);
+  backdrop-filter: blur(10px) saturate(1.08);
+  border-color: rgba(255, 255, 255, .88);
+  box-shadow: 0 10px 30px rgba(102, 66, 82, .10), inset 0 1px 0 rgba(255,255,255,.95);
+}
+#square-view .empty-state {
+  background: rgba(255, 251, 253, .94);
+}
+@media (max-width: 600px) {
+  #seasonal-landscape { background-position: center 42% !important; }
+  #seasonal-landscape::before { opacity: .24 !important; }
+  #seasonal-landscape::after { opacity: .18 !important; }
+}
