@@ -846,3 +846,19 @@ test("navigation uses elastic jelly-glass movement while respecting reduced moti
   assert.ok(jelly.includes("inset 0 1.5px 0 rgba(255,255,255,.96)"));
   assert.ok(jelly.includes("border-radius: 999px;"));
 });
+
+
+test("public Square diary photos open an accessible full-screen viewer with keyboard and gallery navigation", () => {
+  assert.ok(app.includes("function openPhotoViewer(urls, startIndex, trigger)"));
+  assert.ok(app.includes('overlay.setAttribute("role", "dialog")'));
+  assert.ok(app.includes('overlay.setAttribute("aria-modal", "true")'));
+  assert.ok(app.includes('event.key === "Escape"'));
+  assert.ok(app.includes('event.key === "ArrowRight"'));
+  assert.ok(app.includes('event.key === "ArrowLeft"'));
+  assert.ok(app.includes('img.addEventListener("click"'));
+  assert.ok(app.includes('img.addEventListener("keydown"'));
+  assert.ok(app.includes('openPhotoViewer(urls, images.indexOf(img), img)'));
+  assert.ok(css.includes(".photo-lightbox{"));
+  assert.ok(css.includes("env(safe-area-inset-top,0px)"));
+  assert.ok(css.includes(".photo-lightbox-counter"));
+});
