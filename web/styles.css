@@ -1645,3 +1645,15 @@ body[data-season="winter"] #seasonal-landscape{
  #messages-view:not(.hidden) #message-content{padding:13px}
  #messages-view:not(.hidden) .friend-tools{grid-template-columns:1fr}
 }
+
+
+/* Direct-manipulation dock tracking: compositor-only updates on display frames. */
+.bottom-nav.nav-drag-test .nav-indicator{
+  transition:none!important;
+  animation:none!important;
+  will-change:transform;
+}
+.bottom-nav.nav-drag-test .nav-item,
+.bottom-nav.nav-drag-test .nav-item *{
+  transition:color 90ms linear,opacity 90ms linear!important;
+}
