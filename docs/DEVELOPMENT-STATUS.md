@@ -146,3 +146,10 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 
 
 - Diary photo viewing: photos in public Square cards and diary cards open an accessible full-screen lightbox on tap/click; multi-photo entries support previous/next controls and keyboard arrows, Escape closes, and the viewer respects device safe areas.
+
+
+## Photographic scenery refinement (2026-12-11)
+
+- Replaced the CSS-drawn torii/sun/landscape shapes and heavy blur layers with a real photograph of the Itsukushima Shrine torii at sunset (Miyajima, Japan). The photograph is by Jakub Hałun and licensed CC BY 4.0; attribution and license are retained here: https://commons.wikimedia.org/wiki/File:Itsukushima-jinja_torii_at_sunset,_Miyajima,_Japan,_20240816_1839_4180.jpg
+- Kept the remaining page scenery deliberately quiet, using restrained natural color fields rather than pretending to be photographs or adding more synthetic Japanese motifs.
+- Removed decorative pseudo-elements and masks from the scene strips to reduce the artificial/AI-generated appearance. Physical-device visual checks and network availability of the remote photo remain outstanding.
