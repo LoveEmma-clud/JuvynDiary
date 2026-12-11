@@ -1731,3 +1731,22 @@ html,body{
 #seasonal-landscape{opacity:.82}
 #seasonal-landscape::before{opacity:.48}
 #seasonal-landscape::after{opacity:.32}
+
+
+/* RAF writes the dock indicator every display frame while dragging.
+   CSS transitions here would restart on every write and create visible lag. */
+.bottom-nav.nav-drag-test .nav-indicator{
+  transition:none!important;
+  animation:none!important;
+  will-change:transform,width;
+}
+.bottom-nav.nav-drag-test{
+  transition:none!important;
+  will-change:transform;
+}
+.view{animation: none;}
+.view.view-enter{animation:view-enter 160ms cubic-bezier(.2,.8,.2,1) both}
+@keyframes view-enter{
+  from{opacity:.92;transform:translate3d(0,2px,0)}
+  to{opacity:1;transform:translate3d(0,0,0)}
+}
