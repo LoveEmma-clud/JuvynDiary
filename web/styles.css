@@ -1667,10 +1667,10 @@ body[data-season="winter"] #seasonal-landscape{
 #seasonal-landscape{background-position:center;background-size:cover;background-repeat:no-repeat}
 #seasonal-landscape::before{background:linear-gradient(180deg,rgba(255,249,248,.22),rgba(255,249,248,.08) 52%,rgba(255,249,248,.28));filter:none;opacity:1}
 #seasonal-landscape::after{background:linear-gradient(180deg,rgba(255,250,248,.12),rgba(255,250,248,.06) 48%,rgba(238,242,235,.24))}
-body[data-season="spring"] #seasonal-landscape{background-image:linear-gradient(180deg,rgba(255,244,248,.22),rgba(255,248,246,.18)),url("assets/seasonal/spring.webp")}
-body[data-season="summer"] #seasonal-landscape{background-image:linear-gradient(180deg,rgba(238,249,242,.18),rgba(242,248,236,.20)),url("assets/seasonal/summer.webp")}
-body[data-season="autumn"] #seasonal-landscape{background-image:linear-gradient(180deg,rgba(255,245,230,.20),rgba(250,239,224,.22)),url("assets/seasonal/autumn.webp")}
-body[data-season="winter"] #seasonal-landscape{background-image:linear-gradient(180deg,rgba(243,248,253,.24),rgba(240,246,250,.22)),url("assets/seasonal/winter.webp")}
+body[data-season="spring"] #seasonal-landscape{background-image:linear-gradient(180deg,rgba(255,244,248,.22),rgba(255,248,246,.18)),url("assets/seasonal/spring.svg")}
+body[data-season="summer"] #seasonal-landscape{background-image:linear-gradient(180deg,rgba(238,249,242,.18),rgba(242,248,236,.20)),url("assets/seasonal/summer.svg")}
+body[data-season="autumn"] #seasonal-landscape{background-image:linear-gradient(180deg,rgba(255,245,230,.20),rgba(250,239,224,.22)),url("assets/seasonal/autumn.svg")}
+body[data-season="winter"] #seasonal-landscape{background-image:linear-gradient(180deg,rgba(243,248,253,.24),rgba(240,246,250,.22)),url("assets/seasonal/winter.svg")}
 
 
 /* Device viewport and narrow-screen containment: prevent Android WebView text
@@ -1790,4 +1790,15 @@ body[data-season="summer"] #seasonal-landscape::after {
   #seasonal-landscape { background-position: center 42% !important; }
   #seasonal-landscape::before { opacity: .24 !important; }
   #seasonal-landscape::after { opacity: .18 !important; }
+}
+
+/* Vector seasonal artwork is crisp at every device density; keep one full-bleed scene. */
+#seasonal-landscape{
+  background-repeat:no-repeat!important;
+  background-size:cover!important;
+  background-position:center center!important;
+  image-rendering:auto;
+}
+@media(max-width:600px){
+  #seasonal-landscape{background-position:center 46%!important}
 }
