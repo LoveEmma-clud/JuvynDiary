@@ -1557,7 +1557,7 @@ body[data-season="winter"] #seasonal-landscape{
 }
 
 /* Ensure the seasonal particles are positioned in the viewport and remain visible. */
-#seasonal-particles{position:fixed;inset:0;z-index:3;overflow:hidden;pointer-events:none;contain:strict}
+#seasonal-particles{position:fixed;inset:0;z-index:1!important;overflow:hidden;pointer-events:none;contain:layout paint}
 #seasonal-particles .season-particle{position:absolute;left:var(--x);top:-12vh;transform:translate3d(0,-10vh,0);will-change:transform;pointer-events:none}
 .bottom-nav.nav-drag-test,.bottom-nav.nav-drag-test .nav-item,.bottom-nav.nav-drag-test .nav-item::before,.bottom-nav.nav-drag-test .nav-item span{transition:none!important}
 .bottom-nav.nav-drag-test{touch-action:pan-y}
@@ -1576,7 +1576,7 @@ body[data-season="winter"] #seasonal-landscape{
 #seasonal-particles{
   position:fixed!important;
   inset:0!important;
-  z-index:4!important;
+  z-index:1!important;
   display:block!important;
   overflow:hidden;
   pointer-events:none!important;
@@ -1595,3 +1595,13 @@ body[data-season="winter"] #seasonal-landscape{
 @media(prefers-reduced-motion:reduce){
   #seasonal-particles .season-particle{animation:none!important}
 }
+
+/* Keep seasonal motion behind the usable interface, never over the content. */
+#seasonal-landscape{z-index:0!important}
+#seasonal-particles{z-index:1!important}
+#app-screen{position:relative;z-index:2!important}
+#app-screen .app-header,#app-screen .bottom-nav{z-index:5}
+#app-screen #view-root{position:relative;z-index:2}
+.compact-empty{padding:13px 12px;margin:6px 0;font-size:12px}
+#message-content{display:block;position:relative;z-index:2}
+#messages-view .friend-tools button:disabled{opacity:.48;cursor:not-allowed}
