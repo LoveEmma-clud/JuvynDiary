@@ -744,7 +744,9 @@ test("bottom dock slides its indicator using measured tab geometry", () => {
   assert.match(css, /\.nav-indicator[\s\S]*?transition:transform \.46s cubic-bezier/);
   assert.ok(app.includes("function updateNavIndicator()"));
   assert.ok(app.includes('activeItem.getBoundingClientRect()'));
-  assert.ok(app.includes('indicator.style.transform = `translate3d(${x}px, 0, 0)`'));
+  assert.ok(app.includes('const targetTransform = `translate3d(${x}px, 0, 0)`'));
+  assert.ok(app.includes("indicator.animate(["));
+  assert.ok(app.includes("scaleX(1.17)"));
   assert.ok(app.includes("updateNavIndicator();"));
   assert.ok(app.includes('window.addEventListener("resize", updateNavIndicator'));
   assert.doesNotMatch(css, /--nav-active-offset|--nav-active-gap/);
