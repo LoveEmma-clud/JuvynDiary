@@ -468,6 +468,7 @@ import { createClient } from "@supabase/supabase-js";
         if (dragFrame) { cancelAnimationFrame(dragFrame); dragFrame = 0; paintDragFrame(); }
         const selected = dragItems[lastIndex]?.dataset.view;
         nav.classList.remove("nav-drag-test");
+        nav.style.setProperty("--nav-test-x", "0px");
         updateNavIndicator();
         if (selected) refreshViewData(selected);
         window.setTimeout(() => { delete nav.dataset.dragged; }, 220);
