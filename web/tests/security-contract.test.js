@@ -607,9 +607,7 @@ test("sakura theme uses subtle falling petals and respects reduced-motion prefer
   assert.ok(css.includes("body::before,"));
   assert.ok(css.includes("body::after {"));
   assert.ok(css.includes("@keyframes sakura-petal-drift"));
-  const reducedMotion = css.slice(css.lastIndexOf("@media (prefers-reduced-motion: reduce)"));
-  assert.ok(reducedMotion.includes("display: none;"));
-  assert.ok(reducedMotion.includes("animation: none;"));
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?display: none;[\s\S]*?animation: none;/);
   assert.ok(css.includes("--paper: #fff7fa;"));
 });
 
