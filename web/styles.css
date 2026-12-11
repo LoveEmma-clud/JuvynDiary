@@ -1367,7 +1367,7 @@ body[data-season="winter"] #seasonal-landscape {
 body[data-season="winter"] #seasonal-landscape::before {
   background:radial-gradient(ellipse at 7% 78%,rgba(103,129,146,.38) 0 17%,transparent 39%),radial-gradient(ellipse at 92% 77%,rgba(112,139,154,.4) 0 19%,transparent 40%),linear-gradient(168deg,transparent 0 57%,rgba(150,174,188,.35) 57.2% 73%,transparent 73.2%);
 }
-#seasonal-particles { position:fixed; inset:0; z-index:2; pointer-events:none; overflow:hidden; }
+#seasonal-particles { position:fixed; inset:0; z-index:1; pointer-events:none; overflow:hidden; }
 .season-particle {
   position:absolute; top:-9vh; left:var(--x); font-size:var(--size);
   line-height:1; color:var(--tone); opacity:var(--alpha);
@@ -1382,6 +1382,7 @@ body[data-season="winter"] #seasonal-landscape::before {
   80%{transform:translate3d(var(--drift-c),91vh,0) rotate(390deg)}
   100%{transform:translate3d(var(--drift-d),116vh,0) rotate(540deg)}
 }
+#app-screen { position:relative; z-index:2; background:transparent; }
 #view-root { position:relative; z-index:1; }
 .app-header { position:sticky; z-index:5; }
 .bottom-nav { z-index:10; }
