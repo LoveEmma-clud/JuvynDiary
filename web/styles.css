@@ -1234,3 +1234,8 @@ body::after {
 @media(prefers-reduced-motion:reduce) {
   .nav-item,.nav-item span,.nav-item small { transition: none; }
 }
+
+
+@media (prefers-reduced-motion: reduce) {
+  body::before, body::after { display: none; animation: none; }
+}
