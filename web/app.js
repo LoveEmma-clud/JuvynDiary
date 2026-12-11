@@ -326,6 +326,7 @@ import { createClient } from "@supabase/supabase-js";
     if (!guest) loadMyDiaries();
   }
 
+  let navIndicatorAnimation = null;
   function updateNavIndicator() {
     const nav = document.querySelector(".bottom-nav");
     const indicator = nav?.querySelector(".nav-indicator");
@@ -335,8 +336,30 @@ import { createClient } from "@supabase/supabase-js";
     const itemRect = activeItem.getBoundingClientRect();
     if (!navRect.width || !itemRect.width) return;
     const x = itemRect.left - navRect.left;
+    const previousX = Number(indicator.dataset.x || x);
+    const hasPreviousPosition = indicator.dataset.positioned === "true";
+    const targetTransform = `translate3d(${x}px, 0, 0)`;
     indicator.style.width = `${itemRect.width}px`;
-    indicator.style.transform = `translate3d(${x}px, 0, 0)`;
+    indicator.style.transform = targetTransform;
+    indicator.dataset.x = String(x);
+    indicator.dataset.positioned = "true";
+    if (navIndicatorAnimation) {
+      navIndicatorAnimation.cancel();
+      navIndicatorAnimation = null;
+    }
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (!hasPreviousPosition || reduceMotion || typeof indicator.animate !== "function") return;
+    indicator.style.transformOrigin = x >= previousX ? "left center" : "right center";
+    navIndicatorAnimation = indicator.animate([
+      { transform: `translate3d(${previousX}px, 0, 0) scaleX(1)`, offset: 0 },
+      { transform: `translate3d(${x}px, 0, 0) scaleX(1.17)`, offset: .68 },
+      { transform: `translate3d(${x}px, 0, 0) scaleX(.94)`, offset: .86 },
+      { transform: `${targetTransform} scaleX(1)`, offset: 1 }
+    ], { duration: 620, easing: "cubic-bezier(.2,.9,.25,1)", fill: "none" });
+    navIndicatorAnimation.onfinish = () => {
+      navIndicatorAnimation?.cancel();
+      navIndicatorAnimation = null;
+    };
   }
 
   window.addEventListener("resize", updateNavIndicator, { passive: true });
