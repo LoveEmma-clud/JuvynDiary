@@ -856,18 +856,24 @@ test("season changes morph the existing floating petals into seasonal particles 
   assert.ok(css.includes("@media (prefers-reduced-motion: reduce)"));
 });
 
-test("Japanese scenery uses a real torii sunset photograph without synthetic decorative shapes", () => {
-  const photoStart = css.lastIndexOf("/* Photographic Japanese scenery");
-  assert.notEqual(photoStart, -1);
-  const scenery = css.slice(photoStart);
-  assert.ok(scenery.includes("upload.wikimedia.org"));
-  assert.ok(scenery.includes("Itsukushima-jinja_torii_at_sunset"));
-  assert.ok(scenery.includes("background: linear-gradient(110deg, #e7ece6"));
-  assert.ok(scenery.includes("content: none !important"));
-  assert.ok(scenery.includes("mask-image: none"));
-  for (const scene of ["scene-sakura", "scene-garden", "scene-fuji", "scene-kyoto", "scene-machiya"]) {
-    assert.ok(scenery.includes("." + scene), "missing restrained page treatment for " + scene);
-  }
+test("seasonal scenery stays offline-safe and uses no external image host", () => {
+  const sceneryStart = css.lastIndexOf("/* Offline-safe seasonal scene base");
+  assert.notEqual(sceneryStart, -1);
+  const scenery = css.slice(sceneryStart);
+  assert.ok(scenery.includes("#seasonal-landscape"));
+  assert.ok(scenery.includes('body[data-season="summer"] #seasonal-landscape'));
+  assert.ok(scenery.includes('body[data-season="autumn"] #seasonal-landscape'));
+  assert.ok(scenery.includes('body[data-season="winter"] #seasonal-landscape'));
+  assert.ok(!scenery.includes("https://"));
+  assert.ok(!scenery.includes("url(http"));
+});
+
+test("long-press navigation drag test is available and returns the dock to center", () => {
+  assert.ok(app.includes("pointerdown"));
+  assert.ok(app.includes("pointermove"));
+  assert.ok(app.includes("nav-drag-test"));
+  assert.ok(app.includes("window.setTimeout"));
+  assert.ok(app.includes('nav.style.setProperty("--nav-test-x", "0px")'));
 });
 
 test("navigation uses elastic jelly-glass movement while respecting reduced motion", () => {
