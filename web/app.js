@@ -238,6 +238,7 @@ import { createClient } from "@supabase/supabase-js";
     document.body.style.setProperty("--particle-before-shadows", density.before);
     document.body.style.setProperty("--particle-after-shadows", density.after);
     document.body.style.setProperty("--particle-opacity", density.opacity);
+    applySeasonalParticleDensity();
     if ($("#settings-language")) $("#settings-language").value = userSettings.language;
     applyLocale();
     document.body.style.setProperty("--petal-before-steps", String(8 * Number(userSettings.frameRate)));
@@ -406,6 +407,16 @@ import { createClient } from "@supabase/supabase-js";
     document.body.append(landscape, particles);
     seasonalParticlesReady = true;
   }
+  function applySeasonalParticleDensity() {
+    const counts = { none: 0, few: 8, moderate: 18, many: 34 };
+    const density = counts[userSettings.particleDensity] ?? counts.moderate;
+    document.body.dataset.particleDensity = userSettings.particleDensity || "moderate";
+    document.querySelectorAll("#seasonal-particles .season-particle").forEach((particle, index) => {
+      particle.hidden = index >= density;
+      particle.setAttribute("aria-hidden", "true");
+    });
+  }
+
   function paintSeasonalParticles(season) {
     const glyphs = { spring:"✿", summer:"❧", autumn:"🍁", winter:"❄" };
     document.querySelectorAll(".season-particle").forEach((particle, index) => {
@@ -420,6 +431,7 @@ import { createClient } from "@supabase/supabase-js";
     const season = seasons[viewName] || document.body.dataset.season || "spring";
     document.body.dataset.season = season;
     ensureSeasonalParticles();
+    applySeasonalParticleDensity();
     paintSeasonalParticles(season);
   }
 
@@ -1221,7 +1233,7 @@ import { createClient } from "@supabase/supabase-js";
     show("#settings-main-content", true);
     $("#view-root").focus({ preventScroll: true });
   });
-  ["#settings-font-size", "#settings-default-visibility", "#settings-reduce-motion", "#settings-frame-rate", "#settings-language"].forEach(selector => {
+  ["#settings-font-size", "#settings-default-visibility", "#settings-reduce-motion", "#settings-frame-rate", "#settings-particle-density", "#settings-language"].forEach(selector => {
     const control = $(selector);
     if (!control) return;
     control.addEventListener("change", saveUserSettings);
