@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "vite build",
+    "build": "vite build && mkdir -p dist/assets/seasonal && cp assets/seasonal/*.webp dist/assets/seasonal/ && cp sw.js dist/sw.js",
     "preview": "vite preview --host 0.0.0.0",
     "test": "node --test",
     "check:dist": "node tests/check-dist-secrets.js"
