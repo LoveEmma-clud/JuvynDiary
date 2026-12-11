@@ -143,3 +143,6 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - Refined the bottom navigation into a brighter, rounded jelly-glass capsule with layered highlights, deeper optical shadow, and a moving selection pill that stretches and rebounds during travel.
 - The selection animation checks `prefers-reduced-motion`; static layout remains available when reduced motion is enabled or the Web Animations API is unavailable.
 - Added regression checks for scenery blending and elastic navigation behavior. Actual visual quality, animation smoothness, and safe-area layout still need Android and iPhone device/browser testing.
+
+
+- Diary photo viewing: photos in public Square cards and diary cards open an accessible full-screen lightbox on tap/click; multi-photo entries support previous/next controls and keyboard arrows, Escape closes, and the viewer respects device safe areas.
