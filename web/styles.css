@@ -1804,12 +1804,9 @@ body[data-season="summer"] #seasonal-landscape::after {
 }
 
 
-/* No-scenery test build: restore the clean original page canvas. */
-#seasonal-landscape,
-#seasonal-landscape::before,
-#seasonal-landscape::after{
-  display:none!important;
-  background:none!important;
+/* Seasonal scenery is enabled in the app and bundled locally for PWA + Android. */
+#seasonal-landscape{
+  display:block!important;
   filter:none!important;
 }
 
