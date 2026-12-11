@@ -238,6 +238,7 @@ import { createClient } from "@supabase/supabase-js";
     document.body.style.setProperty("--particle-before-shadows", density.before);
     document.body.style.setProperty("--particle-after-shadows", density.after);
     document.body.style.setProperty("--particle-opacity", density.opacity);
+    ensureSeasonalParticles();
     applySeasonalParticleDensity();
     if ($("#settings-language")) $("#settings-language").value = userSettings.language;
     applyLocale();
@@ -412,7 +413,9 @@ import { createClient } from "@supabase/supabase-js";
     const density = counts[userSettings.particleDensity] ?? counts.moderate;
     document.body.dataset.particleDensity = userSettings.particleDensity || "moderate";
     document.querySelectorAll("#seasonal-particles .season-particle").forEach((particle, index) => {
-      particle.hidden = index >= density;
+      const visible = index < density;
+      particle.hidden = !visible;
+      particle.style.display = visible ? "block" : "none";
       particle.setAttribute("aria-hidden", "true");
     });
   }
