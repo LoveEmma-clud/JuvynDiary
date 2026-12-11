@@ -173,6 +173,11 @@ test("login failure auditing sends only the email identifier and never the passw
   assert.match(schema, /revoke all on function public\.record_login_failure\(text\) from public, anon, authenticated/);
 });
 
+test("primary navigation exposes exactly one active page to assistive technology", () => {
+  assert.match(html, /<button class="nav-item active" data-view="square"[^>]*aria-current="page"/);
+  assert.match(app, /const selected = button\.dataset\.view === name;[\s\S]*?if \(selected\) button\.setAttribute\("aria-current", "page"\);[\s\S]*?else button\.removeAttribute\("aria-current"\)/);
+});
+
 test("guest mode hides all restricted navigation and guards data mutations", () => {
   assert.match(app, /const restricted = \["messages", "write", "feedback", "me"\]/);
   assert.match(app, /if \(isGuest && name !== "square"\) return/);
