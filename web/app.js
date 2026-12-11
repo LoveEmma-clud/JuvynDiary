@@ -421,10 +421,12 @@ import { createClient } from "@supabase/supabase-js";
   }
 
   function paintSeasonalParticles(season) {
-    const glyphs = { spring:"✿", summer:"❧", autumn:"🍁", winter:"❄" };
-    document.querySelectorAll(".season-particle").forEach((particle, index) => {
-      particle.textContent = glyphs[season] || glyphs.spring;
-      particle.style.color = "";
+    const activeSeason = ["spring", "summer", "autumn", "winter"].includes(season) ? season : "spring";
+    document.querySelectorAll("#seasonal-particles .season-particle").forEach((particle, index) => {
+      particle.textContent = "";
+      particle.dataset.season = activeSeason;
+      particle.style.setProperty("--turn", ((index * 47) % 360) + "deg");
+      particle.style.setProperty("--sway", (8 + (index % 7) * 2) + "px");
       particle.style.animationPlayState = "running";
     });
   }
