@@ -183,3 +183,17 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - The current execution path can create Git blobs only from text or caller-supplied base64 strings; it has no direct binary-file upload bridge from the working container. Do not treat this as completed integration. Resume by transferring the four WebP files through an authorized binary-capable upload path, then wire them through Vite CSS asset URLs and verify the PWA and Android packaged assets.
 - Existing view-to-season mapping remains square=spring, messages=summer, write=autumn, feedback=winter. The current seasonal landscape remains CSS-generated until the image assets are actually committed.
 - Updated the service-worker cache namespace and corrected its fallback static-asset matcher to recognize WebP files, in preparation for offline image caching. Runtime image requests already use the normal same-origin static cache path.
+
+
+## Development continuation (2026-12-11, late evening JST)
+
+- Code commit: `e2736c95746a6b0ff59bb0250191110d18338c25`.
+- Added regression assertions for the requested page-to-season mapping (square=spring, messages=summer, write=autumn, feedback=winter), supported particle density values, and local settings persistence.
+- The three workflows on this exact commit all completed successfully:
+  - PWA: [#48801158349](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/48801158349)
+  - Standard Android APK: [#48801158281](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/48801158281)
+  - Android developer-test APK: [#48801158406](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/48801158406)
+- The developer-test APK artifact is #16529949811 (2,362,522 bytes; SHA-256 `a665f1e071fd4f00ed038d4cc27bff5bc95380ce059281aef521a1da964df715`). It contains the current code and tests, but does not contain the four seasonal photo assets.
+- Recreated optimized seasonal WebP working files from the owner's original four-season composite in the working container. They remain uncommitted because the available GitHub connector accepts text/base64 payloads but does not expose a direct binary path-upload operation; no seasonal image is referenced by the app yet.
+- Strengthened all three enabled JuvynDiary automations to require substantive code/resource work each run and prohibit documentation-only completion when safe implementation work remains. Ordinary chat messages remain additive, not pause instructions. These are scheduled runs, not an always-on 24-hour worker.
+- No production database, secrets, deployments, purchases, or device-level frame-rate tests were performed.
