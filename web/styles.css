@@ -1010,3 +1010,227 @@ body::after {
 .my-diaries-view .section-heading { margin-bottom: 12px; }
 .my-diaries-intro { margin: 0 2px 14px; line-height: 1.65; }
 .my-diaries-view .entry-list { display: grid; gap: 12px; }
+
+
+/* Natural Japanese atmosphere: landscape dissolves into the page instead of sitting in a hard-edged banner. */
+.japan-scene {
+  height: 88px;
+  margin: 4px -2px 12px;
+  width: calc(100% + 4px);
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background-color: transparent;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 13%, #000 69%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 13%, #000 69%, transparent 100%);
+}
+.japan-scene .scene-sun {
+  top: 11px;
+  right: 17%;
+  width: 28px;
+  height: 28px;
+  opacity: .58;
+  filter: blur(.3px);
+  box-shadow: 0 0 34px 12px rgba(255,244,224,.34);
+}
+.japan-scene .scene-hill {
+  bottom: -46px;
+  height: 94px;
+  opacity: .48;
+  filter: blur(1.5px);
+}
+.japan-scene .scene-caption {
+  left: 13px;
+  bottom: 13px;
+  opacity: .52;
+  font-size: 9px;
+  letter-spacing: .15em;
+}
+.scene-sakura {
+  background:
+    radial-gradient(ellipse at 79% 24%, rgba(255,239,225,.76), transparent 18%),
+    linear-gradient(180deg, rgba(249,232,239,.06), rgba(232,215,220,.48) 74%, rgba(255,245,248,0));
+}
+.scene-sakura .scene-hill {
+  left: -8%; right: -8%;
+  bottom: -58px;
+  height: 106px;
+  border-radius: 48% 52% 0 0;
+  background: linear-gradient(170deg, rgba(187,177,167,.24), rgba(148,153,139,.54));
+  transform: rotate(-2deg);
+}
+.scene-sakura::before {
+  width: 220px; height: 125px; right: -42px; top: -63px;
+  border: 3px solid rgba(105,82,77,.22);
+  border-left-color: transparent; border-bottom-color: transparent;
+  border-radius: 50%; transform: rotate(-26deg);
+  filter: blur(.4px);
+}
+.scene-sakura::after {
+  right: 2px; top: 0; width: 150px; height: 72px;
+  background:
+    radial-gradient(ellipse at 18% 62%, rgba(226,157,181,.48) 0 5px, transparent 6px),
+    radial-gradient(ellipse at 34% 32%, rgba(248,215,225,.78) 0 7px, transparent 8px),
+    radial-gradient(ellipse at 55% 56%, rgba(228,165,187,.54) 0 6px, transparent 7px),
+    radial-gradient(ellipse at 76% 23%, rgba(247,218,227,.7) 0 6px, transparent 7px);
+  filter: blur(1px);
+}
+.scene-garden {
+  background:
+    radial-gradient(ellipse at 74% 20%, rgba(255,249,226,.55), transparent 16%),
+    linear-gradient(180deg, rgba(229,237,231,.08), rgba(188,207,190,.35) 75%, transparent);
+}
+.scene-garden .scene-hill {
+  bottom: -59px; height: 100px; left: -10%; right: -10%;
+  background: linear-gradient(165deg, rgba(127,159,137,.34), rgba(93,126,108,.48));
+  filter: blur(3px);
+}
+.scene-garden::before {
+  left: 4%; bottom: 10px; width: 58%; height: 50px;
+  border-radius: 50% 50% 0 0;
+  background: radial-gradient(ellipse at 18% 100%, rgba(77,118,94,.36), transparent 54%),
+              radial-gradient(ellipse at 70% 100%, rgba(106,144,115,.3), transparent 58%);
+  filter: blur(5px);
+}
+.scene-garden::after {
+  left: auto; right: 13%; bottom: 10px; width: 62px; height: 40px;
+  border: 1px solid rgba(119,139,117,.3);
+  border-bottom: 0; border-radius: 40px 40px 0 0;
+  background: linear-gradient(180deg, rgba(246,236,211,.18), transparent);
+  box-shadow: 0 -8px 18px rgba(255,247,224,.12);
+}
+.scene-fuji {
+  background:
+    radial-gradient(ellipse at 73% 22%, rgba(250,210,183,.48), transparent 17%),
+    linear-gradient(180deg, rgba(249,235,225,.04), rgba(215,227,228,.48) 80%, transparent);
+}
+.scene-fuji .scene-hill {
+  left: 25%; right: 13%; bottom: -64px; height: 126px;
+  border-radius: 0; clip-path: polygon(50% 0,100% 100%,0 100%);
+  background: linear-gradient(145deg, rgba(135,155,165,.58), rgba(100,126,139,.4));
+  filter: blur(1px);
+}
+.scene-fuji::before {
+  left: 25%; right: 13%; bottom: 10px; height: 52px;
+  clip-path: polygon(50% 0,64% 29%,56% 22%,50% 39%,42% 25%,35% 34%);
+  background: rgba(255,249,239,.86);
+  filter: blur(1px);
+}
+.scene-fuji::after {
+  left: 0; right: 0; bottom: 0; height: 30px;
+  background: linear-gradient(90deg, transparent, rgba(171,191,180,.22), rgba(207,183,177,.2), transparent);
+  filter: blur(5px);
+}
+.scene-kyoto {
+  background:
+    radial-gradient(ellipse at 81% 28%, rgba(247,219,188,.46), transparent 15%),
+    linear-gradient(180deg, rgba(244,233,224,.05), rgba(204,183,167,.4) 76%, transparent);
+}
+.scene-kyoto .scene-hill {
+  bottom: -63px; height: 94px;
+  background: linear-gradient(165deg, rgba(171,145,130,.28), rgba(126,104,94,.4));
+  filter: blur(3px);
+}
+.scene-kyoto::before {
+  right: 10%; bottom: 7px; width: 74px; height: 53px;
+  border: 3px solid rgba(111,75,65,.28); border-bottom: 0;
+  border-radius: 38px 38px 0 0;
+  background: linear-gradient(180deg, rgba(255,243,223,.12), transparent);
+  filter: blur(.4px);
+}
+.scene-kyoto::after {
+  right: calc(10% + 30px); bottom: 12px; width: 7px; height: 16px;
+  border-radius: 6px; background: rgba(219,163,116,.6);
+  box-shadow: 0 0 20px 7px rgba(219,163,116,.18);
+  filter: blur(.5px);
+}
+.scene-machiya {
+  background:
+    radial-gradient(ellipse at 76% 20%, rgba(248,219,183,.5), transparent 17%),
+    linear-gradient(180deg, rgba(245,235,223,.03), rgba(208,187,165,.4) 78%, transparent);
+}
+.scene-machiya .scene-hill {
+  bottom: -62px; height: 92px;
+  background: linear-gradient(165deg, rgba(177,151,128,.28), rgba(130,108,91,.38));
+  filter: blur(3px);
+}
+.scene-machiya::before {
+  left: 10%; bottom: 7px; width: 104px; height: 55px;
+  background: linear-gradient(180deg, rgba(104,77,67,.34) 0 7px, rgba(233,215,195,.26) 7px 100%);
+  clip-path: polygon(0 20%,50% 0,100% 20%,94% 30%,94% 100%,6% 100%,6% 30%);
+  filter: blur(.6px);
+}
+.scene-machiya::after {
+  left: 13%; bottom: 12px; width: 32px; height: 24px;
+  background: repeating-linear-gradient(90deg, rgba(124,95,76,.3) 0 2px, transparent 2px 9px), rgba(248,235,214,.32);
+  filter: blur(.4px);
+}
+#messages-view .japan-scene, #me-view .japan-scene { margin-bottom: 10px; }
+#write-view .japan-scene { height: 82px; }
+#feedback-view .japan-scene { height: 82px; }
+@media (max-width: 420px) {
+  .japan-scene { height: 78px; margin-top: 2px; margin-bottom: 10px; }
+  .japan-scene .scene-caption { font-size: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .japan-scene { scroll-behavior: auto; }
+}
+
+/* Jelly-glass navigation: soft optical depth and elastic active-pill travel. */
+.bottom-nav {
+  height: 58px;
+  padding: 3px;
+  gap: 2px;
+  border: 1px solid rgba(255,255,255,.76);
+  border-radius: 999px;
+  background:
+    radial-gradient(ellipse at 18% 0%, rgba(255,255,255,.48), transparent 46%),
+    linear-gradient(145deg, rgba(255,250,253,.76), rgba(239,220,231,.62));
+  -webkit-backdrop-filter: blur(30px) saturate(1.8);
+  backdrop-filter: blur(30px) saturate(1.8);
+  box-shadow:
+    0 12px 30px rgba(88,53,72,.17),
+    0 2px 7px rgba(88,53,72,.08),
+    inset 0 1.5px 0 rgba(255,255,255,.96),
+    inset 0 -2px 4px rgba(184,128,155,.13);
+}
+.bottom-nav::before {
+  border: 1px solid rgba(255,255,255,.42);
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255,255,255,.36), rgba(255,255,255,.04) 58%, rgba(206,151,178,.1));
+}
+.bottom-nav .nav-indicator {
+  top: 3px; bottom: 3px;
+  border: 1px solid rgba(255,255,255,.94);
+  border-radius: 999px;
+  background:
+    radial-gradient(ellipse at 32% 0%, rgba(255,255,255,.98), transparent 68%),
+    linear-gradient(145deg, rgba(255,255,255,.94), rgba(255,235,244,.84));
+  box-shadow:
+    0 3px 10px rgba(144,83,112,.13),
+    inset 0 1.5px 0 rgba(255,255,255,1),
+    inset 0 -1px 2px rgba(210,147,174,.12);
+  transform-origin: center;
+  transition: none;
+}
+.nav-item {
+  min-height: 48px;
+  border-radius: 999px;
+  gap: 1px;
+  color: rgba(105,78,93,.76);
+  transition: color .3s ease, transform .32s cubic-bezier(.2,.9,.25,1.25);
+}
+.nav-item.active, .nav-item.active span, .nav-item.active small { color: #a45176; }
+.nav-item.active span { transform: translateY(-1px) scale(1.1); }
+.nav-item small { font-weight: 550; letter-spacing: .01em; }
+.nav-item:active { transform: scale(.92); }
+.nav-write span { color: #bf6d91; }
+@media(max-width:420px) {
+  .bottom-nav { height: 56px; border-radius: 999px; }
+  .bottom-nav .nav-indicator { border-radius: 999px; }
+  .nav-item { min-height: 46px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .nav-item,.nav-item span,.nav-item small { transition: none; }
+}
