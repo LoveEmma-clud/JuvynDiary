@@ -1564,14 +1564,13 @@ body[data-season="winter"] #seasonal-landscape{
 
 /* Final touch-tracking override: the indicator is position-bound, not eased. */
 .bottom-nav.nav-drag-test .nav-indicator{
-  transition:none!important;
+  transition:transform 145ms cubic-bezier(.22,.75,.25,1),width 145ms cubic-bezier(.22,.75,.25,1)!important;
   animation:none!important;
   will-change:transform,width;
 }
 .bottom-nav.nav-drag-test .nav-item,
-.bottom-nav.nav-drag-test .nav-item *,
-.bottom-nav.nav-drag-test .nav-indicator{
-  transition-duration:0s!important;
+.bottom-nav.nav-drag-test .nav-item *{
+  transition:color 120ms ease,opacity 120ms ease!important;
 }
 #seasonal-particles{
   position:fixed!important;
