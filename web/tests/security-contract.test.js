@@ -828,7 +828,10 @@ test("developer preview handles local storage quota failures without losing UI s
 test("particle density setting controls seasonal particles and persists on change", () => {
   assert.ok(app.includes("function applySeasonalParticleDensity()"));
   assert.ok(app.includes('const counts = { none: 0, few: 8, moderate: 18, many: 34 }'));
-  assert.ok(app.includes('particle.hidden = index >= density'));
+  assert.ok(app.includes('const visible = index < density'));
+  assert.ok(app.includes('particle.hidden = !visible'));
+  assert.ok(app.includes('particle.style.display = visible ? "block" : "none"'));
+  assert.ok(app.includes('ensureSeasonalParticles();\n    applySeasonalParticleDensity();'));
   assert.ok(app.includes('applySeasonalParticleDensity();'));
   assert.ok(app.includes('"#settings-particle-density"'));
 });
