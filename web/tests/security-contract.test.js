@@ -821,17 +821,18 @@ test("developer preview handles local storage quota failures without losing UI s
 });
 
 
-test("Japanese page scenery blends into the page with softened edges and restrained layers", () => {
-  const sceneryStart = css.lastIndexOf("/* Natural Japanese atmosphere");
-  assert.notEqual(sceneryStart, -1);
-  const scenery = css.slice(sceneryStart);
-  assert.ok(scenery.includes("-webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 13%, #000 69%, transparent 100%)"));
-  assert.ok(scenery.includes("border: 0;"));
-  assert.ok(scenery.includes("box-shadow: none;"));
+test("Japanese scenery uses a real torii sunset photograph without synthetic decorative shapes", () => {
+  const photoStart = css.lastIndexOf("/* Photographic Japanese scenery");
+  assert.notEqual(photoStart, -1);
+  const scenery = css.slice(photoStart);
+  assert.ok(scenery.includes("upload.wikimedia.org"));
+  assert.ok(scenery.includes("Itsukushima-jinja_torii_at_sunset"));
+  assert.ok(scenery.includes("background: linear-gradient(110deg, #e7ece6"));
+  assert.ok(scenery.includes("content: none !important"));
+  assert.ok(scenery.includes("mask-image: none"));
   for (const scene of ["scene-sakura", "scene-garden", "scene-fuji", "scene-kyoto", "scene-machiya"]) {
-    assert.ok(scenery.includes("." + scene), "missing softened scenery treatment for " + scene);
+    assert.ok(scenery.includes("." + scene), "missing restrained page treatment for " + scene);
   }
-  assert.ok(scenery.includes("filter: blur(3px)"));
 });
 
 test("navigation uses elastic jelly-glass movement while respecting reduced motion", () => {
