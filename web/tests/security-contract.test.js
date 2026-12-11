@@ -693,7 +693,7 @@ test("settings layout wraps safely and Sakura theme uses a clear pink palette wi
 
 
 test("settings are restored on startup and saved immediately whenever a preference changes", () => {
-  assert.ok(app.includes('const DEFAULT_SETTINGS = { fontSize: "normal", defaultVisibility: "private", reduceMotion: false, frameRate: "60", language: "zh-CN" }'));
+  assert.ok(app.includes('const DEFAULT_SETTINGS = { fontSize: "normal", defaultVisibility: "private", reduceMotion: false, frameRate: "60", particleDensity: "moderate", language: "zh-CN" }'));
   assert.ok(app.includes('control.addEventListener("change", saveUserSettings)'));
   assert.ok(app.includes('localStorage.setItem(SETTINGS_KEY, JSON.stringify(userSettings))'));
   assert.match(app, /^\s*loadUserSettings\(\);\s*$/m);
