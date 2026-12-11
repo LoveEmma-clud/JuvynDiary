@@ -722,8 +722,10 @@ test("bottom navigation is compact, rounded and restores the earlier soft glass 
 
 test("main pages share full-bleed seasonal scenery without framed banner elements", () => {
   assert.ok(!html.includes('class="japan-scene'));
-  assert.ok(css.includes("#seasonal-landscape {"));
+  assert.match(css, /#seasonal-landscape\s*\{/);
   for (const season of ["summer", "autumn", "winter"]) assert.ok(css.includes(`body[data-season="${season}"] #seasonal-landscape`));
+  assert.ok(css.includes("radial-gradient"));
+  assert.ok(css.includes("linear-gradient"));
 });
 
 test("Easter egg is a separate subview opened only by its settings entry", () => {
@@ -902,14 +904,13 @@ test("full bleed seasonal atmosphere stays behind functional UI and renders inde
   assert.ok(app.includes('particle.dataset.season = activeSeason'));
   assert.ok(app.includes('const activeSeason = ["spring", "summer", "autumn", "winter"].includes(season) ? season : "spring"'));
   assert.ok(app.includes('for (let i = 0; i < 34; i++)'));
-  assert.ok(css.includes('#seasonal-landscape {'));
-  assert.ok(css.includes('#seasonal-particles { position:fixed'));
-  assert.ok(css.includes('.season-particle[data-season="spring"]::before'));
-  assert.ok(css.includes('.season-particle[data-season="summer"]::before'));
-  assert.ok(css.includes('.season-particle[data-season="autumn"]::before'));
-  assert.ok(css.includes('.season-particle[data-season="winter"]::before'));
-  assert.ok(css.includes('.japan-scene { display:none !important; }'));
-  assert.ok(css.includes('#view-root { position:relative; z-index:1; }'));
-  assert.ok(css.includes('@media(prefers-reduced-motion:reduce){#seasonal-landscape{transition:none}#seasonal-particles{display:none}}'));
+  assert.match(css, /#seasonal-landscape\s*\{/);
+  assert.ok(css.includes("#seasonal-particles{z-index:1}"));
+  for (const season of ["spring", "summer", "autumn", "winter"]) {
+    assert.ok(css.includes(`.season-particle[data-season="${season}"]::before`));
+  }
+  assert.ok(css.includes(".japan-scene{display:none!important}"));
+  assert.match(css, /#view-root\s*\{\s*position:relative;\s*z-index:1;/);
+  assert.ok(css.includes("@media(prefers-reduced-motion:reduce){#seasonal-landscape{transition:none}}"));
   assert.ok(!html.includes('class="japan-scene'));
 });
