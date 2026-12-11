@@ -828,9 +828,10 @@ test("developer preview handles local storage quota failures without losing UI s
 test("season changes morph the existing floating petals into seasonal particles without replacing their drift animation", () => {
   assert.ok(app.includes('function updateSeasonalAtmosphere(viewName)'));
   assert.ok(app.includes('square: "spring"'));
-  assert.ok(app.includes('write: "summer"'));
-  assert.ok(app.includes('feedback: "autumn"'));
-  assert.ok(app.includes('messages: "winter"'));
+  assert.ok(app.includes('messages: "summer"'));
+  assert.ok(app.includes('write: "autumn"'));
+  assert.ok(app.includes('feedback: "winter"'));
+  assert.ok(!app.includes('me: "autumn"'));
   assert.ok(app.includes('updateSeasonalAtmosphere(name)'));
   assert.ok(css.includes("@keyframes sakura-petal-drift"));
   assert.ok(css.includes('body[data-season="spring"]::before'));
