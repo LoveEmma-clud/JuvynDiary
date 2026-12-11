@@ -909,8 +909,8 @@ test("full bleed seasonal atmosphere stays behind functional UI and renders inde
   for (const season of ["spring", "summer", "autumn", "winter"]) {
     assert.ok(css.includes(`.season-particle[data-season="${season}"]::before`));
   }
-  assert.ok(css.includes(".japan-scene{display:none!important}"));
+  assert.ok(!css.includes("data:image/svg+xml"));
   assert.match(css, /#view-root\s*\{\s*position:relative;\s*z-index:1;/);
-  assert.ok(css.includes("@media(prefers-reduced-motion:reduce){#seasonal-landscape{transition:none}}"));
+  assert.ok(css.includes("#seasonal-particles .season-particle{animation:none!important;opacity:.72!important}"));
   assert.ok(!html.includes('class="japan-scene'));
 });
