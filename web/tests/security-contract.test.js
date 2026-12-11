@@ -892,9 +892,6 @@ test("public Square diary photos open an accessible full-screen viewer with keyb
 
 
 test("full bleed seasonal atmosphere stays behind functional UI and renders independent seasonal particles", () => {
-  const html = fs.readFileSync(path.join(root, "web/index.html"), "utf8");
-  const app = fs.readFileSync(path.join(root, "web/app.js"), "utf8");
-  const css = fs.readFileSync(path.join(root, "web/styles.css"), "utf8");
   assert.ok(app.includes('const glyphs = { spring:"✿", summer:"❧", autumn:"🍁", winter:"❄" }'));
   assert.ok(app.includes('for (let i = 0; i < 34; i++)'));
   assert.ok(css.includes('#seasonal-landscape {'));
