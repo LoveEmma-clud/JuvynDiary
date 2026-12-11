@@ -380,14 +380,21 @@ import { createClient } from "@supabase/supabase-js";
     };
   }
 
-  // Long-press the dock, then drag the selection across items. The dock stays
-  // Direct-manipulation navigation: no long-press timer and no animated catch-up.
+  // Long-press the dock, then drag the selection across items.
+  // The indicator follows through a short, frame-rate-independent spring so it
+  // stays fluid without snapping between tab centers.
   (() => {
     const nav = document.querySelector(".bottom-nav");
     if (!nav) return;
-    let activePointer = null, startX = 0, dragging = false;
+    const HOLD_TO_DRAG_MS = 220;
+    const DRAG_THRESHOLD = 6;
+    const FOLLOW_TIME_CONSTANT_MS = 48;
+    let activePointer = null, startX = 0, startY = 0, holdTimer = 0;
+    let holdReady = false, dragging = false;
     let dragItems = [], itemMetrics = [], lastIndex = -1;
     let dragFrame = 0, pendingClientX = 0, navLeft = 0;
+    let currentLeft = 0, currentWidth = 0, lastFrameTime = 0;
+
     const chooseIndex = clientX => {
       if (!itemMetrics.length) return;
       let nearest = 0, distance = Infinity;
@@ -401,9 +408,8 @@ import { createClient } from "@supabase/supabase-js";
         switchView(dragItems[nearest].dataset.view, { deferData: true });
       }
     };
-    const paintDragFrame = () => {
-      dragFrame = 0;
-      if (!dragging || !itemMetrics.length) return;
+
+    const getTarget = () => {
       const localX = Math.max(0, Math.min(pendingClientX - navLeft, nav.clientWidth));
       let left = 0, width = itemMetrics[0].width;
       if (localX <= itemMetrics[0].center) {
@@ -422,21 +428,49 @@ import { createClient } from "@supabase/supabase-js";
           }
         }
       }
+      return { left, width };
+    };
+
+    const paintDragFrame = timestamp => {
+      dragFrame = 0;
+      if (!dragging || !itemMetrics.length) return;
+      const target = getTarget();
+      const elapsed = lastFrameTime ? Math.min(48, timestamp - lastFrameTime) : 16.67;
+      lastFrameTime = timestamp;
+      const progress = 1 - Math.exp(-elapsed / FOLLOW_TIME_CONSTANT_MS);
+      currentLeft += (target.left - currentLeft) * progress;
+      currentWidth += (target.width - currentWidth) * progress;
       const indicator = nav.querySelector(".nav-indicator");
       if (indicator) {
-        indicator.style.width = `${width}px`;
-        indicator.style.transform = `translate3d(${left}px,0,0)`;
-        indicator.dataset.x = String(left);
+        indicator.style.width = `${currentWidth}px`;
+        indicator.style.transform = `translate3d(${currentLeft}px,0,0)`;
+        indicator.dataset.x = String(currentLeft);
         indicator.dataset.positioned = "true";
       }
+      if (Math.abs(target.left - currentLeft) > .25 || Math.abs(target.width - currentWidth) > .25) {
+        scheduleDragFrame();
+      } else {
+        currentLeft = target.left;
+        currentWidth = target.width;
+      }
     };
+
     const scheduleDragFrame = () => {
       if (!dragFrame) dragFrame = requestAnimationFrame(paintDragFrame);
     };
+
+    const clearHold = () => {
+      if (holdTimer) window.clearTimeout(holdTimer);
+      holdTimer = 0;
+    };
+
     nav.addEventListener("pointerdown", event => {
       if (event.pointerType === "mouse" && event.button !== 0) return;
+      clearHold();
       activePointer = event.pointerId;
       startX = pendingClientX = event.clientX;
+      startY = event.clientY;
+      holdReady = false;
       dragging = false;
       dragItems = [...nav.querySelectorAll(".nav-item:not(.hidden)")];
       const navRect = nav.getBoundingClientRect();
@@ -447,14 +481,28 @@ import { createClient } from "@supabase/supabase-js";
       });
       lastIndex = dragItems.findIndex(item => item.classList.contains("active"));
       try { nav.setPointerCapture(activePointer); } catch {}
+      holdTimer = window.setTimeout(() => {
+        if (activePointer === event.pointerId) holdReady = true;
+      }, HOLD_TO_DRAG_MS);
     }, { passive: true });
+
     nav.addEventListener("pointermove", event => {
       if (event.pointerId !== activePointer) return;
-      if (!dragging && Math.abs(event.clientX - startX) >= 5) {
+      const movedX = event.clientX - startX;
+      const movedY = event.clientY - startY;
+      if (!holdReady && !dragging) {
+        if (Math.hypot(movedX, movedY) > DRAG_THRESHOLD) clearHold();
+        return;
+      }
+      if (!dragging && Math.abs(movedX) >= DRAG_THRESHOLD) {
         dragging = true;
+        clearHold();
         nav.classList.add("nav-drag-test");
         nav.dataset.dragged = "true";
-        chooseIndex(startX);
+        const activeMetric = itemMetrics[Math.max(0, lastIndex)];
+        currentLeft = activeMetric?.left ?? 0;
+        currentWidth = activeMetric?.width ?? 0;
+        lastFrameTime = 0;
       }
       if (!dragging) return;
       pendingClientX = event.clientX;
@@ -462,22 +510,26 @@ import { createClient } from "@supabase/supabase-js";
       scheduleDragFrame();
       event.preventDefault();
     }, { passive: false });
+
     const finish = event => {
       if (event.pointerId !== activePointer) return;
+      clearHold();
       if (dragging) {
-        if (dragFrame) { cancelAnimationFrame(dragFrame); dragFrame = 0; paintDragFrame(); }
+        if (dragFrame) { cancelAnimationFrame(dragFrame); dragFrame = 0; }
         const selected = dragItems[lastIndex]?.dataset.view;
         nav.classList.remove("nav-drag-test");
-        nav.style.setProperty("--nav-test-x", "0px");
         updateNavIndicator();
         if (selected) refreshViewData(selected);
         window.setTimeout(() => { delete nav.dataset.dragged; }, 220);
       }
       activePointer = null;
+      holdReady = false;
       dragging = false;
       dragItems = [];
       itemMetrics = [];
+      lastFrameTime = 0;
     };
+
     nav.addEventListener("pointerup", finish);
     nav.addEventListener("pointercancel", finish);
     nav.addEventListener("lostpointercapture", finish);

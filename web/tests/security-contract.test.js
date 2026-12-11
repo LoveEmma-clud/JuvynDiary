@@ -868,12 +868,17 @@ test("seasonal scenery stays offline-safe and uses no external image host", () =
   assert.ok(!scenery.includes("url(http"));
 });
 
-test("long-press navigation drag test is available and returns the dock to center", () => {
-  assert.ok(app.includes("pointerdown"));
-  assert.ok(app.includes("pointermove"));
-  assert.ok(app.includes("nav-drag-test"));
-  assert.ok(app.includes("window.setTimeout"));
-  assert.ok(app.includes('nav.style.setProperty("--nav-test-x", "0px")'));
+test("long-press navigation drag uses a frame-rate-independent smooth follow and settles elastically", () => {
+  assert.ok(app.includes("const HOLD_TO_DRAG_MS = 220"));
+  assert.ok(app.includes("const DRAG_THRESHOLD = 6"));
+  assert.ok(app.includes("const FOLLOW_TIME_CONSTANT_MS = 48"));
+  assert.ok(app.includes("Math.exp(-elapsed / FOLLOW_TIME_CONSTANT_MS)"));
+  assert.ok(app.includes("requestAnimationFrame(paintDragFrame)"));
+  assert.ok(app.includes("nav.classList.add(\"nav-drag-test\")"));
+  assert.ok(app.includes("nav.classList.remove(\"nav-drag-test\")"));
+  assert.ok(app.includes("indicator.animate(["));
+  assert.ok(app.includes("scaleX(1.17)"));
+  assert.ok(app.includes("scaleX(.94)"));
 });
 
 test("navigation uses elastic jelly-glass movement while respecting reduced motion", () => {
