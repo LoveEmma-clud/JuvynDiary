@@ -1410,3 +1410,47 @@ body[data-season="winter"] .season-particle { color:#fff; text-shadow:0 1px 5px 
 body[data-season="summer"] #seasonal-landscape { filter:saturate(.92) hue-rotate(24deg); }
 body[data-season="autumn"] #seasonal-landscape { filter:saturate(1.08) sepia(.12); }
 body[data-season="winter"] #seasonal-landscape { filter:saturate(.58) hue-rotate(176deg) brightness(1.06); }
+
+
+/* Compact, refined functional screens: tighter rhythm without shrinking readable text. */
+.app-header{min-height:58px;height:auto;padding-top:8px;padding-bottom:8px}
+.app-header strong{font-size:18px}
+.avatar-button{width:36px;height:36px;font-size:18px}
+.view-root{width:min(100%,700px);padding:16px 14px}
+.view{min-width:0}
+.section-heading h2{font-size:23px;margin:1px 0 6px}
+.section-heading{gap:10px}
+.eyebrow{font-size:9px;letter-spacing:.16em}
+.entry-list{gap:9px;margin-top:13px}
+.entry-card,.panel{border-radius:16px;padding:14px}
+.entry-card h3{font-size:16px;margin-bottom:5px}
+.entry-body{font-size:13px;line-height:1.65}
+.entry-meta{margin-bottom:8px}
+.entry-tags{gap:5px;margin-top:9px}
+.tag{font-size:10px;padding:4px 7px}
+.subheading{font-size:15px;margin:17px 2px 0}
+.field{gap:6px;margin:11px 0;font-size:12px}
+input:not([type=radio]):not([type=file]),textarea,select{border-radius:11px;padding:10px 11px}
+.primary-button,.secondary-button{border-radius:11px;padding:11px 14px;font-size:13px}
+.soft-pill{padding:6px 9px;font-size:10px}
+.empty-state{padding:22px 13px;border-radius:14px}
+.friend-row{padding:10px;border-radius:12px;gap:9px}
+.friend-row strong{font-size:13px}
+.comment-panel{padding:10px;border-radius:12px}
+.comment-row{padding:8px 0}
+.comment-body{font-size:12px;line-height:1.55}
+.bottom-nav{height:calc(62px + env(safe-area-inset-bottom));padding-top:5px}
+.nav-item span{font-size:19px}
+.nav-item small{font-size:9px}
+.nav-write span{width:32px;height:32px;border-radius:11px;font-size:23px}
+@media(max-width:420px){
+  .view-root{padding:13px 11px}
+  .entry-card,.panel{padding:12px;border-radius:14px}
+  .section-heading h2{font-size:21px}
+  .entry-list{gap:8px;margin-top:11px}
+  .app-header strong{font-size:17px}
+  .bottom-nav{padding-left:5px;padding-right:5px}
+}
+@media(min-width:700px){
+  .view-root{padding-top:22px;padding-bottom:28px}
+}
