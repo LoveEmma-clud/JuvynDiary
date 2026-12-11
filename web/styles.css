@@ -308,6 +308,8 @@ body::after {
   transform-origin: center;
   will-change: transform;
   animation: sakura-petal-drift 24s linear infinite;
+  box-shadow: var(--particle-before-shadows, none);
+  opacity: var(--particle-opacity, .34);
 }
 body::after {
   left: 72%;
@@ -316,6 +318,8 @@ body::after {
   opacity: .25;
   animation-duration: 30s;
   animation-delay: -13s;
+  box-shadow: var(--particle-after-shadows, none);
+  opacity: var(--particle-opacity, .25);
 }
 @keyframes sakura-petal-drift {
   0% { transform: translate3d(0, -8vh, 0) rotate(0deg); }
