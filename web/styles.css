@@ -1524,34 +1524,33 @@ body[data-season="autumn"] #seasonal-landscape{
 body[data-season="winter"] #seasonal-landscape{
   background:radial-gradient(ellipse at 78% 18%,rgba(255,255,255,.82),transparent 32%),radial-gradient(ellipse at 8% 62%,rgba(139,166,188,.24),transparent 50%),linear-gradient(180deg,#dce7f0,#e9eef0 48%,#b8cbd7);
 }
-/* Restore the earlier compact, flat bottom navigation (not the oversized jelly capsule). */
+/* Refined liquid-glass dock: translucent, light, softly elastic, never bulky. */
 .bottom-nav{
-  left:0;right:0;bottom:0;width:100%;
-  height:calc(68px + env(safe-area-inset-bottom));
-  padding:6px 8px env(safe-area-inset-bottom);
-  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
-  border:0;border-top:1px solid rgba(168,133,145,.20);
-  border-radius:0!important;
-  background:rgba(255,253,251,.94)!important;
-  box-shadow:none!important;
-  backdrop-filter:blur(16px);
+  left:12px;right:12px;bottom:calc(8px + env(safe-area-inset-bottom));
+  width:auto;height:60px;padding:4px 5px;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;
+  border:1px solid rgba(255,255,255,.72)!important;
+  border-radius:24px!important;
+  background:rgba(255,248,251,.66)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(1.5);
+  backdrop-filter:blur(22px) saturate(1.5);
+  box-shadow:0 8px 26px rgba(111,73,91,.12),inset 0 1px 0 rgba(255,255,255,.88)!important;
+  overflow:hidden;touch-action:pan-y;
+  transform:translate3d(var(--nav-test-x,0px),0,0);
+  transition:transform .38s cubic-bezier(.2,.8,.2,1),box-shadow .3s ease;
 }
-.nav-item{
-  min-width:0;border:0!important;border-radius:0!important;
-  background:transparent!important;box-shadow:none!important;
-  color:#9b898e;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;gap:2px;
-}
-.nav-item span{font-size:21px;line-height:1.1}
-.nav-item small{font-size:10px}
-.nav-item.active{color:#a85f80;font-weight:700}
-.nav-write span{
-  width:34px;height:34px;border-radius:12px;
-  background:#d58baa;color:#fff;display:grid;place-items:center;
-  font-size:25px;margin-top:-12px;
-  box-shadow:0 5px 12px rgba(145,107,89,.20);
-}
-.nav-write small{color:#a85f80}
+.bottom-nav::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(155deg,rgba(255,255,255,.22),transparent 52%,rgba(222,166,190,.08))}
+.bottom-nav.nav-drag-test{transition:none;box-shadow:0 12px 32px rgba(111,73,91,.19),inset 0 1px 0 #fff!important}
+.bottom-nav.nav-drag-test::after{content:"左右滑动测试";position:absolute;left:50%;top:-19px;transform:translateX(-50%);font-size:9px;letter-spacing:.08em;color:#a66b85;white-space:nowrap}
+.bottom-nav .nav-indicator{top:4px;bottom:4px;border-radius:19px;background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(255,231,240,.58));border-color:rgba(255,255,255,.86);box-shadow:0 3px 10px rgba(135,87,108,.09),inset 0 1px 0 #fff}
+.nav-item{min-width:0;min-height:48px;padding:2px 1px;border:0!important;border-radius:19px!important;background:transparent!important;box-shadow:none!important;color:#a88e9a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:color .25s ease,transform .28s cubic-bezier(.2,.8,.2,1)}
+.nav-item span{font-size:20px;line-height:1.1}
+.nav-item small{font-size:9px}
+.nav-item.active{color:#a9567b;font-weight:700}
+.nav-write span{width:32px;height:32px;border-radius:12px;background:linear-gradient(145deg,#f2b6ce,#d982a7);color:white;display:grid;place-items:center;font-size:23px;margin-top:-9px;box-shadow:0 4px 11px rgba(195,103,145,.2),inset 0 1px 0 rgba(255,255,255,.55)}
+.nav-write small{color:#a9567b}
+@media(max-width:420px){.bottom-nav{left:10px;right:10px;height:57px;border-radius:22px!important}.nav-item{min-height:45px}.nav-item span{font-size:19px}.nav-item small{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.bottom-nav{transition:none}.nav-item{transition:none}}
 @media(prefers-reduced-motion:reduce){
   #seasonal-landscape{transition:none}
   #seasonal-particles .season-particle{animation:none!important;opacity:.72!important}
