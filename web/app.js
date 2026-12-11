@@ -386,6 +386,7 @@ import { createClient } from "@supabase/supabase-js";
   (() => {
     const nav = document.querySelector(".bottom-nav");
     if (!nav) return;
+    const indicator = nav.querySelector(".nav-indicator");
     const HOLD_TO_DRAG_MS = 220;
     const DRAG_THRESHOLD = 6;
     const FOLLOW_TIME_CONSTANT_MS = 12;
@@ -440,7 +441,6 @@ import { createClient } from "@supabase/supabase-js";
       const progress = 1 - Math.exp(-elapsed / FOLLOW_TIME_CONSTANT_MS);
       currentLeft += (target.left - currentLeft) * progress;
       currentWidth += (target.width - currentWidth) * progress;
-      const indicator = nav.querySelector(".nav-indicator");
       if (indicator) {
         indicator.style.width = `${currentWidth}px`;
         indicator.style.transform = `translate3d(${currentLeft}px,0,0)`;
@@ -623,7 +623,9 @@ import { createClient } from "@supabase/supabase-js";
 
   function switchView(name, options = {}) {
     if (isGuest && name !== "square") return;
-    updateSeasonalAtmosphere(name);
+    // During a finger drag, keep the hot path to visibility/class changes only.
+    // Seasonal DOM work and data refresh are committed once on pointer release.
+    if (!options.deferData) updateSeasonalAtmosphere(name);
     document.querySelectorAll(".view").forEach(view => view.classList.add("hidden"));
     $("#" + name + "-view").classList.remove("hidden");
     const navItems = [...document.querySelectorAll(".nav-item")].filter(button => !button.classList.contains("hidden"));
