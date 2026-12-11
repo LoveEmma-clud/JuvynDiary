@@ -575,6 +575,92 @@ import { createClient } from "@supabase/supabase-js";
     host.append(status, form);
   }
 
+  let activePhotoViewer = null;
+
+  function closePhotoViewer() {
+    if (!activePhotoViewer) return;
+    const { overlay, trigger } = activePhotoViewer;
+    overlay.remove();
+    activePhotoViewer = null;
+    document.removeEventListener("keydown", handlePhotoViewerKeydown);
+    trigger?.focus?.();
+  }
+
+  function handlePhotoViewerKeydown(event) {
+    if (!activePhotoViewer) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closePhotoViewer();
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      activePhotoViewer.move(1);
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      activePhotoViewer.move(-1);
+    }
+  }
+
+  function openPhotoViewer(urls, startIndex, trigger) {
+    const validUrls = urls.filter(url => typeof url === "string" && url.trim());
+    if (!validUrls.length) return;
+    closePhotoViewer();
+    let index = Math.min(Math.max(startIndex, 0), validUrls.length - 1);
+    const overlay = document.createElement("div");
+    overlay.className = "photo-lightbox";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", "照片查看器");
+
+    const image = document.createElement("img");
+    image.className = "photo-lightbox-image";
+    image.alt = "放大查看的日记照片";
+
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "photo-lightbox-close";
+    close.setAttribute("aria-label", "关闭照片");
+    close.textContent = "×";
+    close.addEventListener("click", closePhotoViewer);
+
+    const counter = document.createElement("span");
+    counter.className = "photo-lightbox-counter";
+
+    const previous = document.createElement("button");
+    previous.type = "button";
+    previous.className = "photo-lightbox-nav photo-lightbox-prev";
+    previous.setAttribute("aria-label", "上一张照片");
+    previous.textContent = "‹";
+
+    const next = document.createElement("button");
+    next.type = "button";
+    next.className = "photo-lightbox-nav photo-lightbox-next";
+    next.setAttribute("aria-label", "下一张照片");
+    next.textContent = "›";
+
+    const update = () => {
+      image.src = validUrls[index];
+      counter.textContent = validUrls.length > 1 ? (index + 1) + " / " + validUrls.length : "";
+      previous.classList.toggle("hidden", validUrls.length < 2);
+      next.classList.toggle("hidden", validUrls.length < 2);
+    };
+    const move = delta => {
+      index = (index + delta + validUrls.length) % validUrls.length;
+      update();
+    };
+    previous.addEventListener("click", () => move(-1));
+    next.addEventListener("click", () => move(1));
+    overlay.addEventListener("click", event => {
+      if (event.target === overlay) closePhotoViewer();
+    });
+    image.addEventListener("click", event => event.stopPropagation());
+    overlay.append(close, previous, image, next, counter);
+    document.body.append(overlay);
+    activePhotoViewer = { overlay, trigger, move };
+    document.addEventListener("keydown", handlePhotoViewerKeydown);
+    update();
+    close.focus();
+  }
+
   function entryCard(entry, mine = false) {
     const card = document.createElement("article");
     card.className = "entry-card";
@@ -628,6 +714,25 @@ import { createClient } from "@supabase/supabase-js";
         img.src = url;
         img.alt = "日记照片";
         img.loading = "lazy";
+        img.tabIndex = 0;
+        img.setAttribute("role", "button");
+        img.setAttribute("aria-label", "点击放大查看照片");
+        const openImage = () => {
+          const images = Array.from(photos.querySelectorAll("img"));
+          const urls = images.map(item => item.currentSrc || item.src);
+          openPhotoViewer(urls, images.indexOf(img), img);
+        };
+        img.addEventListener("click", event => {
+          event.stopPropagation();
+          openImage();
+        });
+        img.addEventListener("keydown", event => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            event.stopPropagation();
+            openImage();
+          }
+        });
         img.addEventListener("error", async () => {
           const path = entry.photo_paths?.[index];
           if (developerPreview || !client || !path || img.dataset.urlRefreshAttempted === "true") return;
