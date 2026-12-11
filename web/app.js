@@ -377,9 +377,50 @@ import { createClient } from "@supabase/supabase-js";
 
   window.addEventListener("resize", updateNavIndicator, { passive: true });
 
+
+  let seasonalParticlesReady = false;
+  function ensureSeasonalParticles() {
+    if (seasonalParticlesReady) return;
+    const landscape = document.createElement("div");
+    landscape.id = "seasonal-landscape";
+    landscape.setAttribute("aria-hidden", "true");
+    const particles = document.createElement("div");
+    particles.id = "seasonal-particles";
+    particles.setAttribute("aria-hidden", "true");
+    const glyphs = ["spring","summer","autumn","winter"];
+    for (let i = 0; i < 34; i++) {
+      const particle = document.createElement("span");
+      particle.className = "season-particle";
+      particle.dataset.particleIndex = String(i);
+      particle.style.setProperty("--x", (2 + ((i * 37) % 96)) + "%");
+      particle.style.setProperty("--size", (12 + ((i * 7) % 13)) + "px");
+      particle.style.setProperty("--alpha", (0.48 + ((i * 11) % 40) / 100).toFixed(2));
+      particle.style.setProperty("--duration", (13 + ((i * 13) % 17)) + "s");
+      particle.style.setProperty("--delay", (-((i * 7) % 28)) + "s");
+      particle.style.setProperty("--drift-a", (((i % 2) ? 1 : -1) * (12 + (i % 23))) + "vw");
+      particle.style.setProperty("--drift-b", (((i % 3) ? -1 : 1) * (8 + (i % 19))) + "vw");
+      particle.style.setProperty("--drift-c", (((i % 2) ? -1 : 1) * (10 + (i % 17))) + "vw");
+      particle.style.setProperty("--drift-d", (((i % 3) ? 1 : -1) * (14 + (i % 21))) + "vw");
+      particles.appendChild(particle);
+    }
+    document.body.append(landscape, particles);
+    seasonalParticlesReady = true;
+  }
+  function paintSeasonalParticles(season) {
+    const glyphs = { spring:"✿", summer:"❧", autumn:"🍁", winter:"❄" };
+    document.querySelectorAll(".season-particle").forEach((particle, index) => {
+      particle.textContent = glyphs[season] || glyphs.spring;
+      particle.style.color = "";
+      particle.style.animationPlayState = "running";
+    });
+  }
+
   function updateSeasonalAtmosphere(viewName) {
     const seasons = { square: "spring", write: "summer", feedback: "autumn", messages: "winter", me: "autumn" };
-    document.body.dataset.season = seasons[viewName] || document.body.dataset.season || "spring";
+    const season = seasons[viewName] || document.body.dataset.season || "spring";
+    document.body.dataset.season = season;
+    ensureSeasonalParticles();
+    paintSeasonalParticles(season);
   }
 
   function switchView(name) {
