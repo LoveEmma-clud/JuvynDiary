@@ -1253,3 +1253,31 @@ body::after {
 .photo-lightbox-counter{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);color:#fff;font-size:13px;letter-spacing:.08em}
 @media(max-width:520px){.photo-lightbox{padding-left:12px;padding-right:12px}.photo-lightbox-nav{width:38px;height:48px}.photo-lightbox-prev{left:6px}.photo-lightbox-next{right:6px}}
 @media(prefers-reduced-motion:reduce){.photo-lightbox{scroll-behavior:auto}}
+
+
+/* Photographic Japanese scenery: one real sunset photograph, no synthetic torii silhouettes or decorative blur shapes. */
+.japan-scene {
+  height: 112px;
+  margin: 4px -2px 12px;
+  width: calc(100% + 4px);
+  border: 0;
+  border-radius: 12px;
+  box-shadow: none;
+  overflow: hidden;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.japan-scene::before,
+.japan-scene::after,
+.japan-scene span { content: none !important; display: none !important; }
+.scene-sakura {
+  background:
+    linear-gradient(90deg, rgba(28,32,38,.08), rgba(28,32,38,0) 42%, rgba(28,32,38,.06)),
+    url("https://upload.wikimedia.org/wikipedia/commons/d/d8/Itsukushima-jinja_torii_at_sunset%2C_Miyajima%2C_Japan%2C_20240816_1839_4180.jpg") center 54% / cover no-repeat;
+}
+.scene-garden { background: linear-gradient(110deg, #e7ece6, #dce5df 52%, #e9e7dc); }
+.scene-fuji { background: linear-gradient(110deg, #e9e5e1, #dce3e5 52%, #f0e6df); }
+.scene-kyoto { background: linear-gradient(110deg, #e9e1db, #e4d9d1 52%, #eee5dc); }
+.scene-machiya { background: linear-gradient(110deg, #e8e0d6, #e5d8ca 52%, #eee6dc); }
+@media (max-width: 420px) { .japan-scene { height: 96px; border-radius: 10px; } }
+@media (prefers-reduced-motion: reduce) { .japan-scene { scroll-behavior: auto; } }
