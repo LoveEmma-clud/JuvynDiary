@@ -408,10 +408,8 @@ import { createClient } from "@supabase/supabase-js";
         baseX = 0;
         nav.classList.remove("nav-drag-test");
         nav.style.setProperty("--nav-test-x", "0px");
-        if (moved) {
-          nav.dataset.dragged = "true";
-          window.setTimeout(() => { delete nav.dataset.dragged; }, 80);
-        }
+        nav.dataset.dragged = "true";
+        window.setTimeout(() => { delete nav.dataset.dragged; }, 120);
       }
       activePointer = null; dragging = false;
     };
