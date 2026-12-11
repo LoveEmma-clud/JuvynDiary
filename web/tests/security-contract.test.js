@@ -805,3 +805,15 @@ test("language switching retains original interface text so users can switch bac
   assert.ok(app.includes("document.documentElement.lang = locale"));
   assert.ok(app.includes("settings-language"));
 });
+
+
+test("developer preview handles local storage quota failures without losing UI state", () => {
+  assert.match(app, /const saveLocalDiaries = \(\) => \{[\s\S]*?try \{ localStorage\.setItem\(LOCAL_DIARIES_KEY[\s\S]*?catch \{ return false; \}/);
+  assert.match(app, /const saveLocalComments = \(\) => \{[\s\S]*?try \{ localStorage\.setItem\(LOCAL_COMMENTS_KEY[\s\S]*?catch \{ return false; \}/);
+  assert.ok(app.includes("本机存储空间不足，日记未删除。"));
+  assert.ok(app.includes("本机存储空间不足，评论未删除。"));
+  assert.ok(app.includes("本机存储空间不足，评论未保存。"));
+  assert.ok(app.includes("localComments = localComments.filter(item => item.id !== localComment.id)"));
+  assert.ok(app.includes("localDiaries = previousDiaries;"));
+  assert.ok(app.includes("localComments = previousComments;"));
+});
