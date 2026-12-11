@@ -932,3 +932,12 @@ test("drag tracking disables competing CSS transitions so RAF remains the sole p
   assert.ok(dragRules.includes("transition:none!important"));
   assert.ok(dragRules.includes("will-change:transform,width"));
 });
+
+test("navigation drag defers seasonal DOM work until the selected page is committed", () => {
+  const start = app.indexOf("function switchView(name, options = {})");
+  const end = app.indexOf("const LOCAL_COMMENTS_KEY", start);
+  const block = app.slice(start, end);
+  assert.ok(block.includes("if (!options.deferData) updateSeasonalAtmosphere(name)"));
+  assert.ok(block.includes("if (!options.deferData)"));
+  assert.ok(app.includes('const indicator = nav.querySelector(".nav-indicator")'));
+});
