@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 
 test("service worker cache version is bumped for refreshed static assets", async () => {
   const sw = await readFile(new URL("../sw.js", import.meta.url), "utf8");
-  assert.ok(sw.includes('const CACHE = "juvyndiary-shell-v7";'));
+  assert.ok(sw.includes('const CACHE = "juvyndiary-shell-v8";'));
 });
 
 test("service worker fallback static-asset matcher includes WebP", async () => {
@@ -25,17 +25,22 @@ test("seasonal particle density remains adjustable and is persisted locally", as
 });
 
 
-test("service worker precaches the four local vector seasonal scenes", async () => {
+test("service worker precaches all four local Tokyo photo scenes", async () => {
   const sw = await readFile(new URL("../sw.js", import.meta.url), "utf8");
   for (const season of ["spring", "summer", "autumn", "winter"]) {
-    assert.ok(sw.includes(`./assets/seasonal/${season}.svg`));
+    assert.ok(sw.includes(`./assets/seasonal/${season}.webp`));
   }
 });
 
-test("all four seasonal scene references use local vector artwork", async () => {
+test("all four section backgrounds use locally bundled WebP photographs", async () => {
   const css = await readFile(new URL("../styles.css", import.meta.url), "utf8");
   for (const season of ["spring", "summer", "autumn", "winter"]) {
-    assert.ok(css.includes(`assets/seasonal/${season}.svg`));
-    assert.ok(!css.includes(`assets/seasonal/${season}.webp`));
+    assert.ok(css.includes(`assets/seasonal/${season}.webp`));
   }
+});
+
+test("PWA build copies local seasonal photos and service worker into dist", async () => {
+  const pkg = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
+  assert.match(pkg.scripts.build, /cp assets\/seasonal\/\*\.webp dist\/assets\/seasonal\//);
+  assert.match(pkg.scripts.build, /cp sw\.js dist\/sw\.js/);
 });
