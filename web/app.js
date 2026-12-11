@@ -362,6 +362,9 @@ import { createClient } from "@supabase/supabase-js";
       navIndicatorAnimation.cancel();
       navIndicatorAnimation = null;
     }
+    // During finger tracking the indicator must follow the pointer directly,
+    // never run a second easing animation that lags behind the selected page.
+    if (nav.classList.contains("nav-drag-test")) return;
     const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     if (!hasPreviousPosition || reduceMotion || typeof indicator.animate !== "function") return;
     indicator.style.transformOrigin = x >= previousX ? "left center" : "right center";
@@ -501,10 +504,18 @@ import { createClient } from "@supabase/supabase-js";
   function updateSeasonalAtmosphere(viewName) {
     const seasons = { square: "spring", messages: "summer", write: "autumn", feedback: "winter" };
     const season = seasons[viewName] || document.body.dataset.season || "spring";
+    const changed = document.body.dataset.season !== season;
     document.body.dataset.season = season;
     ensureSeasonalParticles();
-    applySeasonalParticleDensity();
-    paintSeasonalParticles(season);
+    // Density is applied once at creation / settings change, not on every swipe frame.
+    if (!seasonalParticlesReady || document.body.dataset.particleDensityApplied !== (userSettings.particleDensity || "moderate")) {
+      applySeasonalParticleDensity();
+      document.body.dataset.particleDensityApplied = userSettings.particleDensity || "moderate";
+    }
+    if (changed || !document.body.dataset.particlesPainted) {
+      paintSeasonalParticles(season);
+      document.body.dataset.particlesPainted = "true";
+    }
   }
 
   function refreshViewData(name) {
