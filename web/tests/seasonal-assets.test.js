@@ -44,3 +44,8 @@ test("PWA build copies local seasonal photos and service worker into dist", asyn
   assert.match(pkg.scripts.build, /cp assets\/seasonal\/\*\.webp dist\/assets\/seasonal\//);
   assert.match(pkg.scripts.build, /cp sw\.js dist\/sw\.js/);
 });
+
+test("seasonal landscape layer is visible instead of hidden by test-only CSS", async () => {
+  const css = await readFile(new URL("../styles.css", import.meta.url), "utf8");
+  assert.match(css, /#seasonal-landscape\s*\{\s*display:block!important;/);
+});
