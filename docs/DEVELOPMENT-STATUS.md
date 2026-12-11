@@ -135,3 +135,11 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - Local diary and comment persistence now reports write failures instead of allowing localStorage quota/security exceptions to interrupt the UI.
 - Failed local diary deletion and comment deletion roll back their in-memory changes; failed comment submission removes the unsaved item and re-enables the submit control.
 - Added source-contract regression coverage for these failure paths. Browser quota behavior and real-device storage limits still require runtime testing.
+
+
+## Japanese scenery and jelly navigation refinement (2026-12-11)
+
+- Reworked the five page-specific Japanese landscape strips to dissolve into the page with masked edges, softer atmospheric gradients, reduced contrast, and softened distant forms instead of hard-edged banner-like illustrations.
+- Refined the bottom navigation into a brighter, rounded jelly-glass capsule with layered highlights, deeper optical shadow, and a moving selection pill that stretches and rebounds during travel.
+- The selection animation checks `prefers-reduced-motion`; static layout remains available when reduced motion is enabled or the Web Animations API is unavailable.
+- Added regression checks for scenery blending and elastic navigation behavior. Actual visual quality, animation smoothness, and safe-area layout still need Android and iPhone device/browser testing.
