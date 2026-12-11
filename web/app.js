@@ -52,7 +52,7 @@ import { createClient } from "@supabase/supabase-js";
   const announce = (selector, value) => setText(selector, value);
 
   const SETTINGS_KEY = "juvyndiary.preferences.v1";
-  const DEFAULT_SETTINGS = { fontSize: "normal", defaultVisibility: "private", reduceMotion: false, frameRate: "60", language: "zh-CN" };
+  const DEFAULT_SETTINGS = { fontSize: "normal", defaultVisibility: "private", reduceMotion: false, frameRate: "60", particleDensity: "moderate", language: "zh-CN" };
   const LOCALE_TEXT = {
     ja: {
       "登录":"ログイン","注册":"新規登録","游客浏览":"ゲスト閲覧","昵称":"ニックネーム","给自己取个昵称":"ニックネームを入力",
@@ -227,6 +227,17 @@ import { createClient } from "@supabase/supabase-js";
     $("#settings-default-visibility").value = userSettings.defaultVisibility;
     $("#settings-reduce-motion").checked = userSettings.reduceMotion;
     $("#settings-frame-rate").value = userSettings.frameRate;
+    $("#settings-particle-density").value = userSettings.particleDensity;
+    const particlePresets = {
+      none: { before: "none", after: "none", opacity: "0" },
+      few: { before: "28px 58px 0 -2px rgba(255,232,241,.8), 104px 116px 0 -1px rgba(226,139,174,.72)", after: "-54px 84px 0 -1px rgba(255,232,241,.76), 46px 142px 0 -2px rgba(226,139,174,.7)", opacity: ".3" },
+      moderate: { before: "28px 58px 0 -2px rgba(255,232,241,.8), 104px 116px 0 -1px rgba(226,139,174,.72), -38px 184px 0 -2px rgba(255,232,241,.78), 148px 232px 0 -1px rgba(226,139,174,.68)", after: "-54px 84px 0 -1px rgba(255,232,241,.76), 46px 142px 0 -2px rgba(226,139,174,.7), -116px 198px 0 -1px rgba(255,232,241,.78), 92px 254px 0 -2px rgba(226,139,174,.68)", opacity: ".34" },
+      many: { before: "28px 58px 0 -2px rgba(255,232,241,.8), 104px 116px 0 -1px rgba(226,139,174,.72), -38px 184px 0 -2px rgba(255,232,241,.78), 148px 232px 0 -1px rgba(226,139,174,.68), -92px 286px 0 -2px rgba(255,232,241,.8), 72px 342px 0 -1px rgba(226,139,174,.72), 184px 402px 0 -2px rgba(255,232,241,.76)", after: "-54px 84px 0 -1px rgba(255,232,241,.76), 46px 142px 0 -2px rgba(226,139,174,.7), -116px 198px 0 -1px rgba(255,232,241,.78), 92px 254px 0 -2px rgba(226,139,174,.68), -76px 312px 0 -1px rgba(255,232,241,.8), 132px 374px 0 -2px rgba(226,139,174,.72), -148px 432px 0 -1px rgba(255,232,241,.76)", opacity: ".4" }
+    };
+    const density = particlePresets[userSettings.particleDensity] || particlePresets.moderate;
+    document.body.style.setProperty("--particle-before-shadows", density.before);
+    document.body.style.setProperty("--particle-after-shadows", density.after);
+    document.body.style.setProperty("--particle-opacity", density.opacity);
     if ($("#settings-language")) $("#settings-language").value = userSettings.language;
     applyLocale();
     document.body.style.setProperty("--petal-before-steps", String(8 * Number(userSettings.frameRate)));
@@ -242,6 +253,7 @@ import { createClient } from "@supabase/supabase-js";
         defaultVisibility: saved.defaultVisibility === "public" ? "public" : "private",
         reduceMotion: saved.reduceMotion === true,
         frameRate: ["30", "60", "120"].includes(String(saved.frameRate)) ? String(saved.frameRate) : "60",
+        particleDensity: ["none", "few", "moderate", "many"].includes(saved.particleDensity) ? saved.particleDensity : "moderate",
         language: ["zh-CN", "ja", "en", "zh-TW"].includes(saved.language) ? saved.language : "zh-CN"
       };
     } catch {
@@ -256,6 +268,7 @@ import { createClient } from "@supabase/supabase-js";
       defaultVisibility: $("#settings-default-visibility").value === "public" ? "public" : "private",
       reduceMotion: $("#settings-reduce-motion").checked,
       frameRate: ["30", "60", "120"].includes($("#settings-frame-rate").value) ? $("#settings-frame-rate").value : "60",
+      particleDensity: ["none", "few", "moderate", "many"].includes($("#settings-particle-density").value) ? $("#settings-particle-density").value : "moderate",
       language: ["zh-CN", "ja", "en", "zh-TW"].includes($("#settings-language")?.value) ? $("#settings-language").value : "zh-CN"
     };
     try {
