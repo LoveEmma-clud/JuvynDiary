@@ -1660,3 +1660,14 @@ body[data-season="winter"] #seasonal-landscape{
 
 /* Hide the temporary drag-test label in the polished dock. */
 .bottom-nav.nav-drag-test::after{content:none!important;display:none!important}
+
+
+/* Locally bundled Tokyo seasonal scenery. Images are intentionally subdued
+   beneath the page surfaces so text and controls remain legible. */
+#seasonal-landscape{background-position:center;background-size:cover;background-repeat:no-repeat}
+#seasonal-landscape::before{background:linear-gradient(180deg,rgba(255,249,248,.22),rgba(255,249,248,.08) 52%,rgba(255,249,248,.28));filter:none;opacity:1}
+#seasonal-landscape::after{background:linear-gradient(180deg,rgba(255,250,248,.12),rgba(255,250,248,.06) 48%,rgba(238,242,235,.24))}
+body[data-season="spring"] #seasonal-landscape{background-image:linear-gradient(180deg,rgba(255,244,248,.22),rgba(255,248,246,.18)),url("assets/seasonal/spring.webp")}
+body[data-season="summer"] #seasonal-landscape{background-image:linear-gradient(180deg,rgba(238,249,242,.18),rgba(242,248,236,.20)),url("assets/seasonal/summer.webp")}
+body[data-season="autumn"] #seasonal-landscape{background-image:linear-gradient(180deg,rgba(255,245,230,.20),rgba(250,239,224,.22)),url("assets/seasonal/autumn.webp")}
+body[data-season="winter"] #seasonal-landscape{background-image:linear-gradient(180deg,rgba(243,248,253,.24),rgba(240,246,250,.22)),url("assets/seasonal/winter.webp")}
