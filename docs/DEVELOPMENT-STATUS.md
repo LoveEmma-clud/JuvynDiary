@@ -128,3 +128,10 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - Moved the existing owned-diary list out of the Me landing page into a dedicated "我的日记" entry and subpage under Me, separate from Settings. It lists the signed-in user's own public and private diaries; production reads remain scoped by the authenticated user ID and existing RLS, while developer-preview diaries remain local to that test device.
 - Deleted comments are now omitted from the rendered comment list rather than displayed as "该评论已删除". Replies whose parent comment was deleted are also hidden, preventing orphaned replies from appearing as standalone comments. The underlying soft-delete/audit-compatible record remains in storage.
 - Added source-contract tests for the subpage boundary, owner scoping, local preview behavior, and comment filtering.
+
+
+## Developer-preview storage resilience (2026-12-11)
+
+- Local diary and comment persistence now reports write failures instead of allowing localStorage quota/security exceptions to interrupt the UI.
+- Failed local diary deletion and comment deletion roll back their in-memory changes; failed comment submission removes the unsaved item and re-enables the submit control.
+- Added source-contract regression coverage for these failure paths. Browser quota behavior and real-device storage limits still require runtime testing.
