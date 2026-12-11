@@ -22,9 +22,9 @@
     </header>
     <section class="auth-card" aria-label="账号入口">
       <div class="auth-tabs">
-        <button class="tab active" data-auth-mode="login">登录</button>
-        <button class="tab" data-auth-mode="signup">注册</button>
-        <button class="tab" data-auth-mode="guest">游客浏览</button>
+        <button class="tab active" type="button" data-auth-mode="login" aria-pressed="true">登录</button>
+        <button class="tab" type="button" data-auth-mode="signup" aria-pressed="false">注册</button>
+        <button class="tab" type="button" data-auth-mode="guest" aria-pressed="false">游客浏览</button>
       </div>
       <form id="auth-form">
         <label id="name-label" class="field hidden">昵称

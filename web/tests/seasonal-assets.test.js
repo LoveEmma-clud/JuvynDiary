@@ -49,3 +49,13 @@ test("seasonal landscape layer is visible instead of hidden by test-only CSS", a
   const css = await readFile(new URL("../styles.css", import.meta.url), "utf8");
   assert.match(css, /#seasonal-landscape\s*\{\s*display:block!important;/);
 });
+
+
+test("authentication mode buttons expose their selected state to assistive technology", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
+  assert.match(html, /data-auth-mode="login" aria-pressed="true"/);
+  assert.match(html, /data-auth-mode="signup" aria-pressed="false"/);
+  assert.match(html, /data-auth-mode="guest" aria-pressed="false"/);
+  assert.ok(app.includes('button.setAttribute("aria-pressed", String(selected))'));
+});

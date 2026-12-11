@@ -294,8 +294,11 @@ import { createClient } from "@supabase/supabase-js";
 
   function switchAuthMode(mode) {
     authMode = mode;
-    document.querySelectorAll("[data-auth-mode]").forEach(button =>
-      button.classList.toggle("active", button.dataset.authMode === mode));
+    document.querySelectorAll("[data-auth-mode]").forEach(button => {
+      const selected = button.dataset.authMode === mode;
+      button.classList.toggle("active", selected);
+      button.setAttribute("aria-pressed", String(selected));
+    });
     show("#name-label", mode === "signup");
     $("#display-name").required = mode === "signup";
     $("#display-name").setAttribute("aria-required", mode === "signup" ? "true" : "false");
