@@ -1239,3 +1239,17 @@ body::after {
 @media (prefers-reduced-motion: reduce) {
   body::before, body::after { display: none; animation: none; }
 }
+
+
+/* Accessible full-screen photo viewer for Square and diary cards. */
+.entry-photos img[role="button"]{cursor:zoom-in;touch-action:manipulation}
+.entry-photos img[role="button"]:focus-visible{outline:3px solid #d98eae;outline-offset:3px}
+.photo-lightbox{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:56px 18px 64px;background:rgba(30,22,29,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.photo-lightbox-image{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:12px;box-shadow:0 18px 70px rgba(0,0,0,.35);user-select:none;-webkit-user-drag:none}
+.photo-lightbox-close,.photo-lightbox-nav{position:absolute;display:grid;place-items:center;border:1px solid rgba(255,255,255,.25);color:#fff;background:rgba(255,255,255,.14);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer}
+.photo-lightbox-close{top:calc(14px + env(safe-area-inset-top,0px));right:16px;width:44px;height:44px;border-radius:50%;font-size:30px;line-height:1}
+.photo-lightbox-nav{top:50%;width:44px;height:54px;border-radius:22px;font-size:36px;line-height:1;transform:translateY(-50%)}
+.photo-lightbox-prev{left:12px}.photo-lightbox-next{right:12px}
+.photo-lightbox-counter{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);color:#fff;font-size:13px;letter-spacing:.08em}
+@media(max-width:520px){.photo-lightbox{padding-left:12px;padding-right:12px}.photo-lightbox-nav{width:38px;height:48px}.photo-lightbox-prev{left:6px}.photo-lightbox-next{right:6px}}
+@media(prefers-reduced-motion:reduce){.photo-lightbox{scroll-behavior:auto}}
