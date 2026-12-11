@@ -821,6 +821,23 @@ test("developer preview handles local storage quota failures without losing UI s
 });
 
 
+test("season changes morph the existing floating petals into seasonal particles without replacing their drift animation", () => {
+  assert.ok(app.includes('function updateSeasonalAtmosphere(viewName)'));
+  assert.ok(app.includes('square: "spring"'));
+  assert.ok(app.includes('write: "summer"'));
+  assert.ok(app.includes('feedback: "autumn"'));
+  assert.ok(app.includes('messages: "winter"'));
+  assert.ok(app.includes('updateSeasonalAtmosphere(name)'));
+  assert.ok(css.includes("@keyframes sakura-petal-drift"));
+  assert.ok(css.includes('body[data-season="spring"]::before'));
+  assert.ok(css.includes('body[data-season="summer"]::before'));
+  assert.ok(css.includes('body[data-season="autumn"]::before'));
+  assert.ok(css.includes('body[data-season="winter"]::before'));
+  assert.ok(css.includes("transition:") && css.includes("1800ms ease"));
+  assert.ok(css.includes("clip-path: polygon(50% 0%, 62% 34%"));
+  assert.ok(css.includes("@media (prefers-reduced-motion: reduce)"));
+});
+
 test("Japanese scenery uses a real torii sunset photograph without synthetic decorative shapes", () => {
   const photoStart = css.lastIndexOf("/* Photographic Japanese scenery");
   assert.notEqual(photoStart, -1);
