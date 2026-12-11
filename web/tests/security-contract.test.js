@@ -817,3 +817,30 @@ test("developer preview handles local storage quota failures without losing UI s
   assert.ok(app.includes("localDiaries = previousDiaries;"));
   assert.ok(app.includes("localComments = previousComments;"));
 });
+
+
+test("Japanese page scenery blends into the page with softened edges and restrained layers", () => {
+  const sceneryStart = css.lastIndexOf("/* Natural Japanese atmosphere");
+  assert.notEqual(sceneryStart, -1);
+  const scenery = css.slice(sceneryStart);
+  assert.ok(scenery.includes("-webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 13%, #000 69%, transparent 100%)"));
+  assert.ok(scenery.includes("border: 0;"));
+  assert.ok(scenery.includes("box-shadow: none;"));
+  for (const scene of ["scene-sakura", "scene-garden", "scene-fuji", "scene-kyoto", "scene-machiya"]) {
+    assert.ok(scenery.includes("." + scene), "missing softened scenery treatment for " + scene);
+  }
+  assert.ok(scenery.includes("filter: blur(3px)"));
+});
+
+test("navigation uses elastic jelly-glass movement while respecting reduced motion", () => {
+  assert.ok(app.includes("indicator.animate(["));
+  assert.ok(app.includes("scaleX(1.17)"));
+  assert.ok(app.includes("scaleX(.94)"));
+  assert.ok(app.includes('window.matchMedia?.("(prefers-reduced-motion: reduce)").matches'));
+  const jellyStart = css.lastIndexOf("/* Jelly-glass navigation");
+  assert.notEqual(jellyStart, -1);
+  const jelly = css.slice(jellyStart);
+  assert.ok(jelly.includes("backdrop-filter: blur(30px) saturate(1.8)"));
+  assert.ok(jelly.includes("inset 0 1.5px 0 rgba(255,255,255,.96)"));
+  assert.ok(jelly.includes("border-radius: 999px;"));
+});
