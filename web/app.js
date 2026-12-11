@@ -26,7 +26,10 @@ import { createClient } from "@supabase/supabase-js";
     catch { localDiaries = []; }
     if (!Array.isArray(localDiaries)) localDiaries = [];
   }
-  const saveLocalDiaries = () => localStorage.setItem(LOCAL_DIARIES_KEY, JSON.stringify(localDiaries));
+  const saveLocalDiaries = () => {
+    try { localStorage.setItem(LOCAL_DIARIES_KEY, JSON.stringify(localDiaries)); return true; }
+    catch { return false; }
+  };
   const fileAsDataUrl = file => new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result));
@@ -364,7 +367,10 @@ import { createClient } from "@supabase/supabase-js";
     catch { localComments = []; }
     if (!Array.isArray(localComments)) localComments = [];
   }
-  const saveLocalComments = () => localStorage.setItem(LOCAL_COMMENTS_KEY, JSON.stringify(localComments));
+  const saveLocalComments = () => {
+    try { localStorage.setItem(LOCAL_COMMENTS_KEY, JSON.stringify(localComments)); return true; }
+    catch { return false; }
+  };
 
   function visibleDiaryComments(comments) {
     const deletedIds = new Set(comments
@@ -424,9 +430,16 @@ import { createClient } from "@supabase/supabase-js";
         remove.addEventListener("click", async () => {
           if (!confirm("确定删除这条评论吗？")) return;
           if (developerPreview) {
+            const previousComments = localComments;
             localComments = localComments.map(item => item.id === comment.id
               ? { ...item, deleted_at: new Date().toISOString() } : item);
-            saveLocalComments();
+            if (!saveLocalComments()) {
+              localComments = previousComments;
+              list.append(Object.assign(document.createElement("p"), {
+                className: "notice", textContent: "本机存储空间不足，评论未删除。"
+              }));
+              return;
+            }
           } else {
             const { error } = await client.from("diary_comments")
               .update({ deleted_at: new Date().toISOString() }).eq("id", comment.id);
@@ -507,12 +520,18 @@ import { createClient } from "@supabase/supabase-js";
       if (!content || content.length > 1000 || submit.disabled) return;
       submit.disabled = true;
       if (developerPreview) {
-        localComments.push({
+        const localComment = {
           id: crypto.randomUUID(), diary_id: entry.id, user_id: currentUser.id,
           parent_comment_id: replyTo, author_name: "开发者测试账号",
           content, created_at: new Date().toISOString(), deleted_at: null
-        });
-        saveLocalComments();
+        };
+        localComments.push(localComment);
+        if (!saveLocalComments()) {
+          localComments = localComments.filter(item => item.id !== localComment.id);
+          submit.disabled = false;
+          status.textContent = "本机存储空间不足，评论未保存。";
+          return;
+        }
       } else {
         const { error } = await client.from("diary_comments").insert({
           diary_id: entry.id, user_id: currentUser.id, parent_comment_id: replyTo, content
@@ -645,8 +664,13 @@ import { createClient } from "@supabase/supabase-js";
       remove.addEventListener("click", async () => {
         if (!confirm("确定删除这篇日记吗？")) return;
         if (developerPreview) {
+          const previousDiaries = localDiaries;
           localDiaries = localDiaries.filter(item => item.id !== entry.id);
-          saveLocalDiaries();
+          if (!saveLocalDiaries()) {
+            localDiaries = previousDiaries;
+            announce("#diary-message", "本机存储空间不足，日记未删除。");
+            return;
+          }
           loadMyDiaries();
           loadSquare();
           announce("#diary-message", "本地测试日记已删除。");
