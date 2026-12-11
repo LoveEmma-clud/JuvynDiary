@@ -1605,3 +1605,44 @@ body[data-season="winter"] #seasonal-landscape{
 .compact-empty{padding:13px 12px;margin:6px 0;font-size:12px}
 #message-content{display:block;position:relative;z-index:2}
 #messages-view .friend-tools button:disabled{opacity:.48;cursor:not-allowed}
+
+/* Functional view visibility guard: never leave the app's content column blank. */
+#app-screen #view-root{
+  display:block!important;
+  min-height:calc(100dvh - 148px);
+  padding-top:16px;
+  padding-bottom:calc(88px + env(safe-area-inset-bottom));
+}
+#app-screen #view-root>.view:not(.hidden){
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  position:relative;
+  min-height:120px;
+  color:var(--ink);
+  isolation:isolate;
+}
+#app-screen #view-root>.view:not(.hidden) .section-heading,
+#app-screen #view-root>.view:not(.hidden)>.panel,
+#app-screen #view-root>.view:not(.hidden)>.entry-list,
+#app-screen #view-root>.view:not(.hidden)>p{
+  position:relative;
+  z-index:1;
+}
+#messages-view:not(.hidden) #message-content{
+  min-height:220px;
+  margin-top:14px;
+  padding:16px;
+  background:rgba(255,250,252,.88);
+  border:1px solid rgba(244,216,229,.92);
+  box-shadow:0 10px 28px rgba(151,91,119,.08),inset 0 1px 0 rgba(255,255,255,.92);
+}
+#messages-view:not(.hidden) .section-heading h2{margin-bottom:0}
+#messages-view:not(.hidden) .friend-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#messages-view:not(.hidden) .friend-tools button{min-width:0;padding:11px 8px;font-size:12px}
+#messages-view:not(.hidden) .subheading{margin-top:14px}
+@media(max-width:420px){
+ #app-screen #view-root{min-height:calc(100dvh - 132px);padding-top:12px}
+ #messages-view:not(.hidden) #message-content{padding:13px}
+ #messages-view:not(.hidden) .friend-tools{grid-template-columns:1fr}
+}
