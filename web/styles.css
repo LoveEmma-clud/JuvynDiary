@@ -1277,7 +1277,7 @@ body::after {
 .scene-sakura {
   background:
     linear-gradient(90deg, rgba(28,32,38,.08), rgba(28,32,38,0) 42%, rgba(28,32,38,.06)),
-    url("https://upload.wikimedia.org/wikipedia/commons/d/d8/Itsukushima-jinja_torii_at_sunset%2C_Miyajima%2C_Japan%2C_20240816_1839_4180.jpg") center 54% / cover no-repeat;
+    radial-gradient(ellipse at 72% 26%,rgba(255,244,220,.75),transparent 30%),linear-gradient(180deg,#f7e5e9 0%,#f3e6df 48%,#c9d9ce 100%);
 }
 .scene-garden { background: linear-gradient(110deg, #e7ece6, #dce5df 52%, #e9e7dc); }
 .scene-fuji { background: linear-gradient(110deg, #e9e5e1, #dce3e5 52%, #f0e6df); }
@@ -1505,33 +1505,24 @@ input:not([type=radio]):not([type=file]),textarea,select{border-radius:11px;padd
 @media(prefers-reduced-motion:reduce){#seasonal-particles .season-particle{animation:none!important;opacity:.72!important}}
 
 
-/* Real Japanese seasonal photography backgrounds. Keep the scene atmospheric and readable. */
+/* Offline-safe seasonal scene base: no remote image requests. Replace with bundled photo assets when packaged. */
 #seasonal-landscape{
-  background-image:
-    linear-gradient(180deg,rgba(255,248,247,.42) 0%,rgba(255,248,247,.16) 34%,rgba(245,248,243,.18) 72%,rgba(245,248,243,.34) 100%),
-    url("https://images.unsplash.com/photo-1763076704710-2b9c01783505?auto=format&fit=crop&w=1200&q=82");
-  background-size:cover;
-  background-position:center 48%;
-  background-repeat:no-repeat;
+  background:
+    radial-gradient(ellipse 34% 22% at 78% 24%,rgba(255,242,220,.72),transparent 72%),
+    radial-gradient(ellipse 76% 24% at 8% 74%,rgba(135,170,143,.24),transparent 78%),
+    linear-gradient(180deg,#f7e7eb 0%,#f3e8e1 43%,#dce7dc 76%,#c4d8ce 100%);
+  background-size:cover;background-position:center;background-repeat:no-repeat;
 }
-#seasonal-landscape::before{
-  background:linear-gradient(180deg,rgba(255,249,248,.10),transparent 35%,rgba(247,247,239,.16));
-  filter:none;opacity:1;
-}
-#seasonal-landscape::after{
-  background:linear-gradient(180deg,rgba(255,249,248,.14),rgba(255,249,248,.02) 48%,rgba(235,241,233,.22));
-}
+#seasonal-landscape::before{background:linear-gradient(180deg,rgba(255,249,248,.12),transparent 45%,rgba(235,243,235,.18));filter:none;opacity:1}
+#seasonal-landscape::after{background:linear-gradient(180deg,rgba(255,249,248,.12),rgba(255,249,248,.02) 48%,rgba(235,241,233,.18))}
 body[data-season="summer"] #seasonal-landscape{
-  background-image:linear-gradient(180deg,rgba(249,255,247,.28),rgba(246,250,239,.08) 42%,rgba(235,244,229,.22)),url("https://ppap.kinto-jp.com/spots_images/303-images/54370c83-a139-42c3-b7af-bb06e0ea0e0a.jpg");
-  background-size:cover;background-position:center 50%;background-repeat:no-repeat;
+  background:radial-gradient(ellipse at 78% 18%,rgba(255,244,198,.62),transparent 30%),radial-gradient(ellipse at 12% 60%,rgba(63,111,73,.32),transparent 48%),linear-gradient(180deg,#c9ddd0,#dce6d4 48%,#92b39b);
 }
 body[data-season="autumn"] #seasonal-landscape{
-  background-image:linear-gradient(180deg,rgba(255,248,239,.25),rgba(255,248,239,.04) 44%,rgba(248,239,224,.24)),url("https://okjapan.fr/images/fondamentaux/japon-automne-hero.webp");
-  background-size:cover;background-position:center 50%;background-repeat:no-repeat;
+  background:radial-gradient(ellipse at 78% 20%,rgba(255,224,180,.62),transparent 32%),radial-gradient(ellipse at 8% 58%,rgba(155,89,48,.28),transparent 50%),linear-gradient(180deg,#ead3c7,#e9ddce 48%,#b99a7d);
 }
 body[data-season="winter"] #seasonal-landscape{
-  background-image:linear-gradient(180deg,rgba(248,251,255,.22),rgba(248,251,255,.04) 45%,rgba(236,243,249,.24)),url("https://res-2.cloudinary.com/jnto/image/upload/w_1200%2Ch_1800%2Cc_fill%2Cf_auto%2Cfl_lossy%2Cq_auto/v1517768973/insta/visitjapanjp-instagram-4225865829.jpg");
-  background-size:cover;background-position:center 50%;background-repeat:no-repeat;
+  background:radial-gradient(ellipse at 78% 18%,rgba(255,255,255,.82),transparent 32%),radial-gradient(ellipse at 8% 62%,rgba(139,166,188,.24),transparent 50%),linear-gradient(180deg,#dce7f0,#e9eef0 48%,#b8cbd7);
 }
 /* Restore the earlier compact, flat bottom navigation (not the oversized jelly capsule). */
 .bottom-nav{
