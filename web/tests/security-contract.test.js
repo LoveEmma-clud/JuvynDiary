@@ -899,10 +899,15 @@ test("public Square diary photos open an accessible full-screen viewer with keyb
 
 
 test("full bleed seasonal atmosphere stays behind functional UI and renders independent seasonal particles", () => {
-  assert.ok(app.includes('const glyphs = { spring:"✿", summer:"❧", autumn:"🍁", winter:"❄" }'));
+  assert.ok(app.includes('particle.dataset.season = activeSeason'));
+  assert.ok(app.includes('const activeSeason = ["spring", "summer", "autumn", "winter"].includes(season) ? season : "spring"'));
   assert.ok(app.includes('for (let i = 0; i < 34; i++)'));
   assert.ok(css.includes('#seasonal-landscape {'));
   assert.ok(css.includes('#seasonal-particles { position:fixed'));
+  assert.ok(css.includes('.season-particle[data-season="spring"]::before'));
+  assert.ok(css.includes('.season-particle[data-season="summer"]::before'));
+  assert.ok(css.includes('.season-particle[data-season="autumn"]::before'));
+  assert.ok(css.includes('.season-particle[data-season="winter"]::before'));
   assert.ok(css.includes('.japan-scene { display:none !important; }'));
   assert.ok(css.includes('#view-root { position:relative; z-index:1; }'));
   assert.ok(css.includes('@media(prefers-reduced-motion:reduce){#seasonal-landscape{transition:none}#seasonal-particles{display:none}}'));
