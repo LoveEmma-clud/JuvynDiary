@@ -382,6 +382,7 @@ import { createClient } from "@supabase/supabase-js";
     const nav = document.querySelector(".bottom-nav");
     if (!nav) return;
     let holdTimer = 0, activePointer = null, startX = 0, baseX = 0, dragging = false, moved = false;
+    let dragViews = [], dragStartIndex = 0, lastPreviewIndex = -1;
     const limit = () => Math.min(34, Math.max(16, (window.innerWidth - nav.getBoundingClientRect().width) / 2 + 22));
     const clearHold = () => { if (holdTimer) window.clearTimeout(holdTimer); holdTimer = 0; };
     nav.addEventListener("pointerdown", event => {
@@ -389,6 +390,9 @@ import { createClient } from "@supabase/supabase-js";
       clearHold(); activePointer = event.pointerId; startX = event.clientX; moved = false; dragging = false;
       holdTimer = window.setTimeout(() => {
         dragging = true; nav.classList.add("nav-drag-test");
+        dragViews = [...nav.querySelectorAll(".nav-item:not(.hidden)")].map(button => button.dataset.view);
+        dragStartIndex = Math.max(0, dragViews.indexOf(nav.querySelector(".nav-item.active:not(.hidden)")?.dataset.view));
+        lastPreviewIndex = dragStartIndex;
         try { nav.setPointerCapture(activePointer); } catch {}
       }, 480);
     });
@@ -398,7 +402,17 @@ import { createClient } from "@supabase/supabase-js";
       if (!dragging) return;
       moved = true;
       const dx = event.clientX - startX;
-      nav.style.setProperty("--nav-test-x", Math.max(-limit(), Math.min(limit(), baseX + dx)) + "px");
+      nav.style.setProperty("--nav-test-x", Math.max(-limit(), Math.min(limit(), baseX + dx * .28)) + "px");
+      // Each horizontal drag step previews the corresponding page, so the whole
+      // interface follows the finger instead of merely moving the dock.
+      const itemWidth = Math.max(42, nav.getBoundingClientRect().width / Math.max(1, dragViews.length));
+      const steps = Math.trunc(Math.abs(dx) / (itemWidth * .72));
+      const direction = dx < 0 ? 1 : -1;
+      const nextIndex = Math.max(0, Math.min(dragViews.length - 1, dragStartIndex + direction * steps));
+      if (dragViews[nextIndex] && nextIndex !== lastPreviewIndex) {
+        lastPreviewIndex = nextIndex;
+        switchView(dragViews[nextIndex]);
+      }
       event.preventDefault();
     });
     const finish = event => {
@@ -407,6 +421,7 @@ import { createClient } from "@supabase/supabase-js";
       if (dragging) {
         baseX = 0;
         nav.classList.remove("nav-drag-test");
+        updateNavIndicator();
         nav.style.setProperty("--nav-test-x", "0px");
         nav.dataset.dragged = "true";
         window.setTimeout(() => { delete nav.dataset.dragged; }, 120);
