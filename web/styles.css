@@ -1281,3 +1281,42 @@ body::after {
 .scene-machiya { background: linear-gradient(110deg, #e8e0d6, #e5d8ca 52%, #eee6dc); }
 @media (max-width: 420px) { .japan-scene { height: 96px; border-radius: 10px; } }
 @media (prefers-reduced-motion: reduce) { .japan-scene { scroll-behavior: auto; } }
+
+
+/* Seasonal atmosphere: keep the original falling-particle motion and morph its appearance gently. */
+body::before,
+body::after {
+  transition:
+    background 1800ms ease,
+    border-radius 1800ms ease,
+    clip-path 1800ms ease,
+    opacity 1800ms ease;
+}
+body[data-season="spring"]::before,
+body[data-season="spring"]::after {
+  background: linear-gradient(145deg, rgba(255,232,241,.92), rgba(226,139,174,.62));
+  border-radius: 85% 15% 85% 15%;
+  clip-path: none;
+}
+body[data-season="summer"]::before,
+body[data-season="summer"]::after {
+  background: linear-gradient(145deg, rgba(220,239,194,.88), rgba(112,157,105,.62));
+  border-radius: 70% 8% 70% 8%;
+  clip-path: ellipse(48% 50% at 50% 50%);
+}
+body[data-season="autumn"]::before,
+body[data-season="autumn"]::after {
+  background: linear-gradient(145deg, rgba(248,205,143,.94), rgba(190,91,58,.72));
+  border-radius: 65% 8% 65% 8%;
+  clip-path: polygon(50% 0%, 62% 35%, 96% 20%, 72% 52%, 92% 82%, 55% 68%, 38% 100%, 35% 65%, 4% 78%, 27% 48%, 8% 18%, 42% 34%);
+}
+body[data-season="winter"]::before,
+body[data-season="winter"]::after {
+  background: linear-gradient(145deg, rgba(255,255,255,.98), rgba(205,222,239,.82));
+  border-radius: 50%;
+  clip-path: polygon(50% 0%, 62% 34%, 95% 25%, 75% 50%, 95% 75%, 62% 66%, 50% 100%, 38% 66%, 5% 75%, 25% 50%, 5% 25%, 38% 34%);
+}
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  body::after { transition: none; }
+}
