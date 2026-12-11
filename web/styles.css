@@ -1812,3 +1812,11 @@ body[data-season="summer"] #seasonal-landscape::after {
   background:none!important;
   filter:none!important;
 }
+
+
+/* Locally bundled Tokyo seasonal photographs: each primary section gets its own real scene. */
+#seasonal-landscape{background-repeat:no-repeat;background-size:cover;background-position:center;}
+body[data-season="spring"] #seasonal-landscape{background-image:linear-gradient(180deg,rgba(255,250,249,.30),rgba(255,250,249,.08) 48%,rgba(255,250,249,.28)),url("./assets/seasonal/spring.webp");}
+body[data-season="summer"] #seasonal-landscape{background-image:linear-gradient(180deg,rgba(249,255,249,.28),rgba(249,255,249,.06) 48%,rgba(249,255,249,.26)),url("./assets/seasonal/summer.webp");}
+body[data-season="autumn"] #seasonal-landscape{background-image:linear-gradient(180deg,rgba(255,249,241,.24),rgba(255,249,241,.04) 48%,rgba(255,249,241,.24)),url("./assets/seasonal/autumn.webp");}
+body[data-season="winter"] #seasonal-landscape{background-image:linear-gradient(180deg,rgba(247,251,255,.32),rgba(247,251,255,.08) 48%,rgba(247,251,255,.30)),url("./assets/seasonal/winter.webp");}
