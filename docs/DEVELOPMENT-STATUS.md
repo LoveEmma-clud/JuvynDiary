@@ -153,3 +153,15 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - Replaced the CSS-drawn torii/sun/landscape shapes and heavy blur layers with a real photograph of the Itsukushima Shrine torii at sunset (Miyajima, Japan). The photograph is by Jakub Hałun and licensed CC BY 4.0; attribution and license are retained here: https://commons.wikimedia.org/wiki/File:Itsukushima-jinja_torii_at_sunset,_Miyajima,_Japan,_20240816_1839_4180.jpg
 - Kept the remaining page scenery deliberately quiet, using restrained natural color fields rather than pretending to be photographs or adding more synthetic Japanese motifs.
 - Removed decorative pseudo-elements and masks from the scene strips to reduce the artificial/AI-generated appearance. Physical-device visual checks and network availability of the remote photo remain outstanding.
+
+
+## Automated development check (2026-12-11, 15:40 JST)
+
+- Re-verified the active development branch `feature/android-developer-test-apk`; head is `905d7e245beba675bafb9248a70feb478e7b3252`. The latest commit only adjusts a regression-test expectation for explicit particle visibility handling.
+- On that exact head, GitHub Actions PWA run [#48723875891](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/48723875891) passed: dependency install, web access-control tests, production PWA build, production bundle secret scan, and artifact upload.
+- On that exact head, Android developer APK run [#48723875890](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/48723875890) passed: web access-control tests, developer-preview PWA packaging, packaged-web secret scan, Android debug APK build, and artifact upload.
+- Two earlier runs on intermediate commit `ed6d99aac77c43174ba5f8941262329259e5378d` failed; the later head `905d7e2` has successful PWA and APK runs. Do not treat intermediate failures as current-head failures.
+- The repository still has two open draft PRs (#1 and #2), both targeting `main` from older branches; neither represents this active branch. Their branch histories must not be merged/rebased automatically.
+- No source-code changes were made in this check. The standing owner OTP rule for source changes remains in force; production database/secrets/deployment and paid-service boundaries remain unchanged.
+- Reproducibility note: `web/package.json` exposes `test`, `build`, and `check:dist`; the inspected workflows currently use `npm install`, and no `package-lock.json` is present in `web/`. A lockfile and `npm ci` migration are worthwhile but alter build/source configuration and are deferred until the required code-change approval gate is working.
+- Remaining release blockers include production schema/functions not deployed, two-account RLS and photo-storage isolation not run, provider credentials/live moderation tests absent, and physical iPhone/Android plus mainland-China network verification outstanding.
