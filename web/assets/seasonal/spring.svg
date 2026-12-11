@@ -9,7 +9,24 @@
 <circle cx="720" cy="270" r="94" fill="#fff4e6" opacity=".72"/>
 <path d="M0 680 Q180 500 360 650 Q540 490 900 650 V1100 H0Z" fill="#b7c9bd"/>
 <path d="M170 680 L440 390 L710 680Z" fill="#a8b6b4"/><path d="M330 512 L440 390 L555 512 L500 495 L455 518 L420 492 L385 516Z" fill="#f8f3ee"/>
-<path d="M0 850 Q180 720 360 840 T900 820 V1600 H0Z" fill="#8da88e"/>
+
+<!-- Tokyo Tower landmark, deliberately prominent in the spring Tokyo skyline. -->
+<g id="tokyo-tower" transform="translate(615 360)">
+  <path d="M0 640 L105 0 L210 640Z" fill="#e95b4f" stroke="#fff0e8" stroke-width="13"/>
+  <path d="M35 430 H175 M53 315 H157 M70 205 H140 M88 95 H122" stroke="#fff0e8" stroke-width="15" fill="none"/>
+  <path d="M0 640 L175 315 M210 640 L35 315 M35 430 L175 205 M175 430 L35 205 M53 315 L157 95 M157 315 L53 95" stroke="#fff1e8" stroke-width="8" fill="none"/>
+  <path d="M80 640 L105 0 L130 640" fill="none" stroke="#c94543" stroke-width="8"/>
+  <rect x="91" y="-42" width="28" height="55" fill="#f4f0e9"/>
+  <path d="M95 -42 L105 -100 L115 -42Z" fill="#df514b"/>
+  <rect x="74" y="450" width="62" height="70" fill="#fff1e8" opacity=".9"/>
+  <rect x="82" y="463" width="46" height="42" fill="#9fbac0"/>
+  <path d="M-28 640 H238" stroke="#765e5b" stroke-width="20" stroke-linecap="round"/>
+</g>
+<g fill="#788b91" opacity=".78">
+  <path d="M500 1000 V780 H560 V1000Z M570 1000 V700 H610 V1000Z M835 1000 V760 H890 V1000Z M770 1000 V830 H820 V1000Z"/>
+  <path d="M510 810 H550 M580 730 H600 M845 790 H880 M780 860 H810" stroke="#f7e9df" stroke-width="9"/>
+</g>
+\n<path d="M0 850 Q180 720 360 840 T900 820 V1600 H0Z" fill="#8da88e"/>
 <path d="M0 1100 Q260 970 470 1100 T900 1040 V1600 H0Z" fill="#6f967d"/>
 <path d="M0 1330 Q240 1200 470 1320 T900 1280 V1600 H0Z" fill="#b5c7b0"/>
 <path d="M390 1600 Q450 1390 540 1260 Q590 1170 670 1110" fill="none" stroke="#e9d9c8" stroke-width="150"/>
