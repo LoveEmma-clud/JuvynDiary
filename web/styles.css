@@ -1555,3 +1555,9 @@ body[data-season="winter"] #seasonal-landscape{
   #seasonal-landscape{transition:none}
   #seasonal-particles .season-particle{animation:none!important;opacity:.72!important}
 }
+
+/* Ensure the seasonal particles are positioned in the viewport and remain visible. */
+#seasonal-particles{position:fixed;inset:0;z-index:3;overflow:hidden;pointer-events:none;contain:strict}
+#seasonal-particles .season-particle{position:absolute;left:var(--x);top:-12vh;transform:translate3d(0,-10vh,0);will-change:transform;pointer-events:none}
+.bottom-nav.nav-drag-test,.bottom-nav.nav-drag-test .nav-item,.bottom-nav.nav-drag-test .nav-item::before,.bottom-nav.nav-drag-test .nav-item span{transition:none!important}
+.bottom-nav.nav-drag-test{touch-action:pan-y}
