@@ -629,7 +629,12 @@ import { createClient } from "@supabase/supabase-js";
     document.querySelectorAll(".view").forEach(view => view.classList.add("hidden"));
     $("#" + name + "-view").classList.remove("hidden");
     const navItems = [...document.querySelectorAll(".nav-item")].filter(button => !button.classList.contains("hidden"));
-    navItems.forEach(button => button.classList.toggle("active", button.dataset.view === name));
+    navItems.forEach(button => {
+      const selected = button.dataset.view === name;
+      button.classList.toggle("active", selected);
+      if (selected) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    });
     updateNavIndicator();
     show("#settings-main-content", true);
     show("#settings-easter-egg-view", false);
