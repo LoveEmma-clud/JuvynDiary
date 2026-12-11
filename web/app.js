@@ -426,6 +426,7 @@ import { createClient } from "@supabase/supabase-js";
       clearHold();
       if (dragging) {
         nav.classList.remove("nav-drag-test");
+        nav.style.setProperty("--nav-test-x", "0px");
         updateNavIndicator();
         nav.dataset.dragged = "true";
         window.setTimeout(() => { delete nav.dataset.dragged; }, 180);
