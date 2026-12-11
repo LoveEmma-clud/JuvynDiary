@@ -364,8 +364,14 @@ import { createClient } from "@supabase/supabase-js";
 
   window.addEventListener("resize", updateNavIndicator, { passive: true });
 
+  function updateSeasonalAtmosphere(viewName) {
+    const seasons = { square: "spring", write: "summer", feedback: "autumn", messages: "winter", me: "autumn" };
+    document.body.dataset.season = seasons[viewName] || document.body.dataset.season || "spring";
+  }
+
   function switchView(name) {
     if (isGuest && name !== "square") return;
+    updateSeasonalAtmosphere(name);
     document.querySelectorAll(".view").forEach(view => view.classList.add("hidden"));
     $("#" + name + "-view").classList.remove("hidden");
     const navItems = [...document.querySelectorAll(".nav-item")].filter(button => !button.classList.contains("hidden"));
