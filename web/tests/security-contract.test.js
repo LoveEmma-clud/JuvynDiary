@@ -871,7 +871,7 @@ test("seasonal scenery stays offline-safe and uses no external image host", () =
 test("long-press navigation drag uses a frame-rate-independent smooth follow and settles elastically", () => {
   assert.ok(app.includes("const HOLD_TO_DRAG_MS = 220"));
   assert.ok(app.includes("const DRAG_THRESHOLD = 6"));
-  assert.ok(app.includes("const FOLLOW_TIME_CONSTANT_MS = 48"));
+  assert.ok(app.includes("const FOLLOW_TIME_CONSTANT_MS = 12"));
   assert.ok(app.includes("Math.exp(-elapsed / FOLLOW_TIME_CONSTANT_MS)"));
   assert.ok(app.includes("requestAnimationFrame(paintDragFrame)"));
   assert.ok(app.includes("nav.classList.add(\"nav-drag-test\")"));
@@ -924,4 +924,11 @@ test("full bleed seasonal atmosphere stays behind functional UI and renders inde
   assert.match(css, /#view-root\s*\{\s*position:relative;\s*z-index:1;/);
   assert.ok(css.includes("#seasonal-particles .season-particle{animation:none!important;opacity:.72!important}"));
   assert.ok(!html.includes('class="japan-scene'));
+});
+
+test("drag tracking disables competing CSS transitions so RAF remains the sole position writer", () => {
+  const dragRules = css.slice(css.lastIndexOf("/* RAF writes the dock indicator"));
+  assert.ok(dragRules.includes(".bottom-nav.nav-drag-test .nav-indicator"));
+  assert.ok(dragRules.includes("transition:none!important"));
+  assert.ok(dragRules.includes("will-change:transform,width"));
 });
