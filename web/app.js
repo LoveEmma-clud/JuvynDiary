@@ -373,7 +373,7 @@ import { createClient } from "@supabase/supabase-js";
       { transform: `translate3d(${x}px, 0, 0) scaleX(1.17)`, offset: .68 },
       { transform: `translate3d(${x}px, 0, 0) scaleX(.94)`, offset: .86 },
       { transform: `${targetTransform} scaleX(1)`, offset: 1 }
-    ], { duration: 620, easing: "cubic-bezier(.2,.9,.25,1)", fill: "none" });
+    ], { duration: 260, easing: "cubic-bezier(.22,.75,.25,1)", fill: "none" });
     navIndicatorAnimation.onfinish = () => {
       navIndicatorAnimation?.cancel();
       navIndicatorAnimation = null;
@@ -388,7 +388,7 @@ import { createClient } from "@supabase/supabase-js";
     if (!nav) return;
     const HOLD_TO_DRAG_MS = 220;
     const DRAG_THRESHOLD = 6;
-    const FOLLOW_TIME_CONSTANT_MS = 48;
+    const FOLLOW_TIME_CONSTANT_MS = 12;
     let activePointer = null, startX = 0, startY = 0, holdTimer = 0;
     let holdReady = false, dragging = false;
     let dragItems = [], itemMetrics = [], lastIndex = -1;
