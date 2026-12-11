@@ -660,6 +660,17 @@ test("bottom navigation uses a compact soft Liquid Glass capsule, sliding state 
   assert.ok(css.includes("padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px))"));
 });
 
+test("display settings expose four persisted floating-effect density levels", () => {
+  assert.ok(html.includes('id="settings-particle-density"'));
+  for (const value of ["none", "few", "moderate", "many"]) assert.ok(html.includes('value="' + value + '"'));
+  assert.ok(app.includes('particleDensity: ["none", "few", "moderate", "many"].includes(saved.particleDensity)'));
+  assert.ok(app.includes('$("#settings-particle-density").value = userSettings.particleDensity'));
+  assert.ok(app.includes("--particle-before-shadows"));
+  assert.ok(app.includes("--particle-after-shadows"));
+  assert.ok(css.includes("box-shadow: var(--particle-before-shadows, none)"));
+  assert.ok(css.includes("box-shadow: var(--particle-after-shadows, none)"));
+});
+
 test("settings expose a persisted 30/60/120 FPS motion preference with device-limit disclosure", () => {
   assert.ok(html.includes('id="settings-frame-rate"'));
   assert.ok(html.includes('value="30"'));
