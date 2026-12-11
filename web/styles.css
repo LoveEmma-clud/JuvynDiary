@@ -1326,62 +1326,58 @@ body[data-season="winter"]::after {
 }
 
 
-/* Full-bleed seasonal scenery: atmospheric landscape stays behind all controls. */
-.japan-scene { display:none !important; }
-#seasonal-landscape {
-  position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;
-  opacity:1; transition:background 1.8s ease;
+/* Seasonal scenery: quiet, atmospheric layers; no geometric icons or hard-edged hills. */
+body::before,body::after{display:none!important;content:none!important}
+.japan-scene{display:none!important}
+#seasonal-landscape{
+  position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  opacity:1;transition:background 1.6s ease;
   background:
-    radial-gradient(ellipse at 76% 16%, rgba(255,238,218,.84) 0 5%, transparent 24%),
-    linear-gradient(180deg,#f6dce1 0%,#f5e6df 37%,#d9e3df 68%,#9eb6ac 100%);
+    radial-gradient(ellipse 58% 30% at 78% 23%,rgba(255,244,226,.72),transparent 72%),
+    radial-gradient(ellipse 78% 24% at 12% 82%,rgba(147,177,156,.23),transparent 76%),
+    radial-gradient(ellipse 70% 28% at 92% 90%,rgba(131,166,151,.22),transparent 75%),
+    linear-gradient(180deg,#f8e9eb 0%,#f5e9e4 42%,#e4e9df 74%,#c4d8cf 100%);
 }
-#seasonal-landscape::before,#seasonal-landscape::after {
-  content:""; position:absolute; inset:0; pointer-events:none;
+#seasonal-landscape::before,#seasonal-landscape::after{
+  content:"";position:absolute;inset:-5%;pointer-events:none;
 }
-#seasonal-landscape::before {
+#seasonal-landscape::before{
   background:
-    radial-gradient(ellipse at 12% 76%,rgba(103,139,119,.42) 0 12%,transparent 36%),
-    radial-gradient(ellipse at 88% 80%,rgba(91,129,111,.42) 0 14%,transparent 38%),
-    linear-gradient(164deg,transparent 0 56%,rgba(113,151,135,.32) 56.2% 67%,transparent 67.2%),
-    linear-gradient(195deg,transparent 0 62%,rgba(83,126,111,.24) 62.2% 76%,transparent 76.2%);
-  opacity:.92;
+    radial-gradient(ellipse 32% 18% at 2% 43%,rgba(111,145,119,.20),transparent 78%),
+    radial-gradient(ellipse 38% 21% at 100% 48%,rgba(111,145,119,.18),transparent 78%),
+    radial-gradient(ellipse 45% 16% at 30% 96%,rgba(255,255,255,.34),transparent 80%);
+  filter:blur(18px);opacity:.9;
 }
-#seasonal-landscape::after {
-  background:linear-gradient(180deg,rgba(255,250,247,.08),rgba(255,250,247,.22) 65%,rgba(255,250,247,.42));
+#seasonal-landscape::after{
+  background:linear-gradient(180deg,rgba(255,250,248,.14) 0%,rgba(255,250,248,.06) 45%,rgba(255,250,248,.2) 100%);
 }
-body[data-season="summer"] #seasonal-landscape {
-  background:radial-gradient(ellipse at 78% 14%,rgba(255,246,208,.88) 0 6%,transparent 24%),linear-gradient(180deg,#b9d9d4 0%,#dce9d9 38%,#b7cdb0 68%,#668d70 100%);
+body[data-season="summer"] #seasonal-landscape{
+  background:
+    radial-gradient(ellipse 58% 32% at 80% 18%,rgba(255,245,205,.68),transparent 72%),
+    radial-gradient(ellipse 75% 35% at 4% 55%,rgba(65,119,79,.26),transparent 78%),
+    radial-gradient(ellipse 75% 36% at 100% 64%,rgba(63,119,76,.28),transparent 78%),
+    linear-gradient(180deg,#c9dfd8 0%,#e3ead9 42%,#b8cdb2 76%,#91b39a 100%);
 }
-body[data-season="summer"] #seasonal-landscape::before {
-  background:radial-gradient(ellipse at 8% 78%,rgba(54,111,72,.58) 0 18%,transparent 39%),radial-gradient(ellipse at 91% 76%,rgba(52,104,67,.58) 0 20%,transparent 40%),linear-gradient(168deg,transparent 0 57%,rgba(87,139,94,.34) 57.2% 73%,transparent 73.2%);
+body[data-season="autumn"] #seasonal-landscape{
+  background:
+    radial-gradient(ellipse 58% 30% at 78% 19%,rgba(255,226,183,.72),transparent 72%),
+    radial-gradient(ellipse 78% 28% at 0% 60%,rgba(166,111,71,.24),transparent 78%),
+    radial-gradient(ellipse 78% 30% at 100% 66%,rgba(166,102,62,.26),transparent 78%),
+    linear-gradient(180deg,#ecd4c7 0%,#f0e2d2 42%,#d2b99c 76%,#b99a7b 100%);
 }
-body[data-season="autumn"] #seasonal-landscape {
-  background:radial-gradient(ellipse at 78% 15%,rgba(255,223,177,.86) 0 6%,transparent 25%),linear-gradient(180deg,#eac8b4 0%,#ead9c7 38%,#c9ad8e 69%,#9a795e 100%);
+body[data-season="winter"] #seasonal-landscape{
+  background:
+    radial-gradient(ellipse 58% 30% at 78% 18%,rgba(255,255,255,.86),transparent 72%),
+    radial-gradient(ellipse 75% 30% at 0% 62%,rgba(146,170,188,.22),transparent 78%),
+    radial-gradient(ellipse 75% 30% at 100% 65%,rgba(146,170,188,.24),transparent 78%),
+    linear-gradient(180deg,#dce6ef 0%,#edf0f2 44%,#d5e0e7 78%,#b8cbd7 100%);
 }
-body[data-season="autumn"] #seasonal-landscape::before {
-  background:radial-gradient(ellipse at 8% 77%,rgba(157,93,58,.52) 0 17%,transparent 39%),radial-gradient(ellipse at 91% 77%,rgba(171,105,58,.55) 0 19%,transparent 40%),linear-gradient(168deg,transparent 0 57%,rgba(177,124,78,.34) 57.2% 73%,transparent 73.2%);
-}
-body[data-season="winter"] #seasonal-landscape {
-  background:radial-gradient(ellipse at 77% 15%,rgba(255,255,255,.92) 0 6%,transparent 25%),linear-gradient(180deg,#cbd9e7 0%,#e5eaf0 40%,#c8d4dc 69%,#9aadb9 100%);
-}
-body[data-season="winter"] #seasonal-landscape::before {
-  background:radial-gradient(ellipse at 7% 78%,rgba(103,129,146,.38) 0 17%,transparent 39%),radial-gradient(ellipse at 92% 77%,rgba(112,139,154,.4) 0 19%,transparent 40%),linear-gradient(168deg,transparent 0 57%,rgba(150,174,188,.35) 57.2% 73%,transparent 73.2%);
-}
-#seasonal-particles { position:fixed; inset:0; z-index:1; pointer-events:none; overflow:hidden; }
-.season-particle {
-  position:absolute; top:-9vh; left:var(--x); font-size:var(--size);
-  line-height:1; color:var(--tone); opacity:var(--alpha);
-  filter:drop-shadow(0 1px 2px rgba(70,55,55,.12));
-  animation:season-particle-fall var(--duration) linear var(--delay) infinite;
-  transform:translate3d(0,-10vh,0) rotate(0deg); will-change:transform;
-}
-@keyframes season-particle-fall {
-  0%{transform:translate3d(0,-10vh,0) rotate(0deg)}
-  25%{transform:translate3d(var(--drift-a),28vh,0) rotate(100deg)}
-  55%{transform:translate3d(var(--drift-b),62vh,0) rotate(245deg)}
-  80%{transform:translate3d(var(--drift-c),91vh,0) rotate(390deg)}
-  100%{transform:translate3d(var(--drift-d),116vh,0) rotate(540deg)}
-}
+#app-screen{position:relative;z-index:2;background:transparent}
+#view-root{position:relative;z-index:1}
+#seasonal-particles{z-index:1}
+.app-header{position:sticky;z-index:5}
+.bottom-nav{z-index:10}
+@media(prefers-reduced-motion:reduce){#seasonal-landscape{transition:none}}
 #app-screen { position:relative; z-index:2; background:transparent; }
 #view-root { position:relative; z-index:1; }
 .app-header { position:sticky; z-index:5; }
