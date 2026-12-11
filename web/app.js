@@ -1165,8 +1165,20 @@ import { createClient } from "@supabase/supabase-js";
 
   async function loadSocialConnections() {
     if (developerPreview) {
-      $("#friend-requests").textContent = "开发者预览模式不连接好友服务。";
-      $("#friend-list").textContent = "好友列表需要云端服务。";
+      const requests = $("#friend-requests");
+      const friends = $("#friend-list");
+      requests.replaceChildren(Object.assign(document.createElement("div"), {
+        className: "empty-state compact-empty",
+        textContent: "目前没有好友申请。"
+      }));
+      friends.replaceChildren(Object.assign(document.createElement("div"), {
+        className: "empty-state compact-empty",
+        textContent: "本地预览暂不连接好友服务；接入云端后即可添加和管理好友。"
+      }));
+      announce("#friend-message", "当前是本地开发者预览，好友申请与二维码扫描需要云端服务。");
+      $("#add-friend-button").disabled = true;
+      $("#scan-friend-qr").disabled = true;
+      $("#friend-identity").disabled = true;
       return;
     }
     if (!client || !currentUser || isGuest) return;
