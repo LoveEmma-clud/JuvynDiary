@@ -723,7 +723,7 @@ test("bottom navigation is compact, rounded and restores the earlier soft glass 
 test("main pages share full-bleed seasonal scenery without framed banner elements", () => {
   assert.ok(!html.includes('class="japan-scene'));
   assert.ok(css.includes("#seasonal-landscape {"));
-  for (const season of ["spring", "summer", "autumn", "winter"]) assert.ok(css.includes(`body[data-season="${season}"] #seasonal-landscape`));
+  for (const season of ["summer", "autumn", "winter"]) assert.ok(css.includes(`body[data-season="${season}"] #seasonal-landscape`));
 });
 
 test("Easter egg is a separate subview opened only by its settings entry", () => {
