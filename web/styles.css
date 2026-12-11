@@ -1454,3 +1454,76 @@ input:not([type=radio]):not([type=file]),textarea,select{border-radius:11px;padd
 @media(min-width:700px){
   .view-root{padding-top:22px;padding-bottom:28px}
 }
+
+
+/* Natural, dimensional seasonal particles (CSS-drawn; no emoji glyphs). */
+#seasonal-particles .season-particle{
+  width:var(--size);height:calc(var(--size) * 1.18);
+  display:block;line-height:0;font-size:0;
+  color:transparent;opacity:var(--alpha);
+  filter:drop-shadow(0 2px 2px rgba(58,48,44,.16));
+  animation:season-particle-fall var(--duration) ease-in-out var(--delay) infinite;
+}
+#seasonal-particles .season-particle::before,
+#seasonal-particles .season-particle::after{
+  content:"";position:absolute;inset:0;display:block;
+  transform:rotate(var(--turn,0deg));
+}
+#seasonal-particles .season-particle[data-season="spring"]::before{
+  inset:10% 8% 10% 8%;
+  border-radius:78% 12% 76% 18%;
+  clip-path:polygon(50% 0%,67% 13%,91% 20%,100% 43%,83% 69%,58% 100%,35% 83%,12% 65%,0 39%,20% 17%);
+  background:linear-gradient(135deg,#fff5f5 0%,#f7b9cc 40%,#e88eae 76%,#c96891 100%);
+  box-shadow:inset -2px -2px 4px rgba(153,66,102,.2),inset 2px 2px 4px rgba(255,255,255,.7);
+}
+#seasonal-particles .season-particle[data-season="spring"]::after{
+  inset:24% 48% 18% 48%;width:1px;
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.82),rgba(178,91,125,.3));
+  transform:rotate(calc(var(--turn,0deg) + 18deg));
+}
+#seasonal-particles .season-particle[data-season="summer"]::before{
+  inset:4% 17% 4% 17%;
+  border-radius:100% 0 100% 0;
+  clip-path:polygon(50% 0%,67% 13%,87% 25%,100% 50%,77% 74%,50% 100%,24% 76%,0 50%,18% 25%);
+  background:linear-gradient(115deg,#e5f2c6 0%,#91c879 35%,#4e9a61 72%,#2e704b 100%);
+  box-shadow:inset -2px -2px 4px rgba(28,83,47,.26),inset 2px 2px 4px rgba(255,255,255,.42);
+}
+#seasonal-particles .season-particle[data-season="summer"]::after{
+  inset:8% 49% 8% 49%;width:1px;
+  background:linear-gradient(180deg,rgba(240,255,221,.2),rgba(238,255,222,.85),rgba(32,103,55,.5));
+  transform:rotate(calc(var(--turn,0deg) + 12deg));
+}
+#seasonal-particles .season-particle[data-season="autumn"]::before{
+  inset:7% 5% 7% 5%;
+  clip-path:polygon(50% 0%,59% 17%,76% 8%,79% 28%,100% 31%,86% 49%,96% 66%,73% 70%,68% 94%,51% 81%,34% 100%,28% 77%,5% 72%,17% 53%,0 36%,23% 29%,25% 10%,42% 18%);
+  background:linear-gradient(135deg,#f8d18b 0%,#e99a45 35%,#c65e2d 72%,#8d3e2a 100%);
+  box-shadow:inset -2px -2px 4px rgba(111,49,25,.3),inset 2px 2px 4px rgba(255,239,192,.55);
+}
+#seasonal-particles .season-particle[data-season="autumn"]::after{
+  inset:12% 49% 9% 49%;width:1px;
+  background:linear-gradient(180deg,rgba(255,235,184,.1),rgba(255,229,173,.85),rgba(110,52,28,.55));
+  transform:rotate(calc(var(--turn,0deg) + 5deg));
+}
+#seasonal-particles .season-particle[data-season="winter"]{
+  width:calc(var(--size) * .92);height:calc(var(--size) * .92);
+}
+#seasonal-particles .season-particle[data-season="winter"]::before{
+  inset:5%;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.98) 0deg 5deg,rgba(213,232,246,.15) 5deg 27deg);
+  filter:drop-shadow(0 0 2px rgba(255,255,255,.9));
+}
+#seasonal-particles .season-particle[data-season="winter"]::after{
+  inset:22%;border:1px solid rgba(255,255,255,.9);border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.95) 0 13%,transparent 18%);
+  box-shadow:0 0 5px rgba(255,255,255,.55);
+}
+@keyframes season-particle-fall{
+  0%{transform:translate3d(0,-10vh,0) rotate(0deg)}
+  20%{transform:translate3d(var(--drift-a),18vh,0) rotate(85deg)}
+  45%{transform:translate3d(var(--drift-b),48vh,0) rotate(205deg)}
+  72%{transform:translate3d(var(--drift-c),82vh,0) rotate(350deg)}
+  100%{transform:translate3d(var(--drift-d),116vh,0) rotate(510deg)}
+}
+@media(prefers-reduced-motion:reduce){
+  #seasonal-particles .season-particle{animation:none!important;display:none!important}
+}
