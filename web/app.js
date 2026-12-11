@@ -377,6 +377,57 @@ import { createClient } from "@supabase/supabase-js";
     };
   }
 
+  // Long-press the dock for a horizontal drag test. A normal tap still activates navigation.
+  (() => {
+    const nav = document.querySelector(".bottom-nav");
+    if (!nav) return;
+    let holdTimer = 0, activePointer = null, startX = 0, baseX = 0, dragging = false, moved = false;
+    const limit = () => Math.min(34, Math.max(16, (window.innerWidth - nav.getBoundingClientRect().width) / 2 + 22));
+    const clearHold = () => { if (holdTimer) window.clearTimeout(holdTimer); holdTimer = 0; };
+    nav.addEventListener("pointerdown", event => {
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      clearHold(); activePointer = event.pointerId; startX = event.clientX; moved = false; dragging = false;
+      holdTimer = window.setTimeout(() => {
+        dragging = true; nav.classList.add("nav-drag-test");
+        try { nav.setPointerCapture(activePointer); } catch {}
+      }, 480);
+    });
+    nav.addEventListener("pointermove", event => {
+      if (event.pointerId !== activePointer) return;
+      if (!dragging && Math.abs(event.clientX - startX) > 9) clearHold();
+      if (!dragging) return;
+      moved = true;
+      const dx = event.clientX - startX;
+      nav.style.setProperty("--nav-test-x", Math.max(-limit(), Math.min(limit(), baseX + dx)) + "px");
+      event.preventDefault();
+    });
+    const finish = event => {
+      if (event.pointerId !== activePointer) return;
+      clearHold();
+      if (dragging) {
+        const raw = Number.parseFloat(nav.style.getPropertyValue("--nav-test-x")) || 0;
+        baseX = Math.abs(raw) < 2 ? 0 : raw;
+        nav.classList.remove("nav-drag-test");
+        nav.style.setProperty("--nav-test-x", baseX + "px");
+        if (moved) {
+          nav.dataset.dragged = "true";
+          window.setTimeout(() => { delete nav.dataset.dragged; }, 80);
+        }
+      }
+      activePointer = null; dragging = false;
+    };
+    nav.addEventListener("pointerup", finish);
+    nav.addEventListener("pointercancel", finish);
+    nav.addEventListener("lostpointercapture", finish);
+    nav.addEventListener("click", event => {
+      if (nav.dataset.dragged === "true") { event.preventDefault(); event.stopPropagation(); delete nav.dataset.dragged; }
+    }, true);
+    window.addEventListener("resize", () => {
+      baseX = Math.max(-limit(), Math.min(limit(), baseX));
+      nav.style.setProperty("--nav-test-x", baseX + "px");
+    }, { passive: true });
+  })();
+
   window.addEventListener("resize", updateNavIndicator, { passive: true });
 
 
