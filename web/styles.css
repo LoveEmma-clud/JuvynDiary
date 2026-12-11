@@ -1503,3 +1503,65 @@ input:not([type=radio]):not([type=file]),textarea,select{border-radius:11px;padd
   100%{transform:translate3d(var(--drift-d),116vh,0) rotate(510deg)}
 }
 @media(prefers-reduced-motion:reduce){#seasonal-particles .season-particle{animation:none!important;opacity:.72!important}}
+
+
+/* Real Japanese seasonal photography backgrounds. Keep the scene atmospheric and readable. */
+#seasonal-landscape{
+  background-image:
+    linear-gradient(180deg,rgba(255,248,247,.42) 0%,rgba(255,248,247,.16) 34%,rgba(245,248,243,.18) 72%,rgba(245,248,243,.34) 100%),
+    url("https://images.unsplash.com/photo-1763076704710-2b9c01783505?auto=format&fit=crop&w=1200&q=82");
+  background-size:cover;
+  background-position:center 48%;
+  background-repeat:no-repeat;
+}
+#seasonal-landscape::before{
+  background:linear-gradient(180deg,rgba(255,249,248,.10),transparent 35%,rgba(247,247,239,.16));
+  filter:none;opacity:1;
+}
+#seasonal-landscape::after{
+  background:linear-gradient(180deg,rgba(255,249,248,.14),rgba(255,249,248,.02) 48%,rgba(235,241,233,.22));
+}
+body[data-season="summer"] #seasonal-landscape{
+  background-image:linear-gradient(180deg,rgba(249,255,247,.28),rgba(246,250,239,.08) 42%,rgba(235,244,229,.22)),url("https://ppap.kinto-jp.com/spots_images/303-images/54370c83-a139-42c3-b7af-bb06e0ea0e0a.jpg");
+  background-size:cover;background-position:center 50%;background-repeat:no-repeat;
+}
+body[data-season="autumn"] #seasonal-landscape{
+  background-image:linear-gradient(180deg,rgba(255,248,239,.25),rgba(255,248,239,.04) 44%,rgba(248,239,224,.24)),url("https://okjapan.fr/images/fondamentaux/japon-automne-hero.webp");
+  background-size:cover;background-position:center 50%;background-repeat:no-repeat;
+}
+body[data-season="winter"] #seasonal-landscape{
+  background-image:linear-gradient(180deg,rgba(248,251,255,.22),rgba(248,251,255,.04) 45%,rgba(236,243,249,.24)),url("https://res-2.cloudinary.com/jnto/image/upload/w_1200%2Ch_1800%2Cc_fill%2Cf_auto%2Cfl_lossy%2Cq_auto/v1517768973/insta/visitjapanjp-instagram-4225865829.jpg");
+  background-size:cover;background-position:center 50%;background-repeat:no-repeat;
+}
+/* Restore the earlier compact, flat bottom navigation (not the oversized jelly capsule). */
+.bottom-nav{
+  left:0;right:0;bottom:0;width:100%;
+  height:calc(68px + env(safe-area-inset-bottom));
+  padding:6px 8px env(safe-area-inset-bottom);
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  border:0;border-top:1px solid rgba(168,133,145,.20);
+  border-radius:0!important;
+  background:rgba(255,253,251,.94)!important;
+  box-shadow:none!important;
+  backdrop-filter:blur(16px);
+}
+.nav-item{
+  min-width:0;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+  color:#9b898e;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;
+}
+.nav-item span{font-size:21px;line-height:1.1}
+.nav-item small{font-size:10px}
+.nav-item.active{color:#a85f80;font-weight:700}
+.nav-write span{
+  width:34px;height:34px;border-radius:12px;
+  background:#d58baa;color:#fff;display:grid;place-items:center;
+  font-size:25px;margin-top:-12px;
+  box-shadow:0 5px 12px rgba(145,107,89,.20);
+}
+.nav-write small{color:#a85f80}
+@media(prefers-reduced-motion:reduce){
+  #seasonal-landscape{transition:none}
+  #seasonal-particles .season-particle{animation:none!important;opacity:.72!important}
+}
