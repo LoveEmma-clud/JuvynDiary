@@ -1,8 +1,8 @@
 # JuvynDiary development status
 
-Updated: 2026-12-10 (UTC+8)
+Updated: 2026-12-11 (JST)
 Working branch: `feature/android-developer-test-apk`
-Latest code-validation commit: `45a52e70c25c4708a0f8bafe95ed88b06b1872a5`
+Latest code-validation commit: `af1f78c17b0507789c36f8f23a180992a47d7534`
 
 ## Branch and pull request
 
@@ -57,7 +57,7 @@ Latest code-validation commit: `45a52e70c25c4708a0f8bafe95ed88b06b1872a5`
 
 ## Automated validation
 
-Latest test/PWA/Android validation commit: `45a52e70c25c4708a0f8bafe95ed88b06b1872a5`.
+Latest test/PWA/Android validation commit: `af1f78c17b0507789c36f8f23a180992a47d7534`.
 
 - PWA workflow run [#288](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/48583617356) on the latest commit: all 55 web access-control contract tests passed, production PWA build succeeded, production bundle secret scan passed, and artifact uploaded.
 - Android developer APK workflow run [#146](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/48583617836) on the same commit: all 55 web access-control contract tests passed, packaged-web secret scan passed, Android debug APK built, and artifact uploaded. Artifact size 2,338,972 bytes; expires 2027-01-09.
@@ -155,13 +155,13 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - Removed decorative pseudo-elements and masks from the scene strips to reduce the artificial/AI-generated appearance. Physical-device visual checks and network availability of the remote photo remain outstanding.
 
 
-## Automated development check (2026-12-11, 15:40 JST)
+## Automated development check (2026-12-11, 19:45 JST)
 
-- Re-verified the active development branch `feature/android-developer-test-apk`; head is `905d7e245beba675bafb9248a70feb478e7b3252`. The latest commit only adjusts a regression-test expectation for explicit particle visibility handling.
-- On that exact head, GitHub Actions PWA run [#48723875891](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/48723875891) passed: dependency install, web access-control tests, production PWA build, production bundle secret scan, and artifact upload.
-- On that exact head, Android developer APK run [#48723875890](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/48723875890) passed: web access-control tests, developer-preview PWA packaging, packaged-web secret scan, Android debug APK build, and artifact upload.
-- Two earlier runs on intermediate commit `ed6d99aac77c43174ba5f8941262329259e5378d` failed; the later head `905d7e2` has successful PWA and APK runs. Do not treat intermediate failures as current-head failures.
-- The repository still has two open draft PRs (#1 and #2), both targeting `main` from older branches; neither represents this active branch. Their branch histories must not be merged/rebased automatically.
-- No source-code changes were made in this check. The standing owner OTP rule for source changes remains in force; production database/secrets/deployment and paid-service boundaries remain unchanged.
-- Reproducibility note: `web/package.json` exposes `test`, `build`, and `check:dist`; the inspected workflows currently use `npm install`, and no `package-lock.json` is present in `web/`. A lockfile and `npm ci` migration are worthwhile but alter build/source configuration and are deferred until the required code-change approval gate is working.
-- Remaining release blockers include production schema/functions not deployed, two-account RLS and photo-storage isolation not run, provider credentials/live moderation tests absent, and physical iPhone/Android plus mainland-China network verification outstanding.
+- Active branch head before this status-only update: `af1f78c17b0507789c36f8f23a180992a47d7534`.
+- Navigation drag now requires a 220 ms hold before horizontal drag begins, so ordinary taps and vertical scrolling are not misclassified as dock drags.
+- During drag, the glass indicator follows the finger with frame-rate-independent exponential interpolation in requestAnimationFrame; on release it settles through the existing elastic selection animation. Reduced-motion behavior remains respected.
+- Updated the navigation regression contract to assert the hold threshold, follow time constant, RAF loop, and elastic release behavior.
+- PWA run [#48766329878](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/48766329878), standard Android APK run [#48766329855](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/48766329855), and developer-test APK run [#48766329927](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/48766329927) all passed on that code commit. The developer-test APK artifact is #16512507308 (2,362,522 bytes).
+- The four-season Japanese photo backgrounds are still not integrated into the repository or APK. The current `#seasonal-landscape` layer remains CSS color fields/gradients; no claim of photo-background completion should be made. The four-season Tokyo Tower source image has been retrieved and cropped into four local WebP files, but the binary files have not yet been committed to the app.
+- Email OTP approval is no longer required for source-code changes, per the owner's updated decision. Existing repository permissions and all production/privacy/zero-cost boundaries remain in force.
+- No production database, secrets, paid services, or deployment settings were changed. No physical-device frame-rate or layout test was performed.
