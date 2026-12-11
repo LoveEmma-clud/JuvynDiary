@@ -416,7 +416,7 @@ import { createClient } from "@supabase/supabase-js";
   }
 
   function updateSeasonalAtmosphere(viewName) {
-    const seasons = { square: "spring", write: "summer", feedback: "autumn", messages: "winter", me: "autumn" };
+    const seasons = { square: "spring", messages: "summer", write: "autumn", feedback: "winter" };
     const season = seasons[viewName] || document.body.dataset.season || "spring";
     document.body.dataset.season = season;
     ensureSeasonalParticles();
