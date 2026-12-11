@@ -1657,3 +1657,6 @@ body[data-season="winter"] #seasonal-landscape{
 .bottom-nav.nav-drag-test .nav-item *{
   transition:color 90ms linear,opacity 90ms linear!important;
 }
+
+/* Hide the temporary drag-test label in the polished dock. */
+.bottom-nav.nav-drag-test::after{content:none!important;display:none!important}
