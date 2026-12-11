@@ -1561,3 +1561,37 @@ body[data-season="winter"] #seasonal-landscape{
 #seasonal-particles .season-particle{position:absolute;left:var(--x);top:-12vh;transform:translate3d(0,-10vh,0);will-change:transform;pointer-events:none}
 .bottom-nav.nav-drag-test,.bottom-nav.nav-drag-test .nav-item,.bottom-nav.nav-drag-test .nav-item::before,.bottom-nav.nav-drag-test .nav-item span{transition:none!important}
 .bottom-nav.nav-drag-test{touch-action:pan-y}
+
+/* Final touch-tracking override: the indicator is position-bound, not eased. */
+.bottom-nav.nav-drag-test .nav-indicator{
+  transition:none!important;
+  animation:none!important;
+  will-change:transform,width;
+}
+.bottom-nav.nav-drag-test .nav-item,
+.bottom-nav.nav-drag-test .nav-item *,
+.bottom-nav.nav-drag-test .nav-indicator{
+  transition-duration:0s!important;
+}
+#seasonal-particles{
+  position:fixed!important;
+  inset:0!important;
+  z-index:4!important;
+  display:block!important;
+  overflow:hidden;
+  pointer-events:none!important;
+  contain:layout paint;
+}
+#seasonal-particles .season-particle{
+  position:absolute!important;
+  top:0!important;
+  left:var(--x)!important;
+  display:block;
+  pointer-events:none!important;
+  backface-visibility:hidden;
+  transform:translate3d(0,-10vh,0);
+}
+#seasonal-particles .season-particle[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){
+  #seasonal-particles .season-particle{animation:none!important}
+}
