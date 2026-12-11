@@ -1802,3 +1802,13 @@ body[data-season="summer"] #seasonal-landscape::after {
 @media(max-width:600px){
   #seasonal-landscape{background-position:center 46%!important}
 }
+
+
+/* No-scenery test build: restore the clean original page canvas. */
+#seasonal-landscape,
+#seasonal-landscape::before,
+#seasonal-landscape::after{
+  display:none!important;
+  background:none!important;
+  filter:none!important;
+}
