@@ -2,7 +2,7 @@
 
 Updated: 2026-12-11 (JST)
 Working branch: `feature/android-developer-test-apk`
-Latest code-validation commit: `af1f78c17b0507789c36f8f23a180992a47d7534`
+Latest inspected branch head before this update: `5a9f417cb3b5e0049876dae4122f6ec522b3dd92`.
 
 ## Branch and pull request
 
@@ -217,3 +217,12 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - Added a source-contract regression test for all three initial states and the runtime update.
 - This is a source-level accessibility improvement only; keyboard/screen-reader behavior still needs browser and assistive-technology verification.
 - The original four-season Tokyo Tower composite was recovered and inspected. Four optimized 420×420 WebP crops were created in the working container (spring 43,406 B; summer 41,700 B; autumn 37,876 B; winter 35,554 B). The GitHub integration in this run has no direct binary path upload operation: its blob API requires the complete base64 string as a tool argument, and the execution bridge cannot pass container file bytes directly into that argument. The photo crops therefore remain uncommitted; no photographic background integration is claimed. Existing placeholder seasonal assets and CSS remain unchanged.
+
+
+## Automation continuation (2026-12-12)
+
+- Re-verified the working branch head as `5a9f417cb3b5e0049876dae4122f6ec522b3dd92`; the preceding automation note's `9710347...` SHA was not the current head and must not be treated as such.
+- Located and materialized the owner-provided `东京四季塔影：樱花、绿荫、红叶与雪景.png` Library image. It is a 1254×1254 four-panel image; panels are spring (top-left), summer (top-right), autumn (bottom-left), and winter (bottom-right).
+- The current GitHub connector exposes UTF-8 and base64 Git blob operations, but the image conversion output cannot be passed from the container filesystem directly into that connector in this run. No external image URL or CSS-gradient substitute was used. The existing `web/assets/seasonal/*.webp` files therefore remain the prior assets, not the requested Tokyo Tower photo crops. This is an explicit binary-transfer blocker, not a completed photo integration.
+- Added `web/tests/seasonal-webp-integrity.test.js` to verify RIFF/WebP signatures, declared file lengths, local CSS references, and service-worker precache entries for all four seasonal assets. This guards resource integrity but does not establish that the current images are the requested photographs.
+- Next: transfer the four locally cropped WebP binaries into `web/assets/seasonal/` (or `web/seasonal-scenes/` if the asset layout is intentionally changed), then run `npm test`, `npm run build`, `npm run check:dist`, and the Android developer APK workflow. Do not report photo integration until the new image hashes and CI artifacts confirm the crops are packaged.
