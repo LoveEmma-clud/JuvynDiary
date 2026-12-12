@@ -1,32 +1,46 @@
-/* Minimal interface palette. Seasonal artwork, seasonal switching and floating effects are intentionally untouched. */
+/* Minimal flat-color interface palette. No photo/illustration backgrounds.
+   Seasonal page colors are independent from the existing particle animation. */
 :root{
-  --ink:#40383b;--muted:#82777b;--paper:#f7f5f2;--card:#fffefd;--line:#e9e4e1;
+  --ink:#40383b;--muted:#82777b;--paper:#faf8f6;--card:#fffefd;--line:#e9e4e1;
   --accent:#c9829e;--accent-dark:#985d75;--soft:#f5e9ed;--danger:#a34f59;
-  --glass-tint:rgba(250,248,246,.78);--glass-edge:rgba(255,255,255,.88);
+  --glass-tint:rgba(250,248,246,.82);--glass-edge:rgba(255,255,255,.9);
   --glass-shadow:0 10px 28px rgba(65,52,57,.07),inset 0 1px 0 rgba(255,255,255,.9);
+  --scene:#faf8f6;--scene-accent:#c9829e;
 }
-body{color:var(--ink);background-color:var(--paper)}
-.app-header{background:rgba(250,248,246,.88);border-bottom-color:var(--line);box-shadow:0 4px 18px rgba(65,52,57,.045)}
-.app-header strong,.brand-block h1{color:#8f596f}
-.brand-mark{background:#d99ab1;box-shadow:0 5px 14px rgba(169,108,133,.16)}
-.brand-block p::after{color:#c9829e}
+body{color:var(--ink);background:var(--scene)!important}
+#seasonal-landscape{
+  display:block!important;opacity:1!important;
+  background:var(--scene)!important;
+  background-image:none!important;
+  background-size:auto!important;background-repeat:no-repeat!important;
+  transition:background-color .28s ease!important;
+}
+#seasonal-landscape::before,#seasonal-landscape::after{display:none!important;content:none!important}
+body[data-season="spring"]{--scene:#f8edf1;--scene-accent:#c9829e;--accent:#c9829e;--accent-dark:#985d75;--soft:#f5e4eb}
+body[data-season="summer"]{--scene:#edf5ef;--scene-accent:#78a68b;--accent:#78a68b;--accent-dark:#4d8063;--soft:#e2efe6}
+body[data-season="autumn"]{--scene:#f6efe5;--scene-accent:#bd9468;--accent:#bd9468;--accent-dark:#8c6947;--soft:#f0e5d6}
+body[data-season="winter"]{--scene:#edf2f7;--scene-accent:#829eb8;--accent:#829eb8;--accent-dark:#5b7894;--soft:#e2eaf2}
+.app-header{background:rgba(255,254,253,.88);border-bottom-color:var(--line);box-shadow:0 4px 18px rgba(65,52,57,.045)}
+.app-header strong,.brand-block h1{color:var(--accent-dark)}
+.brand-mark{background:var(--accent);box-shadow:0 5px 14px rgba(100,75,85,.14)}
+.brand-block p::after{color:var(--accent)}
 .auth-card,.panel,.entry-card{background:rgba(255,254,253,.96);border:1px solid var(--line);box-shadow:0 7px 22px rgba(65,52,57,.055)}
 .auth-tabs{background:#f3f0ee}
 .tab.active{background:#fffefd;color:var(--accent-dark);box-shadow:0 1px 5px rgba(65,52,57,.07)}
-.primary-button{background:#c9829e;color:#fff;box-shadow:0 4px 12px rgba(169,108,133,.16)}
-.secondary-button,.friend-row button{background:#f3e9ed;color:#8f596f;border:1px solid #eadde2;box-shadow:none}
-.soft-pill,.tag{background:#f4eaee;color:#8f596f}
-.eyebrow{color:#a77a8c}
+.primary-button{background:var(--accent);color:#fff;box-shadow:0 4px 12px rgba(100,75,85,.13)}
+.secondary-button,.friend-row button{background:var(--soft);color:var(--accent-dark);border:1px solid var(--line);box-shadow:none}
+.soft-pill,.tag{background:var(--soft);color:var(--accent-dark)}
+.eyebrow{color:var(--accent-dark)}
 .entry-card,.friend-row,.comment-panel{border-color:var(--line)}
 input:not([type=radio]):not([type=file]),textarea,select{background:#fffefd;border-color:#e5dfdc;color:var(--ink)}
-input:focus,textarea:focus,select:focus{border-color:#c9829e;box-shadow:0 0 0 3px rgba(201,130,158,.13)}
-.bottom-nav{background:rgba(250,248,246,.78)!important;border-color:rgba(255,255,255,.9)!important;box-shadow:0 7px 22px rgba(65,52,57,.09),inset 0 1px 0 rgba(255,255,255,.92)!important}
-.bottom-nav .nav-indicator{background:rgba(245,233,238,.86);border-color:rgba(255,255,255,.95);box-shadow:0 2px 8px rgba(65,52,57,.06),inset 0 1px 0 #fff}
-.nav-item{color:#93868b}.nav-item.active,.nav-write small{color:#985d75}
-.nav-write span{background:#c9829e;box-shadow:0 4px 10px rgba(169,108,133,.2),inset 0 1px 0 rgba(255,255,255,.45)}
-.empty-state{background:rgba(255,254,253,.92);border-color:#e4ddda;color:#82777b}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent)}
+.bottom-nav{background:rgba(255,254,253,.82)!important;border-color:rgba(255,255,255,.92)!important;box-shadow:0 7px 22px rgba(65,52,57,.09),inset 0 1px 0 rgba(255,255,255,.92)!important}
+.bottom-nav .nav-indicator{background:var(--soft);border-color:rgba(255,255,255,.95);box-shadow:0 2px 8px rgba(65,52,57,.06),inset 0 1px 0 #fff}
+.nav-item{color:#93868b}.nav-item.active,.nav-write small{color:var(--accent-dark)}
+.nav-write span{background:var(--accent);box-shadow:0 4px 10px rgba(100,75,85,.16),inset 0 1px 0 rgba(255,255,255,.45)}
+.empty-state{background:rgba(255,254,253,.92);border-color:#e4ddda;color:var(--muted)}
 .comment-panel{background:rgba(255,254,253,.96)}
-.admin-panel h4,.policy-page h2{color:#985d75}
-.draft-notice{background:#f4eaee;color:#8f596f!important}
-:focus-visible{outline-color:rgba(152,93,117,.42)}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.app-header,.bottom-nav{background:rgba(250,248,246,.98)!important}}
+.admin-panel h4,.policy-page h2{color:var(--accent-dark)}
+.draft-notice{background:var(--soft);color:var(--accent-dark)!important}
+:focus-visible{outline-color:color-mix(in srgb,var(--accent-dark) 45%,transparent)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.app-header,.bottom-nav{background:rgba(255,254,253,.98)!important}}
