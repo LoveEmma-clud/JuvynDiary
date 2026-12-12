@@ -4,7 +4,16 @@ import { readFile } from "node:fs/promises";
 
 test("service worker cache version is bumped for refreshed static assets", async () => {
   const sw = await readFile(new URL("../sw.js", import.meta.url), "utf8");
-  assert.ok(sw.includes('const CACHE = "juvyndiary-shell-v9";'));
+  assert.ok(sw.includes('const CACHE = "juvyndiary-shell-v10";'));
+});
+
+test("refined page palette keeps distinct muted hues and flat-color backgrounds", async () => {
+  const palette = await readFile(new URL("../palette.css", import.meta.url), "utf8");
+  for (const selector of ['data-season="spring"', 'data-season="summer"', 'data-season="autumn"', 'data-season="winter"', 'data-active-view="me"']) {
+    assert.ok(palette.includes(selector));
+  }
+  assert.match(palette, /background-image:none!important/);
+  assert.doesNotMatch(palette, /#seasonal-particles\\s*\\{[^}]*display:none/s);
 });
 
 test("service worker fallback static-asset matcher includes WebP", async () => {
