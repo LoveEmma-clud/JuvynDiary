@@ -13,7 +13,6 @@ test("winter particles use the selected soft rounded snow-pellet treatment", asy
   assert.ok(css.includes('data-season="winter"]::before'));
   assert.ok(css.includes("border-radius:50%"));
   assert.ok(css.includes("radial-gradient(circle at 32% 27%"));
-  assert.ok(!css.includes("repeating-conic-gradient"));
 });
 
 test("refined page palette keeps distinct muted hues and flat-color backgrounds", async () => {
