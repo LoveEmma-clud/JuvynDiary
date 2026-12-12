@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 
 test("service worker cache version is bumped for refreshed static assets", async () => {
   const sw = await readFile(new URL("../sw.js", import.meta.url), "utf8");
-  assert.ok(sw.includes('const CACHE = "juvyndiary-shell-v11";'));
+  assert.ok(sw.includes('const CACHE = "juvyndiary-shell-v12";'));
 });
 
 test("winter particles use the selected soft rounded snow-pellet treatment", async () => {
