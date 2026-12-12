@@ -235,3 +235,12 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - The current CSS already references these local WebP paths and the service worker shell already precaches all four. Bumped the service-worker cache namespace to v12 so installed clients fetch and precache the updated photographs.
 - Image assets are intentionally optimized for subtle full-page backgrounds; inspect on physical devices for final visual quality and crop positioning.
 - Latest pre-change branch head `a189b3f20f4a53805470fd12bc7639fc3ec214f5` had successful PWA run [#442](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/48988162541), standard Android APK run [#196](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/48988162563), and Android developer-test APK run [#320](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/48988162527). These builds predate the photo asset replacement and must be rebuilt before distributing the updated package.
+
+
+## Seasonal photo build verification (2026-12-12, JST)
+
+- Follow-up regression fix: the cache-version test now expects service-worker namespace v12, matching the new seasonal image cache. The first image commit's PWA and developer-test APK workflows correctly failed because this source-contract test still expected v11; the test expectation was updated in commit `14ee9d6b8bad9db266c9b9c6c8e3923601057478`.
+- On code commit `14ee9d6b8bad9db266c9b9c6c8e3923601057478`, all three workflows completed successfully: PWA [run #442](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/48992268591), Android developer-test APK [run #320](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/48992268578), and standard Android APK [run #196](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/48992268556).
+- Developer-test APK artifact `16623269801` is available (2,417,536 bytes; expires 2027-01-11). Downloaded and inspected the APK archive: all four local Tokyo seasonal WebP files are present under `assets/web/assets/seasonal/`. This confirms packaging, not physical-device appearance or installation testing.
+- Standard APK artifact `16624381555` (2,180,218 bytes) and PWA artifact `16624565065` (292,291 bytes) are also available.
+- No production database migration, Edge Function deployment, production secret change, paid service, or device-level verification was performed.
