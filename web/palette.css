@@ -1,46 +1,71 @@
-/* Minimal flat-color interface palette. No photo/illustration backgrounds.
-   Seasonal page colors are independent from the existing particle animation. */
+/* JuvynDiary refined palette: distinct page hues, shared component language.
+   Flat-color scenery only; the seasonal particle layer remains independent. */
 :root{
-  --ink:#40383b;--muted:#82777b;--paper:#faf8f6;--card:#fffefd;--line:#e9e4e1;
-  --accent:#c9829e;--accent-dark:#985d75;--soft:#f5e9ed;--danger:#a34f59;
-  --glass-tint:rgba(250,248,246,.82);--glass-edge:rgba(255,255,255,.9);
-  --glass-shadow:0 10px 28px rgba(65,52,57,.07),inset 0 1px 0 rgba(255,255,255,.9);
-  --scene:#faf8f6;--scene-accent:#c9829e;
+  --ink:#403a3d;--muted:#81777b;--paper:#f8f6f3;--card:#fffefd;--line:#ebe5e2;
+  --accent:#c88da4;--accent-dark:#95647a;--soft:#f5e9ee;--scene:#faf7f5;
+  --glass-tint:rgba(255,254,252,.84);--glass-edge:rgba(255,255,255,.92);
+  --glass-shadow:0 8px 24px rgba(70,55,62,.065),inset 0 1px 0 rgba(255,255,255,.92);
 }
-body{color:var(--ink);background:var(--scene)!important}
+body{color:var(--ink);background:var(--scene)!important;transition:background-color .28s ease}
 #seasonal-landscape{
-  display:block!important;opacity:1!important;
-  background:var(--scene)!important;
-  background-image:none!important;
-  background-size:auto!important;background-repeat:no-repeat!important;
-  transition:background-color .28s ease!important;
+  display:block!important;opacity:1!important;background:var(--scene)!important;
+  background-image:none!important;background-size:auto!important;background-repeat:no-repeat!important;
+  transition:background-color .28s ease!important;pointer-events:none!important;
 }
 #seasonal-landscape::before,#seasonal-landscape::after{display:none!important;content:none!important}
-body[data-season="spring"]{--scene:#f8edf1;--scene-accent:#c9829e;--accent:#c9829e;--accent-dark:#985d75;--soft:#f5e4eb}
-body[data-season="summer"]{--scene:#edf5ef;--scene-accent:#78a68b;--accent:#78a68b;--accent-dark:#4d8063;--soft:#e2efe6}
-body[data-season="autumn"]{--scene:#f6efe5;--scene-accent:#bd9468;--accent:#bd9468;--accent-dark:#8c6947;--soft:#f0e5d6}
-body[data-season="winter"]{--scene:#edf2f7;--scene-accent:#829eb8;--accent:#829eb8;--accent-dark:#5b7894;--soft:#e2eaf2}
-.app-header{background:rgba(255,254,253,.88);border-bottom-color:var(--line);box-shadow:0 4px 18px rgba(65,52,57,.045)}
+body[data-season="spring"]{--scene:#f8edf1;--accent:#c88da4;--accent-dark:#925e76;--soft:#f4e4eb}
+body[data-season="summer"]{--scene:#edf4ef;--accent:#83a993;--accent-dark:#557b65;--soft:#e4eee7}
+body[data-season="autumn"]{--scene:#f5eee4;--accent:#bd9872;--accent-dark:#896b4d;--soft:#efe5d8}
+body[data-season="winter"]{--scene:#edf1f6;--accent:#8ba2ba;--accent-dark:#5d7893;--soft:#e3eaf1}
+body[data-active-view="me"],body[data-active-view="settings"]{--scene:#f8f6f1;--accent:#b99a82;--accent-dark:#806b59;--soft:#eee8df}
+.app-header{
+  background:rgba(255,254,252,.88);border-bottom:1px solid var(--line);
+  box-shadow:0 3px 16px rgba(65,52,57,.035);
+}
 .app-header strong,.brand-block h1{color:var(--accent-dark)}
-.brand-mark{background:var(--accent);box-shadow:0 5px 14px rgba(100,75,85,.14)}
+.brand-mark{background:var(--accent);box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 22%,transparent)}
 .brand-block p::after{color:var(--accent)}
-.auth-card,.panel,.entry-card{background:rgba(255,254,253,.96);border:1px solid var(--line);box-shadow:0 7px 22px rgba(65,52,57,.055)}
+.auth-card,.panel,.entry-card{
+  background:rgba(255,254,253,.96);border:1px solid var(--line);
+  box-shadow:0 6px 20px rgba(65,52,57,.045);
+}
 .auth-tabs{background:#f3f0ee}
-.tab.active{background:#fffefd;color:var(--accent-dark);box-shadow:0 1px 5px rgba(65,52,57,.07)}
-.primary-button{background:var(--accent);color:#fff;box-shadow:0 4px 12px rgba(100,75,85,.13)}
-.secondary-button,.friend-row button{background:var(--soft);color:var(--accent-dark);border:1px solid var(--line);box-shadow:none}
+.tab.active{background:#fffefd;color:var(--accent-dark);box-shadow:0 1px 4px rgba(65,52,57,.055)}
+.primary-button{
+  background:var(--accent);color:#fff;
+  box-shadow:0 3px 10px color-mix(in srgb,var(--accent) 20%,transparent);
+}
+.secondary-button,.friend-row button{
+  background:var(--soft);color:var(--accent-dark);border:1px solid var(--line);box-shadow:none;
+}
 .soft-pill,.tag{background:var(--soft);color:var(--accent-dark)}
 .eyebrow{color:var(--accent-dark)}
 .entry-card,.friend-row,.comment-panel{border-color:var(--line)}
-input:not([type=radio]):not([type=file]),textarea,select{background:#fffefd;border-color:#e5dfdc;color:var(--ink)}
-input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent)}
-.bottom-nav{background:rgba(255,254,253,.82)!important;border-color:rgba(255,255,255,.92)!important;box-shadow:0 7px 22px rgba(65,52,57,.09),inset 0 1px 0 rgba(255,255,255,.92)!important}
-.bottom-nav .nav-indicator{background:var(--soft);border-color:rgba(255,255,255,.95);box-shadow:0 2px 8px rgba(65,52,57,.06),inset 0 1px 0 #fff}
-.nav-item{color:#93868b}.nav-item.active,.nav-write small{color:var(--accent-dark)}
-.nav-write span{background:var(--accent);box-shadow:0 4px 10px rgba(100,75,85,.16),inset 0 1px 0 rgba(255,255,255,.45)}
-.empty-state{background:rgba(255,254,253,.92);border-color:#e4ddda;color:var(--muted)}
+input:not([type=radio]):not([type=file]),textarea,select{
+  background:#fffefd;border-color:#e7e1de;color:var(--ink);
+}
+input:focus,textarea:focus,select:focus{
+  border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 13%,transparent);
+}
+.bottom-nav{
+  background:rgba(255,254,252,.84)!important;border-color:rgba(255,255,255,.94)!important;
+  box-shadow:0 6px 20px rgba(65,52,57,.075),inset 0 1px 0 rgba(255,255,255,.95)!important;
+}
+.bottom-nav .nav-indicator{
+  background:var(--soft);border-color:rgba(255,255,255,.96);
+  box-shadow:0 2px 7px rgba(65,52,57,.045),inset 0 1px 0 #fff;
+}
+.nav-item{color:#93898c}
+.nav-item.active,.nav-write small{color:var(--accent-dark)}
+.nav-write span{
+  background:var(--accent);
+  box-shadow:0 3px 9px color-mix(in srgb,var(--accent) 24%,transparent),inset 0 1px 0 rgba(255,255,255,.48);
+}
+.empty-state{background:rgba(255,254,253,.9);border-color:var(--line);color:var(--muted)}
 .comment-panel{background:rgba(255,254,253,.96)}
 .admin-panel h4,.policy-page h2{color:var(--accent-dark)}
 .draft-notice{background:var(--soft);color:var(--accent-dark)!important}
-:focus-visible{outline-color:color-mix(in srgb,var(--accent-dark) 45%,transparent)}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.app-header,.bottom-nav{background:rgba(255,254,253,.98)!important}}
+:focus-visible{outline-color:color-mix(in srgb,var(--accent-dark) 42%,transparent)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .app-header,.bottom-nav{background:rgba(255,254,252,.98)!important}
+}
