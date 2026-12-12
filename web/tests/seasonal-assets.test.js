@@ -9,10 +9,11 @@ test("service worker cache version is bumped for refreshed static assets", async
 
 test("winter particles use the selected soft rounded snow-pellet treatment", async () => {
   const css = await readFile(new URL("../styles.css", import.meta.url), "utf8");
-  assert.match(css, /Winter option 4: soft rounded snow pellets/);
-  assert.match(css, /data-season="winter"\\]\{[\\s\\S]*?border-radius:50%/);
-  assert.match(css, /radial-gradient\\(circle at 32% 27%/);
-  assert.doesNotMatch(css, /data-season="winter"\\]::before\\{[^}]*repeating-conic-gradient/s);
+  assert.ok(css.includes("Winter option 4: soft rounded snow pellets"));
+  assert.ok(css.includes('data-season="winter"]::before'));
+  assert.ok(css.includes("border-radius:50%"));
+  assert.ok(css.includes("radial-gradient(circle at 32% 27%"));
+  assert.ok(!css.includes("repeating-conic-gradient"));
 });
 
 test("refined page palette keeps distinct muted hues and flat-color backgrounds", async () => {
