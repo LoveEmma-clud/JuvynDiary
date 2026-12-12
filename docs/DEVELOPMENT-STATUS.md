@@ -244,3 +244,12 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - Developer-test APK artifact `16623269801` is available (2,417,536 bytes; expires 2027-01-11). Downloaded and inspected the APK archive: all four local Tokyo seasonal WebP files are present under `assets/web/assets/seasonal/`. This confirms packaging, not physical-device appearance or installation testing.
 - Standard APK artifact `16624381555` (2,180,218 bytes) and PWA artifact `16624565065` (292,291 bytes) are also available.
 - No production database migration, Edge Function deployment, production secret change, paid service, or device-level verification was performed.
+
+
+## Reduced-motion accessibility fix (2026-12-13, JST)
+
+- Updated the bottom-dock long-press drag tracker so `prefers-reduced-motion: reduce` sets the indicator interpolation progress to its target immediately. Previously the normal page-selection animation respected reduced motion, but the per-frame drag-follow spring still animated while the OS preference was enabled.
+- Added `web/tests/navigation-motion-accessibility.test.js` to guard the reduced-motion branch in the drag frame loop.
+- Code commit: `3cc0697230da7525ecb96be6a823a2d06a8f60c0`; regression-test commit: `84d312d0fab0ef184744362d281df9674fe5724b`.
+- The commit workflow lookup returned no runs for the test commit at the time of this check. No PWA or APK rebuild is claimed for this change; the web test suite and build still need a runner result.
+- No production services, database, secrets, paid services, or deployment settings were changed. Real screen-reader, reduced-motion device, and physical iOS/Android validation remain outstanding.
