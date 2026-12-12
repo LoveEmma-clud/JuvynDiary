@@ -4,7 +4,15 @@ import { readFile } from "node:fs/promises";
 
 test("service worker cache version is bumped for refreshed static assets", async () => {
   const sw = await readFile(new URL("../sw.js", import.meta.url), "utf8");
-  assert.ok(sw.includes('const CACHE = "juvyndiary-shell-v10";'));
+  assert.ok(sw.includes('const CACHE = "juvyndiary-shell-v11";'));
+});
+
+test("winter particles use the selected soft rounded snow-pellet treatment", async () => {
+  const css = await readFile(new URL("../styles.css", import.meta.url), "utf8");
+  assert.match(css, /Winter option 4: soft rounded snow pellets/);
+  assert.match(css, /data-season="winter"\\]\{[\\s\\S]*?border-radius:50%/);
+  assert.match(css, /radial-gradient\\(circle at 32% 27%/);
+  assert.doesNotMatch(css, /data-season="winter"\\]::before\\{[^}]*repeating-conic-gradient/s);
 });
 
 test("refined page palette keeps distinct muted hues and flat-color backgrounds", async () => {
