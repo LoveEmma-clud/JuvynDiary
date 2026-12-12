@@ -603,6 +603,7 @@ import { createClient } from "@supabase/supabase-js";
     const seasons = { square: "spring", messages: "summer", write: "autumn", feedback: "winter" };
     const season = seasons[viewName] || document.body.dataset.season || "spring";
     const changed = document.body.dataset.season !== season;
+    document.body.dataset.activeView = viewName;
     document.body.dataset.season = season;
     ensureSeasonalParticles();
     // Density is applied once at creation / settings change, not on every swipe frame.
