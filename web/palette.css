@@ -1,0 +1,32 @@
+/* Minimal interface palette. Seasonal artwork, seasonal switching and floating effects are intentionally untouched. */
+:root{
+  --ink:#40383b;--muted:#82777b;--paper:#f7f5f2;--card:#fffefd;--line:#e9e4e1;
+  --accent:#c9829e;--accent-dark:#985d75;--soft:#f5e9ed;--danger:#a34f59;
+  --glass-tint:rgba(250,248,246,.78);--glass-edge:rgba(255,255,255,.88);
+  --glass-shadow:0 10px 28px rgba(65,52,57,.07),inset 0 1px 0 rgba(255,255,255,.9);
+}
+body{color:var(--ink);background-color:var(--paper)}
+.app-header{background:rgba(250,248,246,.88);border-bottom-color:var(--line);box-shadow:0 4px 18px rgba(65,52,57,.045)}
+.app-header strong,.brand-block h1{color:#8f596f}
+.brand-mark{background:#d99ab1;box-shadow:0 5px 14px rgba(169,108,133,.16)}
+.brand-block p::after{color:#c9829e}
+.auth-card,.panel,.entry-card{background:rgba(255,254,253,.96);border:1px solid var(--line);box-shadow:0 7px 22px rgba(65,52,57,.055)}
+.auth-tabs{background:#f3f0ee}
+.tab.active{background:#fffefd;color:var(--accent-dark);box-shadow:0 1px 5px rgba(65,52,57,.07)}
+.primary-button{background:#c9829e;color:#fff;box-shadow:0 4px 12px rgba(169,108,133,.16)}
+.secondary-button,.friend-row button{background:#f3e9ed;color:#8f596f;border:1px solid #eadde2;box-shadow:none}
+.soft-pill,.tag{background:#f4eaee;color:#8f596f}
+.eyebrow{color:#a77a8c}
+.entry-card,.friend-row,.comment-panel{border-color:var(--line)}
+input:not([type=radio]):not([type=file]),textarea,select{background:#fffefd;border-color:#e5dfdc;color:var(--ink)}
+input:focus,textarea:focus,select:focus{border-color:#c9829e;box-shadow:0 0 0 3px rgba(201,130,158,.13)}
+.bottom-nav{background:rgba(250,248,246,.78)!important;border-color:rgba(255,255,255,.9)!important;box-shadow:0 7px 22px rgba(65,52,57,.09),inset 0 1px 0 rgba(255,255,255,.92)!important}
+.bottom-nav .nav-indicator{background:rgba(245,233,238,.86);border-color:rgba(255,255,255,.95);box-shadow:0 2px 8px rgba(65,52,57,.06),inset 0 1px 0 #fff}
+.nav-item{color:#93868b}.nav-item.active,.nav-write small{color:#985d75}
+.nav-write span{background:#c9829e;box-shadow:0 4px 10px rgba(169,108,133,.2),inset 0 1px 0 rgba(255,255,255,.45)}
+.empty-state{background:rgba(255,254,253,.92);border-color:#e4ddda;color:#82777b}
+.comment-panel{background:rgba(255,254,253,.96)}
+.admin-panel h4,.policy-page h2{color:#985d75}
+.draft-notice{background:#f4eaee;color:#8f596f!important}
+:focus-visible{outline-color:rgba(152,93,117,.42)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.app-header,.bottom-nav{background:rgba(250,248,246,.98)!important}}
