@@ -441,7 +441,8 @@ import { createClient } from "@supabase/supabase-js";
       const target = getTarget();
       const elapsed = lastFrameTime ? Math.min(48, timestamp - lastFrameTime) : 16.67;
       lastFrameTime = timestamp;
-      const progress = 1 - Math.exp(-elapsed / FOLLOW_TIME_CONSTANT_MS);
+      const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      const progress = reduceMotion ? 1 : 1 - Math.exp(-elapsed / FOLLOW_TIME_CONSTANT_MS);
       currentLeft += (target.left - currentLeft) * progress;
       currentWidth += (target.width - currentWidth) * progress;
       if (indicator) {
