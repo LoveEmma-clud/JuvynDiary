@@ -253,3 +253,12 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - Code commit: `3cc0697230da7525ecb96be6a823a2d06a8f60c0`; regression-test commit: `84d312d0fab0ef184744362d281df9674fe5724b`.
 - The commit workflow lookup returned no runs for the test commit at the time of this check. No PWA or APK rebuild is claimed for this change; the web test suite and build still need a runner result.
 - No production services, database, secrets, paid services, or deployment settings were changed. Real screen-reader, reduced-motion device, and physical iOS/Android validation remain outstanding.
+
+
+## Reduced-motion CI verification (2026-12-13, JST)
+
+- Follow-up lookup by exact commit SHA confirmed that both accessibility commits have all three corresponding workflows completed successfully.
+- On code commit `3cc0697230da7525ecb96be6a823a2d06a8f60c0`: PWA run [#445](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/49039425923), Android developer-test APK run [#324](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/49039425935), and standard APK run [#200](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/49039426010) all succeeded.
+- On regression-test commit `84d312d0fab0ef184744362d281df9674fe5724b`: PWA run [#446](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/49039431995), Android developer-test APK run [#325](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/49039431926), and standard APK run [#201](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/49039431996) all succeeded.
+- Artifacts for the regression-test commit: developer-test APK #16644332130 (2,417,537 bytes; expires 2027-01-11), standard APK #16643539118 (2,180,215 bytes; expires 2027-03-12), and PWA #16644522386 (292,325 bytes; expires 2027-03-12).
+- These are successful CI builds and uploaded artifacts, not proof of installation, visual quality, or sustained frame rate on a physical device. No production database, secrets, deployment, or paid service was changed.
