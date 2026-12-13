@@ -290,3 +290,11 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - Code commit: `9a24e6cd534bb4d952b90bf57d36c32c9cd9e7a0`; regression test commit: `67e6971f59e4b0cd773fb3659021e57f44b93675`.
 - The new commits have not yet produced a corresponding GitHub Actions run in this execution. The most recent successful PWA/Android runs remain on the earlier reduced-motion test commit `49d364419ffb741258d4665294a4b0a3346f4e838`; those artifacts do not include this storage fix. Do not treat the earlier APK as containing this change.
 - No production database, secrets, deployments, or paid services were changed. Physical-device validation remains outstanding.
+
+
+## Local preview storage rollback validation (2026-12-13, JST)
+
+- Follow-up status commit `c6a0593ca7295127638e9b6c55f6c0de38f9c60f` records the developer-preview local diary persistence rollback fix and its regression coverage.
+- GitHub Actions on test commit `67e6971f59e4b0cd773fb3659021e57f44b93675` completed successfully: 98/98 web tests passed, production PWA assets built, packaged assets passed the server-secret scan, and both standard and developer-test Android APK builds succeeded.
+- Developer-test APK artifact `16669650756` was downloaded and verified as a valid APK archive. CI success does not establish physical-device installation or real-device UX; no such test was performed.
+- No production database, secrets, deployments, or paid services were changed.
