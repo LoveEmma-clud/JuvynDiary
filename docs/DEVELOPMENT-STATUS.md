@@ -1,8 +1,8 @@
 # JuvynDiary development status
 
-Updated: 2026-12-11 (JST)
+Updated: 2026-12-14 (JST)
 Working branch: `feature/android-developer-test-apk`
-Latest inspected branch head before this update: `5a9f417cb3b5e0049876dae4122f6ec522b3dd92`.
+Latest inspected branch head before this update: `674cf39becd9b0cd269e6ad5343e78b8e937eba4` (verified via branch commit history on 2026-12-14).
 
 ## Branch and pull request
 
@@ -298,3 +298,11 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - GitHub Actions on test commit `67e6971f59e4b0cd773fb3659021e57f44b93675` completed successfully: 98/98 web tests passed, production PWA assets built, packaged assets passed the server-secret scan, and both standard and developer-test Android APK builds succeeded.
 - Developer-test APK artifact `16669650756` was downloaded and verified as a valid APK archive. CI success does not establish physical-device installation or real-device UX; no such test was performed.
 - No production database, secrets, deployments, or paid services were changed.
+
+
+## 2026-12-14 automation inspection
+
+- Re-verified the active development branch head: `674cf39becd9b0cd269e6ad5343e78b8e937eba4`; no branch switch, merge, or rebase was performed.
+- Latest observed Android developer APK workflow on this branch: run `49124191036`, commit `674cf39becd9b0cd269e6ad5343e78b8e937eba4`, conclusion `success`.
+- Draft PR #2 remains open against the older `feature/pwa-cross-platform-foundation` branch. Its head is `48a18dce6aaf464b2daca39f4b25b96894676d14`; branch histories are intentionally not reconciled automatically.
+- No production migrations, Edge Function deployments, secrets, or database changes were performed. Real provider credentials, dual-account RLS/Storage tests, OAuth setup, and physical-device verification remain outstanding.
