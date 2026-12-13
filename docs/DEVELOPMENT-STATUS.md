@@ -281,3 +281,12 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - Code commit: `24df15560eab63f1e3a35055454be95a2c2a5afb`; test commit: `49d364419ffb741258d466529a4b0a3346f4e838`.
 - CI on the test commit succeeded: PWA [run #49091149989](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/49091149989), standard Android APK [run #49091150011](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/49091150011), and Android developer-test APK [run #49091150016](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/49091150016).
 - Developer-test APK artifact `16666123330` (2,417,650 bytes) was downloaded and unpacked successfully. CI packaging was verified; no physical-device installation or motion/visual performance measurement was performed.
+
+
+## Local preview storage failure recovery (2026-12-13, JST)
+
+- Fixed a developer-preview diary save path that previously ignored a failed `localStorage.setItem` result and could still display a success message. The save now works on a copied in-memory list, checks the persistence result, restores the prior list on failure, and reports that the diary was not saved.
+- Added `web/tests/local-preview-storage.test.js` with regression assertions for rollback, success-message ordering, and storage-exception handling.
+- Code commit: `9a24e6cd534bb4d952b90bf57d36c32c9cd9e7a0`; regression test commit: `67e6971f59e4b0cd773fb3659021e57f44b93675`.
+- The new commits have not yet produced a corresponding GitHub Actions run in this execution. The most recent successful PWA/Android runs remain on the earlier reduced-motion test commit `49d364419ffb741258d4665294a4b0a3346f4e838`; those artifacts do not include this storage fix. Do not treat the earlier APK as containing this change.
+- No production database, secrets, deployments, or paid services were changed. Physical-device validation remains outstanding.
