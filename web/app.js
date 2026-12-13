@@ -368,7 +368,7 @@ import { createClient } from "@supabase/supabase-js";
       navIndicatorAnimation.cancel();
       navIndicatorAnimation = null;
     }
-    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const reduceMotion = userSettings.reduceMotion || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     if (!hasPreviousPosition || reduceMotion || typeof indicator.animate !== "function") return;
     indicator.style.transformOrigin = x >= previousX ? "left center" : "right center";
     navIndicatorAnimation = indicator.animate([
