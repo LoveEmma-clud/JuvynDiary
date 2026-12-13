@@ -345,6 +345,17 @@ import { createClient } from "@supabase/supabase-js";
   }
 
   let navIndicatorAnimation = null;
+  const motionPreference = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+  const handleMotionPreferenceChange = event => {
+    if (!event.matches) return;
+    navIndicatorAnimation?.cancel();
+    navIndicatorAnimation = null;
+  };
+  if (typeof motionPreference?.addEventListener === "function") {
+    motionPreference.addEventListener("change", handleMotionPreferenceChange);
+  } else {
+    motionPreference?.addListener?.(handleMotionPreferenceChange);
+  }
   function updateNavIndicator() {
     const nav = document.querySelector(".bottom-nav");
     const indicator = nav?.querySelector(".nav-indicator");
