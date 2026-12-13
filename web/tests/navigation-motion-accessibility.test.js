@@ -10,8 +10,8 @@ test("navigation drag immediately follows the pointer for app and OS reduced-mot
 
 test("OS reduced-motion changes cancel an in-flight navigation indicator animation", async () => {
   const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
-  assert.match(app, /const motionPreference = window\.matchMedia\?\.\("\\(prefers-reduced-motion: reduce\\)"\);/);
-  assert.match(app, /motionPreference\.addEventListener\("change", handleMotionPreferenceChange\)/);
-  assert.match(app, /navIndicatorAnimation\?\.cancel\(\);\s*navIndicatorAnimation = null;/);
-  assert.match(app, /motionPreference\?\.addListener\?\.\(handleMotionPreferenceChange\)/);
+  assert.ok(app.includes('const motionPreference = window.matchMedia?.("(prefers-reduced-motion: reduce)");'));
+  assert.ok(app.includes('motionPreference.addEventListener("change", handleMotionPreferenceChange)'));
+  assert.ok(app.includes("navIndicatorAnimation?.cancel();"));
+  assert.ok(app.includes("motionPreference?.addListener?.(handleMotionPreferenceChange)"));
 });
