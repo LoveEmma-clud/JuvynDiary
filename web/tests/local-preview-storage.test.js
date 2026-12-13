@@ -15,3 +15,8 @@ test("developer preview checks persistence before announcing a successful save",
   assert.ok(start >= 0 && success > start);
   assert.ok(app.indexOf("if (!saveLocalDiaries())", start) < success);
 });
+
+test("local diary persistence helper converts storage exceptions into a failure result", async () => {
+  const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
+  assert.match(app, /const saveLocalDiaries = \(\) => \{\s*try \{ localStorage\.setItem\(LOCAL_DIARIES_KEY, JSON\.stringify\(localDiaries\)\); return true; \}\s*catch \{ return false; \}\s*\};/);
+});
