@@ -262,3 +262,12 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - On regression-test commit `84d312d0fab0ef184744362d281df9674fe5724b`: PWA run [#446](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/49039431995), Android developer-test APK run [#325](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/49039431926), and standard APK run [#201](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/49039431996) all succeeded.
 - Artifacts for the regression-test commit: developer-test APK #16644332130 (2,417,537 bytes; expires 2027-01-11), standard APK #16643539118 (2,180,215 bytes; expires 2027-03-12), and PWA #16644522386 (292,325 bytes; expires 2027-03-12).
 - These are successful CI builds and uploaded artifacts, not proof of installation, visual quality, or sustained frame rate on a physical device. No production database, secrets, deployment, or paid service was changed.
+
+
+## Reduced-motion preference applied to live dock dragging (2026-12-13)
+
+- The long-press bottom-navigation drag interpolation now respects both the in-app “减少界面动画” setting and the operating-system `prefers-reduced-motion` preference.
+- When either preference requests reduced motion, the indicator follows the selected target immediately rather than applying the spring interpolation; normal mode retains the frame-rate-independent smooth follow.
+- Updated `web/tests/navigation-motion-accessibility.test.js` to assert the combined preference behavior.
+- GitHub Actions validation on commit `4dca5abe9e0daebd5bd9e2dd98e6765fce5f5c0a`: 94/94 web tests passed; PWA build, bundle secret scan, Android developer-test APK build, and standard APK build succeeded.
+- Build success is CI evidence only; no physical iPhone/Android installation or frame-rate measurement was performed.
