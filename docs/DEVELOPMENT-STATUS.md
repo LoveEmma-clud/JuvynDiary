@@ -271,3 +271,13 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - Updated `web/tests/navigation-motion-accessibility.test.js` to assert the combined preference behavior.
 - GitHub Actions validation on commit `4dca5abe9e0daebd5bd9e2dd98e6765fce5f5c0a`: 94/94 web tests passed; PWA build, bundle secret scan, Android developer-test APK build, and standard APK build succeeded.
 - Build success is CI evidence only; no physical iPhone/Android installation or frame-rate measurement was performed.
+
+
+## Live reduced-motion preference change (2026-12-13, JST)
+
+- Added a listener for changes to the operating-system `prefers-reduced-motion` preference. If the OS preference switches to reduced motion while the glass dock indicator animation is running, the in-flight Web Animations animation is cancelled immediately.
+- The listener uses `addEventListener("change", ...)` with the legacy `addListener` fallback for older browser engines.
+- Added regression coverage in `web/tests/navigation-motion-accessibility.test.js`; the web suite passed 95/95 tests.
+- Code commit: `24df15560eab63f1e3a35055454be95a2c2a5afb`; test commit: `49d364419ffb741258d466529a4b0a3346f4e838`.
+- CI on the test commit succeeded: PWA [run #49091149989](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/49091149989), standard Android APK [run #49091150011](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/49091150011), and Android developer-test APK [run #49091150016](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/49091150016).
+- Developer-test APK artifact `16666123330` (2,417,650 bytes) was downloaded and unpacked successfully. CI packaging was verified; no physical-device installation or motion/visual performance measurement was performed.
