@@ -1624,9 +1624,15 @@ import { createClient } from "@supabase/supabase-js";
           photo_urls: [...(editingDiary?.photo_urls || []), ...newPhotos], photo_paths: [],
           created_at: editingDiary?.created_at || new Date().toISOString()
         };
+        // Work on a copy so a quota/security failure cannot leave unsaved state in memory.
+        const previousDiaries = localDiaries;
+        localDiaries = [...localDiaries];
         const previous = localDiaries.findIndex(item => item.id === record.id);
         if (previous >= 0) localDiaries[previous] = record; else localDiaries.unshift(record);
-        saveLocalDiaries();
+        if (!saveLocalDiaries()) {
+          localDiaries = previousDiaries;
+          throw new Error("设备存储不可用或空间不足，日记未保存。");
+        }
         $("#diary-form").reset();
         applyDefaultDiaryVisibility();
         selectedPhotos = [];
