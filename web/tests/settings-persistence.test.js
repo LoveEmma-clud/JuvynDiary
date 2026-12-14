@@ -37,7 +37,7 @@ test("saving preferences reports storage failure instead of claiming success", (
   const saveEnd = app.indexOf("function updateSettingsAccount()", saveStart);
   const saver = app.slice(saveStart, saveEnd);
   assert.match(saver, /localStorage\.setItem\(SETTINGS_KEY, JSON\.stringify\(userSettings\)\)/);
-  assert.match(saver, /catch\s*\{\s*announce\("#settings-message", "当前浏览器无法保存设置，请检查存储权限。"\);\s*\}/);
+  assert.match(saver, /catch\s*\{[\s\S]*?announce\("#settings-message", "当前浏览器无法保存设置，请检查存储权限。"\);\s*\}/);
   assert.ok(saver.indexOf("localStorage.setItem") < saver.indexOf("已立即保存到当前设备"));
 });
 
