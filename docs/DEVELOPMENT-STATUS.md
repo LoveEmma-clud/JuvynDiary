@@ -315,3 +315,12 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - Added a regression test for the storage-event listener and settings reload path.
 - GitHub Actions succeeded: 99/99 web tests passed, the production PWA build and packaged-secret scan passed, and both Android debug APK workflows built and uploaded successfully (runs [49320952399](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/49320952399) and [49320952668](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/49320952668)).
 - The new behavior is device-local cross-tab synchronization only; it does not sync preferences to the user's account and still requires real-device persistence checks.
+
+## 2026-12-14 update — friend QR import from gallery
+
+- Added a dedicated “从相册选择二维码” action beside live camera scanning. The image picker accepts image files, decodes the selected QR with the existing ZXing browser dependency, places the decoded identity into the friend-code field for explicit user confirmation, and revokes the temporary object URL after decoding.
+- Invalid or unreadable images show a recoverable message; the file input is reset so the same image can be selected again.
+- Added a regression test for the picker, image decoding, temporary URL cleanup, and input reset.
+- GitHub Actions passed: PWA/access-control test and production build on run [49324578006](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/49324578006), standard Android APK run [49324545081](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/49324545081), and Android developer-test APK run [49324578066](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/49324578066).
+- Developer-test artifact 16774712584 was downloaded and inspected. The packaged JS includes the gallery QR picker and image-decoding path. APK SHA-256: 613a729c923a05799132495d4e40087513465449717a710ed2579157db3cd719.
+- Camera permission, gallery selection, and decoding must still be confirmed on a physical Android/iPhone device. The app still needs Supabase credentials/schema/RLS and provider setup before cloud friend requests work outside the local developer preview.
