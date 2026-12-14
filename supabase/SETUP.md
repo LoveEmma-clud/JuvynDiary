@@ -22,15 +22,16 @@ This project uses Supabase for authentication, database access, and private phot
 6. Run `migrations/202612090002_repair_login_failure_function.sql` to install the corrected masked-login audit function, especially if the initial schema was applied before this repair.
 7. Run `migrations/202612100001_public_diary_comments.sql` to enable public-square comments and replies, enforce authenticated-only posting, validate reply targets, apply soft deletion, and rate-limit comment submissions.
 8. Run `migrations/202612100002_public_diary_view_omit_owner_uuid.sql` to remove the internal account UUID from the public diary projection. This migration drops and recreates only the public view, then reapplies its read grants.
-9. In Authentication settings, configure the site URL and allowed redirect URLs for the eventual production domain.
-10. Enable email confirmation and configure the email templates. Test registration, resend-confirmation, and sign-in using test accounts first. Supabase default SMTP is restricted to pre-authorized team addresses; configure a custom SMTP provider such as the existing Resend account before expecting public users to receive confirmation emails.
-11. In the web build environment, set:
+10. Run `migrations/202612100003_restrict_public_table_reads.sql` after the two public-diary view migrations. It removes direct public-table access to internal profile/comment data, rebuilds the safe public diary/comment projections, and restores narrowly scoped storage/comment/report policies. Verify the public plaza, comments, replies, and public-photo access after this migration before opening the service to users.
+10. In Authentication settings, configure the site URL and allowed redirect URLs for the eventual production domain.
+11. Enable email confirmation and configure the email templates. Test registration, resend-confirmation, and sign-in using test accounts first. Supabase default SMTP is restricted to pre-authorized team addresses; configure a custom SMTP provider such as the existing Resend account before expecting public users to receive confirmation emails.
+12. In the web build environment, set:
    - `VITE_SUPABASE_URL`: the project URL
    - `VITE_SUPABASE_ANON_KEY`: the anon/public key
-12. The Supabase function settings in `config.toml` disable JWT verification only for the failed-login audit endpoint; feedback submission continues to require a valid JWT.
-13. Deploy the failed-login audit function (it records only a masked email identifier, never a password or token):
+13. The Supabase function settings in `config.toml` disable JWT verification only for the failed-login audit endpoint; feedback submission continues to require a valid JWT.
+14. Deploy the failed-login audit function (it records only a masked email identifier, never a password or token):
    `supabase functions deploy record-login-failure`
-14. Configure the AI moderation provider pool and deploy the feedback Edge Function:
+15. Configure the AI moderation provider pool and deploy the feedback Edge Function:
    - Set `AI_MODERATION_PROVIDERS` to a JSON array of at most five provider objects. Each object must contain `id`, `endpoint` (full HTTPS provider endpoint), `model`, `apiKeyEnv` (an environment-variable name beginning with `AI_MODERATION_KEY_`), and `freeOnly: true`. The optional `protocol` field selects the API adapter and defaults to `openai-chat`. Supported protocols are `openai-chat` (endpoint path ends in `/chat/completions`), `anthropic-messages` (endpoint path ends in `/v1/messages`), and `gemini-generate-content` (Gemini model `:generateContent` endpoint). `openai-chat` is the default if `protocol` is omitted.
    - Store each provider key separately in Supabase Edge Function secrets, using the exact `apiKeyEnv` name. Example names: `AI_MODERATION_KEY_DOUBAO`, `AI_MODERATION_KEY_DEEPSEEK`, `AI_MODERATION_KEY_GEMINI`, `AI_MODERATION_KEY_ANTHROPIC`, `AI_MODERATION_KEY_GROQ`, or any future provider using a supported protocol.
    - Example configuration shape (replace example endpoints and model IDs with each provider's current official endpoint and free model):
@@ -50,14 +51,14 @@ This project uses Supabase for authentication, database access, and private phot
      supabase functions deploy submit-feedback
      ```
    - Never add a paid-only provider or enable paid fallback without the owner's explicit approval.
-15. Build the web app from `web/` with `npm install` and `npm run build`.
-16. Before storing real diaries, verify row-level security with at least two independent user accounts:
+16. Build the web app from `web/` with `npm install` and `npm run build`.
+17. Before storing real diaries, verify row-level security with at least two independent user accounts:
    - User A can read and edit A's private diary.
    - User B and an anonymous visitor cannot read A's private diary.
    - User B and anonymous visitors can read only public diaries.
    - User B cannot create, update, or delete A's diary or photos.
    - A public diary photo is readable only while it is linked to a public diary.
-17. Add an administrator to `public.admin_users` only from the SQL Editor after verifying the correct account UUID. Admin access is deliberately limited to registration/login security events and public-content moderation records; failed sign-ins store only a masked email identifier. Admin access does not grant access to private diaries, passwords, or login tokens.
+18. Add an administrator to `public.admin_users` only from the SQL Editor after verifying the correct account UUID. Admin access is deliberately limited to registration/login security events and public-content moderation records; failed sign-ins store only a masked email identifier. Admin access does not grant access to private diaries, passwords, or login tokens.
 
 ## Identity code and QR
 
