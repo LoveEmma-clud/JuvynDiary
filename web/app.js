@@ -273,6 +273,7 @@ import { createClient } from "@supabase/supabase-js";
   });
 
   function saveUserSettings() {
+    const previousSettings = userSettings;
     userSettings = {
       fontSize: $("#settings-font-size").value === "large" ? "large" : "normal",
       defaultVisibility: $("#settings-default-visibility").value === "public" ? "public" : "private",
@@ -286,6 +287,8 @@ import { createClient } from "@supabase/supabase-js";
       applyUserSettings();
       announce("#settings-message", "已立即保存到当前设备。");
     } catch {
+      userSettings = previousSettings;
+      applyUserSettings();
       announce("#settings-message", "当前浏览器无法保存设置，请检查存储权限。");
     }
   }

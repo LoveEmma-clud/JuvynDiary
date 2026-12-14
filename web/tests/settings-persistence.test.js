@@ -40,3 +40,11 @@ test("saving preferences reports storage failure instead of claiming success", (
   assert.match(saver, /catch\s*\{\s*announce\("#settings-message", "当前浏览器无法保存设置，请检查存储权限。"\);\s*\}/);
   assert.ok(saver.indexOf("localStorage.setItem") < saver.indexOf("已立即保存到当前设备"));
 });
+
+test("failed preference writes roll back the in-memory settings and controls", () => {
+  const saveStart = app.indexOf("function saveUserSettings()");
+  const saveEnd = app.indexOf("function updateSettingsAccount()", saveStart);
+  const saver = app.slice(saveStart, saveEnd);
+  assert.match(saver, /const previousSettings = userSettings;/);
+  assert.match(saver, /catch\s*\{\s*userSettings = previousSettings;\s*applyUserSettings\(\);/);
+});
