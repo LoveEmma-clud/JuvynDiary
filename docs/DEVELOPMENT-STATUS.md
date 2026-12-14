@@ -313,4 +313,5 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - Added a same-origin storage event listener for the device-local settings key. When a user changes font size, reduced motion, frame-rate preference, seasonal particle density, language, or default diary visibility in another open tab, the current tab reloads the validated saved preferences and reapplies them without requiring a refresh.
 - The active tab's immediate-save behavior is unchanged; browser storage events are delivered to other documents, avoiding duplicate writes in the source tab.
 - Added a regression test for the storage-event listener and settings reload path.
-- CI is running for this change. This does not replace real-device persistence checks, and preferences remain local to the browser/device rather than synced to the account.
+- GitHub Actions succeeded: 99/99 web tests passed, the production PWA build and packaged-secret scan passed, and both Android debug APK workflows built and uploaded successfully (runs [49320952399](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/49320952399) and [49320952668](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/49320952668)).
+- The new behavior is device-local cross-tab synchronization only; it does not sync preferences to the user's account and still requires real-device persistence checks.
