@@ -1303,7 +1303,7 @@ import { createClient } from "@supabase/supabase-js";
       }));
       announce("#friend-message", "本地预览可从相册识别二维码并填入好友编码；发送好友申请需要云端服务。");
       $("#add-friend-button").disabled = true;
-      $("#scan-friend-qr").disabled = true;
+      $("#scan-friend-qr").disabled = false;
       $("#friend-identity").disabled = false;
       return;
     }
@@ -1373,6 +1373,19 @@ import { createClient } from "@supabase/supabase-js";
       row.append(info);
       friends.append(row);
     });
+  }
+
+  function applyFriendQrIdentity(raw, source) {
+    const identity = String(raw ?? "").trim();
+    if (!identity || identity.length > 64 || /[\\u0000-\\u001f\\u007f]/.test(identity)) {
+      announce("#friend-message", "二维码内容无效或过长，请使用 JuvynDiary 的好友身份二维码。");
+      return false;
+    }
+    $("#friend-identity").value = identity;
+    announce("#friend-message", source === "gallery"
+      ? "相册二维码识别成功，请核对好友编码后再发送申请。"
+      : "二维码识别成功，请核对好友编码后再发送申请。");
+    return true;
   }
 
   async function stopQrScanner() {
@@ -1586,9 +1599,8 @@ import { createClient } from "@supabase/supabase-js";
       }
       qrControls = await qrReader.decodeFromVideoDevice(undefined, $("#qr-scan-video"), (result) => {
         if (!result) return;
-        $("#friend-identity").value = result.getText().trim();
+        applyFriendQrIdentity(result.getText(), "camera");
         stopQrScanner();
-        announce("#friend-message", "二维码识别成功，请点击“发送好友申请”确认。");
       });
     } catch (error) {
       await stopQrScanner();
@@ -1612,8 +1624,7 @@ import { createClient } from "@supabase/supabase-js";
       }
       imageUrl = URL.createObjectURL(file);
       const result = await qrReader.decodeFromImageUrl(imageUrl);
-      $("#friend-identity").value = result.getText().trim();
-      announce("#friend-message", "相册二维码识别成功，请点击“发送好友申请”确认。");
+      applyFriendQrIdentity(result.getText(), "gallery");
     } catch {
       announce("#friend-message", "未能识别这张二维码图片，请换一张清晰图片或手动输入编码。");
     } finally {
