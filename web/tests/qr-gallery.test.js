@@ -12,3 +12,9 @@ test("friend QR identity can be imported from a gallery image", async () => {
   assert.ok(app.includes('URL.revokeObjectURL(imageUrl)'));
   assert.ok(app.includes('event.target.value = ""'));
 });
+
+test("developer preview allows decoded friend identity to be reviewed without cloud submission", async () => {
+  const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
+  assert.ok(app.includes('$("#friend-identity").disabled = false;'));
+  assert.ok(app.includes("发送好友申请需要云端服务"));
+});
