@@ -1301,10 +1301,10 @@ import { createClient } from "@supabase/supabase-js";
         className: "empty-state compact-empty",
         textContent: "本地预览暂不连接好友服务；接入云端后即可添加和管理好友。"
       }));
-      announce("#friend-message", "当前是本地开发者预览，好友申请与二维码扫描需要云端服务。");
+      announce("#friend-message", "本地预览可从相册识别二维码并填入好友编码；发送好友申请需要云端服务。");
       $("#add-friend-button").disabled = true;
       $("#scan-friend-qr").disabled = true;
-      $("#friend-identity").disabled = true;
+      $("#friend-identity").disabled = false;
       return;
     }
     if (!client || !currentUser || isGuest) return;
