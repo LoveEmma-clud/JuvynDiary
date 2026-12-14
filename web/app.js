@@ -1377,7 +1377,7 @@ import { createClient } from "@supabase/supabase-js";
 
   function applyFriendQrIdentity(raw, source) {
     const identity = String(raw ?? "").trim();
-    if (!identity || identity.length > 64 || /[\\u0000-\\u001f\\u007f]/.test(identity)) {
+    if (!identity || identity.length > 64 || [...identity].some(char => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127)) {
       announce("#friend-message", "二维码内容无效或过长，请使用 JuvynDiary 的好友身份二维码。");
       return false;
     }
