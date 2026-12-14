@@ -264,6 +264,14 @@ import { createClient } from "@supabase/supabase-js";
     applyUserSettings();
   }
 
+  // Keep open tabs on the same device consistent when preferences change elsewhere.
+  // The browser fires this event only in other same-origin documents, so the
+  // current tab's immediate-save path remains the single source of its own update.
+  window.addEventListener("storage", event => {
+    if (event.key !== SETTINGS_KEY) return;
+    loadUserSettings();
+  });
+
   function saveUserSettings() {
     userSettings = {
       fontSize: $("#settings-font-size").value === "large" ? "large" : "normal",
