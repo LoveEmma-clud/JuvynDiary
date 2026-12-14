@@ -306,3 +306,11 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - Latest observed Android developer APK workflow on this branch: run `49124191036`, commit `674cf39becd9b0cd269e6ad5343e78b8e937eba4`, conclusion `success`.
 - Draft PR #2 remains open against the older `feature/pwa-cross-platform-foundation` branch. Its head is `48a18dce6aaf464b2daca39f4b25b96894676d14`; branch histories are intentionally not reconciled automatically.
 - No production migrations, Edge Function deployments, secrets, or database changes were performed. Real provider credentials, dual-account RLS/Storage tests, OAuth setup, and physical-device verification remain outstanding.
+
+
+## 2026-12-14 update — cross-tab preference consistency
+
+- Added a same-origin storage event listener for the device-local settings key. When a user changes font size, reduced motion, frame-rate preference, seasonal particle density, language, or default diary visibility in another open tab, the current tab reloads the validated saved preferences and reapplies them without requiring a refresh.
+- The active tab's immediate-save behavior is unchanged; browser storage events are delivered to other documents, avoiding duplicate writes in the source tab.
+- Added a regression test for the storage-event listener and settings reload path.
+- CI is running for this change. This does not replace real-device persistence checks, and preferences remain local to the browser/device rather than synced to the account.
