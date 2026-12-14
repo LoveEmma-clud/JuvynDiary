@@ -1595,6 +1595,32 @@ import { createClient } from "@supabase/supabase-js";
       announce("#friend-message", "无法打开摄像头，请检查浏览器权限，或手动输入好友编码。");
     }
   });
+  $("#choose-friend-qr").addEventListener("click", () => $("#friend-qr-image").click());
+  $("#friend-qr-image").addEventListener("change", async event => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      announce("#friend-message", "请选择二维码图片文件。");
+      event.target.value = "";
+      return;
+    }
+    let imageUrl = "";
+    try {
+      if (!qrReader) {
+        const { BrowserQRCodeReader } = await import("@zxing/browser");
+        qrReader = new BrowserQRCodeReader();
+      }
+      imageUrl = URL.createObjectURL(file);
+      const result = await qrReader.decodeFromImageUrl(imageUrl);
+      $("#friend-identity").value = result.getText().trim();
+      announce("#friend-message", "相册二维码识别成功，请点击“发送好友申请”确认。");
+    } catch {
+      announce("#friend-message", "未能识别这张二维码图片，请换一张清晰图片或手动输入编码。");
+    } finally {
+      if (imageUrl) URL.revokeObjectURL(imageUrl);
+      event.target.value = "";
+    }
+  });
   window.addEventListener("pagehide", stopQrScanner);
 
   $("#diary-photos").addEventListener("change", event => {
