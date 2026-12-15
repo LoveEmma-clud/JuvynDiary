@@ -335,3 +335,13 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - Code commits: `0b040797c7992faaf6e32e32fec01df736b06f6d` (camera preview), `feacb14da7dd066a7296164b86b77b4c7461123a` (identity validation), `62b4704570cc05eb05a05019b9327e94f637b71f` (tests), `90f8e83395cee09195567ba436d8cbf0eb05d7ee` (migration setup), `7f86e8dd2e454e4ef8d644dad0e32d383bf4c4a4` (migration-order regression test).
 - The Android developer-test workflow [49328410197](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/49328410197) completed successfully and produced artifact `16777715070`. The APK was extracted and inspected: the packaged app contains the gallery picker, camera scanner enablement in developer preview, and shared identity length/control-character validation. APK SHA-256: `a3b3111654e5c07573d861afaad1b85eaffb879f457934023d2b0cbba89426b6`.
 - Added a native Android WebView permission regression test covering the manifest camera permission, file-picker callback, and camera permission grants restricted to the packaged `appassets.androidplatform.net` origin. PWA/access-control workflow [49328919579](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/49328919579) passed 104 tests and the secret scan. Developer APK workflow [49328919631](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/49328919631) succeeded; artifact `16775847616` was inspected and contains the camera/gallery QR implementation and input validation. APK SHA-256: `d98a077f18ba9e1d6bbe2248eaa3485589f793540a2f6fb6c17c7863bfa564f0`.
+
+
+## 2026-12-15 — 开发分支树恢复与构建验收
+
+- 核查发现一次仅更新设置回归测试的提交意外把开发分支 Git tree 缩减为仅含测试文件，导致应用源码、Android 工程、Supabase 配置和工作流文件从分支树中消失。已基于该提交的完整父树恢复全部原有文件，并保留新增设置失败回滚测试；没有改动 main，也没有重写历史。
+- 恢复提交：`0255cb308c77c7d90f96dd5b0c86ec6b1067c641`。恢复后的 tree 共 85 个条目，确认 `web/app.js` 与本状态文档均存在。
+- 恢复提交对应 PWA workflow #49476534612 成功：访问控制/隐私测试通过、生产 PWA 构建成功、生产包服务端密钥扫描通过，产物 `16849357418`（292,816 bytes）。
+- Backend SQL workflow #49476534525 与 Edge Functions workflow #49476534878 均成功。
+- Android 标准 APK workflow #49476534538 成功，产物 `16849017308`（2,180,218 bytes）。Android 开发测试 APK workflow #49476534496 成功，产物 `16849617193`（2,418,147 bytes）；已下载并检查 APK ZIP 内容，确认四季本地 WebP 图片均打包。
+- 上述 CI/构建结果不代表真机安装或双账号隐私隔离验收；Supabase 生产迁移、Edge Function 部署和生产配置仍未执行，等待所有者明确授权。
