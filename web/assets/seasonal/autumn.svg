@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1600" viewBox="0 0 900 1600"><defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#f7dce8"/><stop offset=".58" stop-color="#f5e8df"/><stop offset="1" stop-color="#d8e3d7"/></linearGradient>
+<linearGradient id="mount" x2="0" y2="1"><stop stop-color="#a9aeb0"/><stop offset="1" stop-color="#7e8988"/></linearGradient>
+<linearGradient id="water" x2="0" y2="1"><stop stop-color="#d5e5e2"/><stop offset="1" stop-color="#9bbdb8"/></linearGradient>
+<linearGradient id="wood" x2="0" y2="1"><stop stop-color="#9d625d"/><stop offset="1" stop-color="#68464b"/></linearGradient>
+<linearGradient id="paper" x2="0" y2="1"><stop stop-color="#fff9f5" stop-opacity=".78"/><stop offset="1" stop-color="#fff9f5" stop-opacity="0"/></linearGradient>
+</defs>
+<rect width="900" height="1600" fill="#f1dfce"/><circle cx="720" cy="270" r="100" fill="#fff0cf" opacity=".8"/>
+<path d="M0 700 Q200 500 400 680 T900 640 V1600 H0Z" fill="#c99b70"/><path d="M0 900 Q250 740 470 890 T900 850 V1600 H0Z" fill="#9b795e"/>
+<path d="M0 1250 Q260 1100 480 1230 T900 1190 V1600 H0Z" fill="#b77b4d"/>
+<path d="M0 1600 Q250 1340 480 1290 Q650 1240 900 1320 V1600Z" fill="#e6c49c"/>
+<path d="M0 1600 Q240 1390 480 1310 Q650 1260 900 1320" fill="none" stroke="#f5e4c8" stroke-width="90"/>
+<g fill="#bd6638"><circle cx="100" cy="430" r="150"/><circle cx="270" cy="350" r="125"/><circle cx="780" cy="430" r="180"/><circle cx="580" cy="500" r="120"/></g>
+<g fill="#d88a42"><circle cx="80" cy="350" r="115"/><circle cx="270" cy="280" r="95"/><circle cx="790" cy="340" r="135"/><circle cx="580" cy="420" r="90"/></g>
+<g transform="translate(320 640)"><path d="M0 90 L130 -5 L260 90Z" fill="#68484b"/><path d="M25 90 H235 V125 H25Z" fill="#9b5c48"/><path d="M50 125 V350 H210 V125Z" fill="#c18a61"/><path d="M10 125 H250 V150 H10Z" fill="#704b46"/><path d="M92 210 H168 V350 H92Z" fill="#6a4a43"/><path d="M-10 70 H270 V92 H-10Z" fill="#6c4c47"/></g>
+<g fill="#e6a24e"><path d="M120 850 l28 35 -40 15 -18 -30Z"/><path d="M730 980 l30 30 -38 18 -20 -32Z"/><path d="M220 1120 l26 30 -35 18 -20 -30Z"/><path d="M640 760 l30 35 -40 15 -18 -28Z"/></g></svg>

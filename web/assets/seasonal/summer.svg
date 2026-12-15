@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1600" viewBox="0 0 900 1600"><defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#f7dce8"/><stop offset=".58" stop-color="#f5e8df"/><stop offset="1" stop-color="#d8e3d7"/></linearGradient>
+<linearGradient id="mount" x2="0" y2="1"><stop stop-color="#a9aeb0"/><stop offset="1" stop-color="#7e8988"/></linearGradient>
+<linearGradient id="water" x2="0" y2="1"><stop stop-color="#d5e5e2"/><stop offset="1" stop-color="#9bbdb8"/></linearGradient>
+<linearGradient id="wood" x2="0" y2="1"><stop stop-color="#9d625d"/><stop offset="1" stop-color="#68464b"/></linearGradient>
+<linearGradient id="paper" x2="0" y2="1"><stop stop-color="#fff9f5" stop-opacity=".78"/><stop offset="1" stop-color="#fff9f5" stop-opacity="0"/></linearGradient>
+</defs>
+<rect width="900" height="1600" fill="#d9e9df"/><circle cx="700" cy="260" r="100" fill="#fff2c8" opacity=".8"/>
+<path d="M0 550 Q180 390 360 540 T900 500 V1600 H0Z" fill="#9ebc9a"/>
+<path d="M0 760 Q250 600 460 760 T900 720 V1600 H0Z" fill="#6d9875"/>
+<path d="M0 1000 Q220 850 460 1010 T900 960 V1600 H0Z" fill="#4f805f"/>
+<path d="M0 1600 Q180 1310 370 1180 Q520 1080 900 1180 V1600Z" fill="#b7c9a5"/>
+<path d="M0 1600 Q230 1320 440 1190 Q590 1100 900 1170" stroke="#e9e2c7" stroke-width="110" fill="none"/>
+<path d="M0 1600 Q230 1320 440 1190 Q590 1100 900 1170" stroke="#f8f2df" stroke-width="7" stroke-dasharray="24 25" fill="none"/>
+<g fill="#315f4a"><circle cx="100" cy="440" r="170"/><circle cx="280" cy="360" r="150"/><circle cx="770" cy="430" r="210"/><circle cx="590" cy="520" r="140"/></g>
+<g fill="#65966a"><circle cx="65" cy="380" r="125"/><circle cx="250" cy="300" r="115"/><circle cx="760" cy="350" r="155"/><circle cx="590" cy="460" r="110"/></g>
+<g transform="translate(620 720)"><path d="M0 0 H180 V24 H0Z" fill="#f0d7a8"/><path d="M-30 0 L90 -100 L210 0Z" fill="#8a5148"/><path d="M20 25 V180 H160 V25Z" fill="#a96751"/><path d="M-48 25 H228 V48 H-48Z" fill="#704b43"/><path d="M75 90 H105 V180 H75Z" fill="#523e39"/></g>
+<g fill="#d8ebd5" opacity=".7"><circle cx="170" cy="820" r="10"/><circle cx="250" cy="930" r="8"/><circle cx="730" cy="1000" r="12"/><circle cx="520" cy="700" r="7"/></g></svg>
