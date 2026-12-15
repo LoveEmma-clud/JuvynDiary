@@ -345,3 +345,9 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - Backend SQL workflow #49476534525 与 Edge Functions workflow #49476534878 均成功。
 - Android 标准 APK workflow #49476534538 成功，产物 `16849017308`（2,180,218 bytes）。Android 开发测试 APK workflow #49476534496 成功，产物 `16849617193`（2,418,147 bytes）；已下载并检查 APK ZIP 内容，确认四季本地 WebP 图片均打包。
 - 上述 CI/构建结果不代表真机安装或双账号隐私隔离验收；Supabase 生产迁移、Edge Function 部署和生产配置仍未执行，等待所有者明确授权。
+
+
+## 2026-12-15 — guest-mode access regression coverage
+
+- Added `web/tests/guest-mode-access.test.js` on the protected development branch. It checks that guest navigation is limited to the public plaza, non-public views are blocked, diary publishing and feedback submission are guarded, commenting and friend management require an authenticated non-guest session, and guests can exit back to login.
+- This change adds regression coverage only; it does not claim new backend functionality. CI workflows for the updated branch are queued and must pass before this test addition is accepted as validated.
