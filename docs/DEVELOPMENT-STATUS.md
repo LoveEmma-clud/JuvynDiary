@@ -351,3 +351,11 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 
 - Added `web/tests/guest-mode-access.test.js` on the protected development branch. It checks that guest navigation is limited to the public plaza, non-public views are blocked, diary publishing and feedback submission are guarded, commenting and friend management require an authenticated non-guest session, and guests can exit back to login.
 - This change adds regression coverage only; it does not claim new backend functionality. CI workflows for the updated branch are queued and must pass before this test addition is accepted as validated.
+
+
+## Guest privacy regression coverage (2026-12-16)
+
+- Added source-contract regression checks that guest entry does not assign an account identity, does not load private diaries, and returns to the login screen without persisting guest state.
+- Commit: `fe01b880bf1d12f87451340d9eb13559cb994daf`.
+- PWA workflow run [#49670078673](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/49670078673) passed: privacy/access-control tests, production PWA build, secret scan, and artifact upload.
+- Standard Android APK and developer-test APK workflows for the same commit were still running at the time of this status update. No device installation is implied.
