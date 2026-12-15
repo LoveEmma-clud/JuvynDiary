@@ -358,4 +358,4 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - Added source-contract regression checks that guest entry does not assign an account identity, does not load private diaries, and returns to the login screen without persisting guest state.
 - Commit: `fe01b880bf1d12f87451340d9eb13559cb994daf`.
 - PWA workflow run [#49670078673](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/49670078673) passed: privacy/access-control tests, production PWA build, secret scan, and artifact upload.
-- Standard Android APK and developer-test APK workflows for the same commit were still running at the time of this status update. No device installation is implied.
+- Standard Android APK workflow [#49670078600](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/49670078600) and developer-test APK workflow [#49670078637](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/49670078637) both completed successfully on the same commit; developer APK artifact `16939704385` was downloaded and its APK file verified. No device installation is implied.
