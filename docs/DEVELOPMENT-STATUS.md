@@ -1,6 +1,6 @@
 # JuvynDiary development status
 
-Updated: 2026-12-14 (JST)
+Updated: 2026-12-16 (JST)
 Working branch: `feature/android-developer-test-apk`
 Latest inspected branch head before this update: `674cf39becd9b0cd269e6ad5343e78b8e937eba4` (verified via branch commit history on 2026-12-14).
 
@@ -359,3 +359,11 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - Commit: `fe01b880bf1d12f87451340d9eb13559cb994daf`.
 - PWA workflow run [#49670078673](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/49670078673) passed: privacy/access-control tests, production PWA build, secret scan, and artifact upload.
 - Standard Android APK workflow [#49670078600](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/49670078600) and developer-test APK workflow [#49670078637](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/49670078637) both completed successfully on the same commit; developer APK artifact `16939704385` was downloaded and its APK file verified. No device installation is implied.
+
+
+## 2026-12-16 — Failed-login identifier privacy regression guard
+
+- Added `web/tests/login-failure-privacy.test.js` on `feature/android-developer-test-apk` (commit `89be14296dbc1eb8753ea963013e21fe52fff78e`).
+- The new source-contract tests guard that the failed-login Edge Function validates identifier length/format before recording, masks the email before passing it to the audit RPC, applies rate-limit handling, and does not return or log the submitted email.
+- The test file was fetched back from the target branch and its core source assertions were checked locally against the endpoint implementation. This is not a full repository test run.
+- No production Edge Function or database was deployed or changed. Actions runs for this test-only commit were not yet visible at the time of this update; CI status remains pending verification.
