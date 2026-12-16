@@ -1,0 +1,26 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+test("failed-login endpoint persists only a masked email identifier", async () => {
+  const source = await readFile(new URL("../../supabase/functions/record-login-failure/index.ts", import.meta.url), "utf8");
+  assert.match(source, /function maskEmail\(email: string\): string/);
+  assert.match(source, /const identifier = maskEmail\(email\)/);
+  assert.match(source, /p_identifier: identifier/);
+  assert.doesNotMatch(source, /p_identifier:\s*email/);
+  assert.doesNotMatch(source, /console\.(?:log|info|error)\([^\n]*email/);
+});
+
+test("failed-login endpoint rejects malformed and oversized identifiers before recording", async () => {
+  const source = await readFile(new URL("../../supabase/functions/record-login-failure/index.ts", import.meta.url), "utf8");
+  assert.match(source, /email\.length > 254/);
+  assert.match(source, /!\/\^\[\^\\s@\]\+@/);
+  assert.ok(source.indexOf("return json(400, { message: \"Invalid identifier\" })") < source.indexOf("const identifier = maskEmail(email)"));
+});
+
+test("failed-login recording is rate-limited and never returns the submitted identifier", async () => {
+  const source = await readFile(new URL("../../supabase/functions/record-login-failure/index.ts", import.meta.url), "utf8");
+  assert.match(source, /if \(!recorded\) return json\(429/);
+  assert.match(source, /return json\(200, \{ recorded: true \}\)/);
+  assert.doesNotMatch(source, /return json\(200, \{[^}]*email/);
+});
