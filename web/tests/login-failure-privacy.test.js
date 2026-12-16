@@ -24,3 +24,18 @@ test("failed-login recording is rate-limited and never returns the submitted ide
   assert.match(source, /return json\(200, \{ recorded: true \}\)/);
   assert.doesNotMatch(source, /return json\(200, \{[^}]*email/);
 });
+
+test("failed-login endpoint bounds raw request bytes before JSON parsing", async () => {
+  const source = await readFile(new URL("../../supabase/functions/record-login-failure/index.ts", import.meta.url), "utf8");
+  assert.match(source, /content-length/);
+  assert.match(source, /request\.text\(\)/);
+  assert.match(source, /new TextEncoder\(\)\.encode\(rawBody\)\.byteLength > 512/);
+  assert.match(source, /return json\(413, \{ message: "Request too large" \}\)/);
+  assert.ok(source.indexOf("rawBody = await request.text()") < source.indexOf("JSON.parse(rawBody)"));
+});
+
+test("failed-login endpoint rejects non-object JSON payloads", async () => {
+  const source = await readFile(new URL("../../supabase/functions/record-login-failure/index.ts", import.meta.url), "utf8");
+  assert.match(source, /!payload \|\| typeof payload !== "object" \|\| Array\.isArray\(payload\)/);
+  assert.ok(source.indexOf("Array.isArray(payload)") < source.indexOf("const email ="));
+});

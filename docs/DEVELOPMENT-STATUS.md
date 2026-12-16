@@ -367,3 +367,12 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - The new source-contract tests guard that the failed-login Edge Function validates identifier length/format before recording, masks the email before passing it to the audit RPC, applies rate-limit handling, and does not return or log the submitted email.
 - The test file was fetched back from the target branch and its core source assertions were checked locally against the endpoint implementation. This is not a full repository test run.
 - No production Edge Function or database was deployed or changed. Actions runs for this test-only commit were not yet visible at the time of this update; CI status remains pending verification.
+
+
+## 2026-12-17 update — bound public failed-login telemetry payloads
+
+- The anonymous failed-login telemetry endpoint now checks the declared Content-Length and actual UTF-8 request-body size before JSON parsing; payloads above 512 bytes receive HTTP 413.
+- It rejects JSON arrays, null, and other non-object payload shapes before reading the email field.
+- The endpoint continues to persist only a masked identifier and to use the existing database rate-limit RPC; no raw email is returned or logged.
+- Added regression checks for pre-parse byte bounds and malformed payload shapes.
+- This is a source-level hardening change only. The endpoint is not deployed and no production function or secret was changed.

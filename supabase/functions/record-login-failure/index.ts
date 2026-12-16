@@ -27,10 +27,29 @@ Deno.serve(async (request: Request) => {
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !serviceRoleKey) return json(503, { message: "Security event service unavailable" });
 
+  // Failed-login telemetry is intentionally anonymous, but the endpoint is
+  // public. Bound the request body before parsing to prevent oversized JSON
+  // payloads from consuming disproportionate Edge Function memory.
+  const declaredLength = Number(request.headers.get("content-length") ?? "0");
+  if (Number.isFinite(declaredLength) && declaredLength > 512) {
+    return json(413, { message: "Request too large" });
+  }
+  let rawBody: string;
+  try {
+    rawBody = await request.text();
+  } catch {
+    return json(400, { message: "Invalid request" });
+  }
+  if (new TextEncoder().encode(rawBody).byteLength > 512) {
+    return json(413, { message: "Request too large" });
+  }
   let payload: { email?: string };
   try {
-    payload = await request.json();
+    payload = JSON.parse(rawBody);
   } catch {
+    return json(400, { message: "Invalid request" });
+  }
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
     return json(400, { message: "Invalid request" });
   }
   const email = typeof payload.email === "string" ? payload.email.trim().toLowerCase() : "";
