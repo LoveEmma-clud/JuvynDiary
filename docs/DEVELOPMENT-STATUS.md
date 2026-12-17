@@ -376,3 +376,12 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - The endpoint continues to persist only a masked identifier and to use the existing database rate-limit RPC; no raw email is returned or logged.
 - Added regression checks for pre-parse byte bounds and malformed payload shapes.
 - This is a source-level hardening change only. The endpoint is not deployed and no production function or secret was changed.
+
+
+## 2026-12-17 — Failed-login privacy guard CI confirmation
+
+- Verified the latest known development-branch commit is `0ce6b452c22c21360a2ca38110aee4eb314d33df`; the failed-login privacy regression test was fetched directly from `feature/android-developer-test-apk` and its referenced Edge Function source was inspected.
+- The test covers masked-only audit identifiers, malformed/oversized identifier rejection before recording, rate limiting, non-disclosure of submitted email, request-body byte limits before JSON parsing, and rejection of array/non-object JSON payloads.
+- PWA workflow run [#49732028464](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/49732028464) succeeded on test commit `89be14296dbc1eb8753ea963013e21fe52fff78e`.
+- Standard APK workflow [#49732114258](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/49732114258) and developer-test APK workflow [#49732114241](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/49732114241) succeeded on status commit `0ce6b452c22c21360a2ca38110aee4eb314d33df`. These runs verify CI/build only; no physical-device installation is implied.
+- No production Edge Function deployment, migration, production secret change, or live provider configuration was performed.
