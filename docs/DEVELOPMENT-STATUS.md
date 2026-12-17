@@ -394,3 +394,11 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - Updated regression coverage to require streaming reads, byte accounting, cancellation on overflow, and parsing only after the bounded read completes.
 - Source changes were committed directly to `feature/android-developer-test-apk`: endpoint `431f5907d699dd530c70c55af078ad469fbbe1d5`; regression test `d3bcc8f046bfec1a7a41e9aede4d27152cad8709`.
 - No production Edge Function deployment, database change, or secret update was performed. GitHub Actions validation for these new commits is pending; source-contract assertions still require the actual CI run.
+
+
+## Android APK blank-page regression (2026-12-17)
+
+- The previously distributed APK was inspected directly: it contains **zero** entries under `assets/`. The Android activity loads `https://appassets.androidplatform.net/assets/web/index.html`, so that APK cannot serve the local web app and produces an Android WebView asset-load failure (`net::ERR_INVALID_RESPONSE`).
+- The Physics Lab comparison APK does contain a root `assets/index.html`; this supports the diagnosis that JuvynDiary's failure is packaging-related, not a generic Android WebView/network issue.
+- Updated `.github/workflows/build-apk.yml` to install web dependencies, run the web test suite, build the PWA with non-production local-preview placeholders, copy `web/dist/` into `app/src/main/assets/web/`, and verify the APK contains the local index and stylesheet before uploading.
+- APK workflow remains manual (`workflow_dispatch`) in accordance with the existing release-readiness decision. A successful build and a fresh device installation test are still required; this change is not itself a verified fixed APK.
