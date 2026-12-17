@@ -11,17 +11,50 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package.json
+      - name: Install web dependencies
+        working-directory: web
+        run: npm install --no-audit --no-fund
+      - name: Run web tests
+        working-directory: web
+        run: npm test
+      - name: Build web application for Android assets
+        working-directory: web
+        env:
+          VITE_SUPABASE_URL: https://preview.invalid
+          VITE_SUPABASE_ANON_KEY: android-local-preview-no-backend
+        run: npm run build
+      - name: Package web application into Android assets
+        run: |
+          mkdir -p app/src/main/assets/web
+          cp -a web/dist/. app/src/main/assets/web/
+          test -s app/src/main/assets/web/index.html
+          test -s app/src/main/assets/web/styles.css
+          test -s app/src/main/assets/web/palette.css
+          echo "Packaged $(find app/src/main/assets/web -type f | wc -l) web asset files."
       - name: Set up JDK
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: "17"
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: "8.9"
       - name: Build debug APK
         run: gradle assembleDebug
+      - name: Verify APK contains the local web app
+        run: |
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          unzip -l "$APK" | grep -q "assets/web/index.html"
+          unzip -l "$APK" | grep -q "assets/web/styles.css"
+          echo "APK contains the packaged local web application."
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
