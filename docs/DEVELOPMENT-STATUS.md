@@ -385,3 +385,12 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - PWA workflow run [#49732028464](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/49732028464) succeeded on test commit `89be14296dbc1eb8753ea963013e21fe52fff78e`.
 - Standard APK workflow [#49732114258](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/49732114258) and developer-test APK workflow [#49732114241](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/49732114241) succeeded on status commit `0ce6b452c22c21360a2ca38110aee4eb314d33df`. These runs verify CI/build only; no physical-device installation is implied.
 - No production Edge Function deployment, migration, production secret change, or live provider configuration was performed.
+
+
+## 2026-12-17 — bounded streaming for anonymous failed-login telemetry
+
+- Replaced full-body `request.text()` buffering with a streaming reader that accumulates no more than 512 bytes, cancels the stream immediately when the cap is exceeded, and only then decodes/parses JSON.
+- Kept the declared Content-Length fast rejection, object-only JSON validation, email format/length validation, masked-only audit identifier, and rate-limit RPC.
+- Updated regression coverage to require streaming reads, byte accounting, cancellation on overflow, and parsing only after the bounded read completes.
+- Source changes were committed directly to `feature/android-developer-test-apk`: endpoint `431f5907d699dd530c70c55af078ad469fbbe1d5`; regression test `d3bcc8f046bfec1a7a41e9aede4d27152cad8709`.
+- No production Edge Function deployment, database change, or secret update was performed. GitHub Actions validation for these new commits is pending; source-contract assertions still require the actual CI run.
