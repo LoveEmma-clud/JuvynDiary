@@ -402,3 +402,10 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - The Physics Lab comparison APK does contain a root `assets/index.html`; this supports the diagnosis that JuvynDiary's failure is packaging-related, not a generic Android WebView/network issue.
 - Updated `.github/workflows/build-apk.yml` to install web dependencies, run the web test suite, build the PWA with non-production local-preview placeholders, copy `web/dist/` into `app/src/main/assets/web/`, and verify the APK contains the local index and stylesheet before uploading.
 - APK workflow remains manual (`workflow_dispatch`) in accordance with the existing release-readiness decision. A successful build and a fresh device installation test are still required; this change is not itself a verified fixed APK.
+
+
+## 2026-12-18 Android WebView lifecycle correction
+
+- Back navigation now targets the actual WebView stored by the Activity. The previous code inspected the inset-aware FrameLayout child as though it were the WebView, preventing reliable WebView history navigation.
+- Activity destruction now stops loading, detaches WebView clients, removes child views, and destroys the WebView.
+- Added a source-contract regression test. CI and physical-device verification are pending.

@@ -20,6 +20,7 @@ import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewClientCompat
 
 class MainActivity : ComponentActivity() {
+    private var activeWebView: WebView? = null
     private var fileChooserCallback: android.webkit.ValueCallback<Array<Uri>>? = null
     private var pendingCameraRequest: PermissionRequest? = null
 
@@ -68,6 +69,7 @@ class MainActivity : ComponentActivity() {
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT
             )
         )
+        activeWebView = webView
         webView.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
@@ -156,8 +158,7 @@ class MainActivity : ComponentActivity() {
 
     @Deprecated("Deprecated in Android API; retained for WebView navigation compatibility")
     override fun onBackPressed() {
-        val content = window.decorView.findViewById<android.view.ViewGroup>(android.R.id.content)
-        val webView = content.getChildAt(0) as? WebView
+        val webView = activeWebView
         if (webView?.canGoBack() == true) webView.goBack() else super.onBackPressed()
     }
 
@@ -166,6 +167,14 @@ class MainActivity : ComponentActivity() {
         fileChooserCallback = null
         pendingCameraRequest?.deny()
         pendingCameraRequest = null
+        activeWebView?.apply {
+            stopLoading()
+            webChromeClient = null
+            webViewClient = null
+            removeAllViews()
+            destroy()
+        }
+        activeWebView = null
         super.onDestroy()
     }
 }
