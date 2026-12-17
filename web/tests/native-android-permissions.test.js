@@ -17,10 +17,10 @@ test("Android WebView grants camera and gallery access only to the packaged app 
 
 test("Android back navigation targets the nested WebView and destroys it with the Activity", async () => {
   const activity = await readFile(new URL("../../app/src/main/java/com/juvyn/diary/MainActivity.kt", import.meta.url), "utf8");
-  assert.match(activity, /private var activeWebView: WebView/);
-  assert.match(activity, /activeWebView = webView/);
-  assert.match(activity, /val webView = activeWebView/);
-  assert.doesNotMatch(activity, /content\.getChildAt\(0\) as\? WebView/);
-  assert.match(activity, /activeWebView\?\.apply/);
-  assert.match(activity, /destroy\(\)/);
+  assert.ok(activity.includes('private var activeWebView: WebView? = null'));
+  assert.ok(activity.includes('activeWebView = webView'));
+  assert.ok(activity.includes('val webView = activeWebView'));
+  assert.ok(!activity.includes('content.getChildAt(0) as? WebView'));
+  assert.ok(activity.includes('activeWebView?.apply'));
+  assert.ok(activity.includes('destroy()'));
 });
