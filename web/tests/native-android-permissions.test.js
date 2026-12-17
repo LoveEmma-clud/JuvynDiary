@@ -20,7 +20,7 @@ test("Android back navigation targets the nested WebView and destroys it with th
   assert.match(activity, /private var activeWebView: WebView/);
   assert.match(activity, /activeWebView = webView/);
   assert.match(activity, /val webView = activeWebView/);
-  assert.doesNotMatch(activity, /content\\.getChildAt\\(0\\) as\\? WebView/);
-  assert.match(activity, /activeWebView\\?\\.apply/);
-  assert.match(activity, /destroy\\(\\)/);
+  assert.doesNotMatch(activity, /content\.getChildAt\(0\) as\? WebView/);
+  assert.match(activity, /activeWebView\?\.apply/);
+  assert.match(activity, /destroy\(\)/);
 });
