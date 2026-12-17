@@ -19,6 +19,35 @@ function maskEmail(email: string): string {
   return visible + "***@" + domain;
 }
 
+async function readBoundedBody(request: Request, limit = 512): Promise<string | null> {
+  if (!request.body) return null;
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > limit) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+  } catch {
+    try { await reader.cancel(); } catch { /* stream already closed */ }
+    return null;
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
+}
+
 Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (request.method !== "POST") return json(405, { message: "Method not allowed" });
@@ -27,22 +56,15 @@ Deno.serve(async (request: Request) => {
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !serviceRoleKey) return json(503, { message: "Security event service unavailable" });
 
-  // Failed-login telemetry is intentionally anonymous, but the endpoint is
-  // public. Bound the request body before parsing to prevent oversized JSON
-  // payloads from consuming disproportionate Edge Function memory.
+  // This public telemetry endpoint reads at most 512 request-body bytes.
+  // Enforce the limit while consuming the stream, before buffering or parsing.
   const declaredLength = Number(request.headers.get("content-length") ?? "0");
   if (Number.isFinite(declaredLength) && declaredLength > 512) {
     return json(413, { message: "Request too large" });
   }
-  let rawBody: string;
-  try {
-    rawBody = await request.text();
-  } catch {
-    return json(400, { message: "Invalid request" });
-  }
-  if (new TextEncoder().encode(rawBody).byteLength > 512) {
-    return json(413, { message: "Request too large" });
-  }
+  const rawBody = await readBoundedBody(request, 512);
+  if (rawBody === null) return json(413, { message: "Request too large or unreadable" });
+
   let payload: { email?: string };
   try {
     payload = JSON.parse(rawBody);
