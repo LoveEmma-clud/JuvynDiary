@@ -428,3 +428,14 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - The earlier failing run was developer APK #384 (50241720032) and PWA #478 (50241721354); both stopped at the web test step, so no APK/PWA artifact was produced from that attempt.
 - New PWA run #479 (50280446135) and developer APK run #386 (50280446126) were queued after the correction. Their completion and artifacts must be checked before claiming validation.
 - No production database, Edge Function, secret, or deployment was changed. No physical Android device test was performed.
+
+
+## 2026-12-18 — Android APK Kotlin compile fix
+
+- The corrected WebView lifecycle tests and PWA build passed, but the Android developer APK workflow then exposed a Kotlin compile error: WebView.webViewClient is non-null and cannot be assigned null.
+- Updated Activity teardown to replace the app's WebViewClient with a fresh inert WebViewClient instance while still clearing the WebChromeClient, stopping loads, releasing callbacks, removing children, and destroying the WebView.
+- Updated the lifecycle regression assertion to require the non-null replacement client.
+- Code commit: 0c707910b2143bc33becbc235ea411e81a565edb; regression test commit: 288a3490aa9474bce31ec71bacc3638163a71d5d.
+- The preceding PWA run #479 (50280446135) succeeded and uploaded artifact 17218314888 (293,080 bytes; SHA-256 691dc5913b5fc68c88369eb48d15803fa29f4271799f43b0abb849201e8536a8).
+- Android developer APK run #386 (50280446126) passed web tests, PWA asset build, and secret scan, then failed at Kotlin compilation due to the nullable WebViewClient assignment. No APK artifact was uploaded from that run.
+- New Android workflow validation for the non-null client fix is pending. No production deployment, database change, secret update, or physical-device test was performed.
