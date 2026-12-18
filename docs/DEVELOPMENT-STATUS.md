@@ -418,3 +418,13 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - Test commit: `8a760bd158c1a7828fd37c8d33e8f12db5dfd17f`.
 - The Kotlin lifecycle implementation was reviewed directly. The regression file has been committed, but a GitHub Actions run for this commit was not returned during this execution; automated validation is therefore pending. No Android device installation was performed.
 - No production database, Edge Function, secrets, or deployment were changed.
+
+
+## 2026-12-18 — Android WebView lifecycle test correction
+
+- The first CI run for the Android WebView lifecycle regression file failed at test 3 because the test expected a nullable webView?.url expression while the Kotlin implementation correctly uses the non-null callback parameter webView.url.
+- Corrected the source-contract assertion to match the actual callback parameter without weakening the packaged-origin check or the permission-origin checks.
+- Test commit: 003a3a3f813acb81dd8bc93d41d28062bf6a5610.
+- The earlier failing run was developer APK #384 (50241720032) and PWA #478 (50241721354); both stopped at the web test step, so no APK/PWA artifact was produced from that attempt.
+- New PWA run #479 (50280446135) and developer APK run #386 (50280446126) were queued after the correction. Their completion and artifacts must be checked before claiming validation.
+- No production database, Edge Function, secret, or deployment was changed. No physical Android device test was performed.
