@@ -19,7 +19,7 @@ test("Android activity destruction releases WebView and pending callbacks", asyn
   assert.match(destroy, /pendingCameraRequest\?\.deny\(\)/);
   assert.match(destroy, /stopLoading\(\)/);
   assert.match(destroy, /webChromeClient = null/);
-  assert.match(destroy, /webViewClient = null/);
+  assert.match(destroy, /webViewClient = WebViewClient\(\)/);
   assert.match(destroy, /removeAllViews\(\)/);
   assert.match(destroy, /destroy\(\)/);
   assert.match(destroy, /activeWebView = null[\s\S]*super\.onDestroy\(\)/);
