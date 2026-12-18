@@ -27,7 +27,7 @@ test("Android activity destruction releases WebView and pending callbacks", asyn
 
 test("Android file picker and camera permissions are restricted to the packaged origin", async () => {
   const source = await readFile(activityUrl, "utf8");
-  assert.match(source, /webView\?\.url\?\.startsWith\("https:\/\/appassets\.androidplatform\.net\/"\) != true/);
+  assert.match(source, /webView\.url\?\.startsWith\("https:\/\/appassets\.androidplatform\.net\/"\) != true/);
   assert.match(source, /request\.origin\.host != "appassets\.androidplatform\.net"/);
   assert.match(source, /request\.resources\.contains\(PermissionRequest\.RESOURCE_VIDEO_CAPTURE\)/);
 });
