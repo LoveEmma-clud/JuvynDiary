@@ -9,6 +9,7 @@ import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
@@ -170,7 +171,7 @@ class MainActivity : ComponentActivity() {
         activeWebView?.apply {
             stopLoading()
             webChromeClient = null
-            webViewClient = null
+            webViewClient = WebViewClient()
             removeAllViews()
             destroy()
         }
