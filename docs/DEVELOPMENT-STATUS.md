@@ -409,3 +409,12 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - Back navigation now targets the actual WebView stored by the Activity. The previous code inspected the inset-aware FrameLayout child as though it were the WebView, preventing reliable WebView history navigation.
 - Activity destruction now stops loading, detaches WebView clients, removes child views, and destroys the WebView.
 - Added a source-contract regression test. CI and physical-device verification are pending.
+
+
+## 2026-12-18 — Android WebView lifecycle regression coverage
+
+- Added `web/tests/android-webview-lifecycle.test.js` on the protected developer branch.
+- The source-contract tests verify back navigation uses the Activity's actual WebView reference, Activity destruction clears pending file-picker/camera callbacks and releases WebView clients/views, and camera/file-picker capabilities remain restricted to the packaged app origin.
+- Test commit: `8a760bd158c1a7828fd37c8d33e8f12db5dfd17f`.
+- The Kotlin lifecycle implementation was reviewed directly. The regression file has been committed, but a GitHub Actions run for this commit was not returned during this execution; automated validation is therefore pending. No Android device installation was performed.
+- No production database, Edge Function, secrets, or deployment were changed.
