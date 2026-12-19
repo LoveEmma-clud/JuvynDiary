@@ -41,3 +41,13 @@ test("failed-login endpoint rejects non-object JSON payloads", async () => {
   assert.match(source, /!payload \|\| typeof payload !== "object" \|\| Array\.isArray\(payload\)/);
   assert.ok(source.indexOf("Array.isArray(payload)") < source.indexOf("const email ="));
 });
+
+
+test("failed-login endpoint rejects oversized declared bodies before reading the stream", async () => {
+  const source = await readFile(new URL("../../supabase/functions/record-login-failure/index.ts", import.meta.url), "utf8");
+  const declaredLengthCheck = source.indexOf('declaredLength > 512');
+  const streamRead = source.indexOf('readBoundedBody(request, 512)');
+  assert.ok(declaredLengthCheck >= 0, "declared content length must be bounded");
+  assert.ok(streamRead > declaredLengthCheck, "declared length must be checked before consuming the body");
+  assert.match(source, /return json\(413, \{ message: "Request too large" \}\)/);
+});
