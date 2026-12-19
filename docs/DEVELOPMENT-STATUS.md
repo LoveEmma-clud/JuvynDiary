@@ -449,3 +449,11 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - APK artifact `17219965876` (2,418,204 bytes) was downloaded and extracted. The resulting APK SHA-256 is `6342b755201c8a6e39c6248ff80a42c8672c1d4853932c6c48db787656374b71`. Archive inspection confirmed `assets/web/index.html` and all four local seasonal WebP assets (spring, summer, autumn, winter) are packaged.
 - This validates CI, compilation, and packaged asset presence only. No physical-device installation, camera/gallery permission interaction, or two-account live RLS/Storage isolation test was performed.
 - No production migration, Edge Function deployment, production secret update, or service purchase was performed.
+
+
+## 2026-12-19 — early Content-Length rejection regression
+
+- Added a regression assertion that the failed-login telemetry endpoint rejects a declared request body larger than 512 bytes before consuming the request stream, in addition to its streaming byte-count limit for missing or dishonest Content-Length headers.
+- Test commit: `3736f25a3af7f38ca587c38e1f3eaaa548db7855`.
+- PWA workflow run [#481](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/50478785192) completed successfully on this commit. Android developer-test APK run [#392](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/50478785254) was still running at the time of this status update; do not claim an APK artifact until its completion and artifact upload are confirmed.
+- This is source-contract regression coverage. No live Supabase function deployment, production database change, production secret update, or physical-device test was performed.
