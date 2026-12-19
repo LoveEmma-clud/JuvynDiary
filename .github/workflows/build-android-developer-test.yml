@@ -38,6 +38,29 @@ jobs:
       - name: Scan packaged web assets for server secrets
         working-directory: web
         run: npm run check:dist
+      - name: Verify Android WebView lifecycle and back-navigation contract
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          source = Path("app/src/main/java/com/juvyn/diary/MainActivity.kt").read_text(encoding="utf-8")
+          required = (
+              "private var activeWebView: WebView? = null",
+              "activeWebView = webView",
+              "val webView = activeWebView",
+              "webView?.canGoBack() == true",
+              "webView.goBack()",
+              "stopLoading()",
+              "webChromeClient = null",
+              "webViewClient = WebViewClient()",
+              "removeAllViews()",
+              "destroy()",
+              "activeWebView = null",
+          )
+          missing = [item for item in required if item not in source]
+          if missing:
+              raise SystemExit("Android WebView lifecycle contract missing: " + ", ".join(missing))
+          print("Android WebView back-navigation and teardown contract passed")
+          PY
       - name: Set up JDK
         uses: actions/setup-java@v4
         with:
