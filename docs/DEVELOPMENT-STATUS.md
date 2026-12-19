@@ -439,3 +439,13 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - The preceding PWA run #479 (50280446135) succeeded and uploaded artifact 17218314888 (293,080 bytes; SHA-256 691dc5913b5fc68c88369eb48d15803fa29f4271799f43b0abb849201e8536a8).
 - Android developer APK run #386 (50280446126) passed web tests, PWA asset build, and secret scan, then failed at Kotlin compilation due to the nullable WebViewClient assignment. No APK artifact was uploaded from that run.
 - New Android workflow validation for the non-null client fix is pending. No production deployment, database change, secret update, or physical-device test was performed.
+
+
+## 2026-12-19 — Android WebView lifecycle regression CI confirmation
+
+- Corrected the lifecycle source-contract test to match Android WebView's non-null `webViewClient` property: teardown installs a fresh inert `WebViewClient()` rather than assigning null. This preserves the cleanup of the WebChromeClient, pending callbacks, view hierarchy, and WebView instance.
+- Test correction commit: `288a3490aa9474bce31ec71bacc3638163a71d5d`.
+- PWA workflow run [#480](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/50280724358) completed successfully on that commit. Android developer-test APK workflow run [#389](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/50280724388) also completed successfully; web access-control tests, PWA asset build, packaged-secret scan, Android debug APK build, and artifact upload all passed.
+- APK artifact `17219965876` (2,418,204 bytes) was downloaded and extracted. The resulting APK SHA-256 is `6342b755201c8a6e39c6248ff80a42c8672c1d4853932c6c48db787656374b71`. Archive inspection confirmed `assets/web/index.html` and all four local seasonal WebP assets (spring, summer, autumn, winter) are packaged.
+- This validates CI, compilation, and packaged asset presence only. No physical-device installation, camera/gallery permission interaction, or two-account live RLS/Storage isolation test was performed.
+- No production migration, Edge Function deployment, production secret update, or service purchase was performed.
