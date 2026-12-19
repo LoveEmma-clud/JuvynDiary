@@ -457,3 +457,12 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - Test commit: `3736f25a3af7f38ca587c38e1f3eaaa548db7855`.
 - PWA workflow run [#481](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/50478785192) completed successfully on this commit. Android developer-test APK run [#392](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/50478785254) was still running at the time of this status update; do not claim an APK artifact until its completion and artifact upload are confirmed.
 - This is source-contract regression coverage. No live Supabase function deployment, production database change, production secret update, or physical-device test was performed.
+
+
+## 2026-12-20 Android WebView regression guard
+
+- Verified the active development branch head before this change: `38a21e2598c64902bd480837b2dcaf842615458e`. The branch remains separate from `main`; the existing Draft PR #2 still targets the older PWA foundation branch and is not merged or retargeted.
+- Added a CI source-contract check to `.github/workflows/build-android-developer-test.yml` for the Android WebView reference, back-navigation dispatch, and teardown sequence. It guards the earlier regression where back handling could accidentally inspect the native container instead of the WebView.
+- The check verifies the active WebView reference, `canGoBack()/goBack()`, stop-loading, client detachment, child removal, destruction, and reference clearing. This is a source-level regression guard; it does not replace Android instrumentation or physical-device testing.
+- Commit: `d10a9f0d671334470418d321f7504854ac34ce39`. GitHub Actions was triggered by this workflow change; result and artifact must be checked separately before reporting a new APK.
+- No production migration, Edge Function deployment, secret update, or production service change was performed.
