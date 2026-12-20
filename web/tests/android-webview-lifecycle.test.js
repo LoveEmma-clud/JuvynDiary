@@ -31,3 +31,17 @@ test("Android file picker and camera permissions are restricted to the packaged 
   assert.match(source, /request\.origin\.host != "appassets\.androidplatform\.net"/);
   assert.match(source, /request\.resources\.contains\(PermissionRequest\.RESOURCE_VIDEO_CAPTURE\)/);
 });
+
+
+test("Android WebView denies navigation outside the packaged HTTPS asset origin", async () => {
+  const source = await readFile(activityUrl, "utf8");
+  assert.match(source, /request\.url\.scheme != "https" \|\|[\s\S]*?request\.url\.host != "appassets\.androidplatform\.net"/);
+  assert.match(source, /webView\.loadUrl\("https:\/\/appassets\.androidplatform\.net\/assets\/web\/index\.html"\)/);
+});
+
+test("Android WebView keeps file access disabled and grants only camera capture", async () => {
+  const source = await readFile(activityUrl, "utf8");
+  assert.match(source, /allowFileAccess = false/);
+  assert.match(source, /request\.grant\(arrayOf\(PermissionRequest\.RESOURCE_VIDEO_CAPTURE\)\)/);
+  assert.match(source, /request\.deny\(\)/);
+});
