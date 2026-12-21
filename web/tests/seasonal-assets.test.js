@@ -76,3 +76,16 @@ test("authentication mode buttons expose their selected state to assistive techn
   assert.match(html, /data-auth-mode="guest" aria-pressed="false"/);
   assert.ok(app.includes('button.setAttribute("aria-pressed", String(selected))'));
 });
+
+test("liquid navigation transitions are disabled when reduced motion is requested", async () => {
+  const css = await readFile(new URL("../styles.css", import.meta.url), "utf8");
+  assert.match(css, /\.nav-item[\s\S]*?transition:[^;]+/);
+  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.nav-item[\s\S]*?transition:\s*none/);
+  assert.match(css, /\.nav-item::before[\s\S]*?transition:[^;]+/);
+});
+
+test("interactive controls retain a visible keyboard focus indicator", async () => {
+  const css = await readFile(new URL("../styles.css", import.meta.url), "utf8");
+  assert.match(css, /:focus-visible\s*\{[^}]*outline:\s*3px solid/s);
+  assert.match(css, /outline-offset:\s*3px/);
+});
