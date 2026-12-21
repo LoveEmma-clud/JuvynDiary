@@ -466,3 +466,11 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - The check verifies the active WebView reference, `canGoBack()/goBack()`, stop-loading, client detachment, child removal, destruction, and reference clearing. This is a source-level regression guard; it does not replace Android instrumentation or physical-device testing.
 - Commit: `d10a9f0d671334470418d321f7504854ac34ce39`. GitHub Actions was triggered by this workflow change; result and artifact must be checked separately before reporting a new APK.
 - No production migration, Edge Function deployment, secret update, or production service change was performed.
+
+
+## 2026-12-21 — Android developer-test APK artifact verification
+
+- Rechecked developer-test workflow run [#394](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/50551840562) for commit `d10a9f0d671334470418d321f7504854ac34ce39`. The web access-control tests, PWA asset build, packaged-secret scan, WebView lifecycle contract check, Android debug APK build, and artifact upload all completed successfully.
+- Artifact `17335805185` is available until 2027-01-18 and contains a 2,503,675-byte APK. The APK archive was downloaded and inspected; `assets/web/index.html` and all four local seasonal WebP assets (spring, summer, autumn, winter) are present.
+- APK SHA-256: `18ad641d185e5a351a37412dd4d34ed8b851572be1d77cf978aeb57ea2286ebb`.
+- This confirms CI, packaging, and archive contents only. It does not confirm installation or interactive behavior on a physical Android device. No production migration, Edge Function deployment, secret update, or service purchase was performed.
