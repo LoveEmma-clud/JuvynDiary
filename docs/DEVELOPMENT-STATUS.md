@@ -6,7 +6,7 @@ Updated: 2026-12-22 (JST)
 
 - Added `web/tests/developer-preview-isolation.test.js` to guard the Android developer-preview boundary: preview mode must not instantiate a Supabase client, and its diary persistence must remain in the explicitly namespaced local-only storage key.
 - Commit: `826cf5e65d39ebb9e9a416256f1c75b117a3341c` on `feature/android-developer-test-apk`.
-- GitHub Actions PWA run [50927110560](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/50927110560) completed successfully: privacy/access-control tests, production PWA build, production-bundle server-secret scan, and PWA artifact upload all passed.
+- GitHub Actions PWA run [50927110560](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/50927110560) completed successfully: `npm test` reported 131/131 passing tests, the production PWA build passed, the production-bundle server-secret scan passed, and the PWA artifact upload passed.
 - This is a regression-test hardening change, not a claim that production Supabase services are deployed or that device-level authentication/privacy has been verified.
 
 
