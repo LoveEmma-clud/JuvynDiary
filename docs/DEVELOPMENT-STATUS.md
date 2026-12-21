@@ -1,6 +1,15 @@
 # JuvynDiary development status
 
-Updated: 2026-12-16 (JST)
+Updated: 2026-12-22 (JST)
+
+## 2026-12-22 — developer-preview isolation regression guard
+
+- Added `web/tests/developer-preview-isolation.test.js` to guard the Android developer-preview boundary: preview mode must not instantiate a Supabase client, and its diary persistence must remain in the explicitly namespaced local-only storage key.
+- Commit: `826cf5e65d39ebb9e9a416256f1c75b117a3341c` on `feature/android-developer-test-apk`.
+- GitHub Actions PWA run [50927110560](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/50927110560) completed successfully: privacy/access-control tests, production PWA build, production-bundle server-secret scan, and PWA artifact upload all passed.
+- This is a regression-test hardening change, not a claim that production Supabase services are deployed or that device-level authentication/privacy has been verified.
+
+
 Working branch: `feature/android-developer-test-apk`
 Latest inspected branch head before this update: `674cf39becd9b0cd269e6ad5343e78b8e937eba4` (verified via branch commit history on 2026-12-14).
 
