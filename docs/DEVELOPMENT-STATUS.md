@@ -493,3 +493,12 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - Android developer APK workflow [#402](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/50989518121) passed: access-control tests, PWA assets, server-secret scan, WebView lifecycle/back-navigation contract, Android debug build, and APK upload.
 - Artifact `17518307559` was downloaded and inspected. APK SHA-256: `a2cb12a757d7e5a6f75f007720d3e731ebee2e807f3875c2499c82eb5dbdb294`. All four bundled seasonal WebP assets are present.
 - These are automated/source and packaging checks only. No physical Android/iPhone installation, live Supabase/RLS integration, or production deployment was performed.
+
+
+## 2026-12-23 — developer-preview feedback isolation regression
+
+- Added a third regression in `web/tests/developer-preview-isolation.test.js`: the Android developer-preview feedback handler must return through its local-only notice before any cloud feedback function call, and guest sessions remain blocked from the authenticated submit path.
+- Commit: `7d923bdc11d8472b30e853cfaabcba822036ba44` on `feature/android-developer-test-apk`.
+- PWA workflow [#489](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/51194074660) completed successfully: access-control tests, production PWA build, production bundle secret scan, and PWA artifact upload all passed. Artifact `17605795011`, 293,123 bytes, SHA-256 `43cf896b138223eacd6e18a7b5cedd0aeb9d84418c8a94850ddc5a7c7b5d4082`.
+- Android developer APK workflow [#407](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/51194074796) passed web tests, PWA asset build, secret scan, and WebView lifecycle contract; Android debug APK build was still in progress at this update. Do not claim a new APK until artifact upload is confirmed.
+- No Supabase migration, Edge Function deployment, production secret change, or physical-device test was performed.
