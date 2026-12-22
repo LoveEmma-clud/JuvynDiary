@@ -42,3 +42,25 @@ test("guest exit returns to login without retaining guest-only account state", (
   assert.match(handler, /if \(isGuest\)\s*\{\s*isGuest = false;\s*show\("#app-screen", false\);\s*show\("#auth-screen", true\);\s*switchAuthMode\("login"\);/);
   assert.doesNotMatch(handler, /localStorage\.setItem|currentUser\s*=/);
 });
+
+
+test("guest sessions never receive reply controls or a comment submission form", () => {
+  const rendererStart = app.indexOf("function renderDiaryComments");
+  const loaderStart = app.indexOf("async function loadDiaryComments", rendererStart);
+  assert.ok(rendererStart >= 0 && loaderStart > rendererStart);
+  const renderer = app.slice(rendererStart, loaderStart);
+  assert.match(renderer, /if \(!comment\.parent_comment_id && currentUser && !isGuest\)/);
+  const loaderEnd = app.indexOf("let activePhotoViewer", loaderStart);
+  const loader = app.slice(loaderStart, loaderEnd);
+  assert.match(loader, /if \(!currentUser \|\| isGuest\) \{[\s\S]*?return;[\s\S]*?const form = document\.createElement\("form"\)/);
+});
+
+test("deleted comments and all descendant replies are removed from visible threads", () => {
+  const start = app.indexOf("function visibleDiaryComments");
+  const end = app.indexOf("function renderDiaryComments", start);
+  assert.ok(start >= 0 && end > start);
+  const visibility = app.slice(start, end);
+  assert.match(visibility, /Boolean\(comment\.deleted_at\)/);
+  assert.match(visibility, /comment\.parent_comment_id && hiddenIds\.has\(comment\.parent_comment_id\)/);
+  assert.match(visibility, /return comments\.filter\(comment => !hiddenIds\.has\(comment\.id\)\)/);
+});
