@@ -46,7 +46,7 @@ test("guest exit returns to login without retaining guest-only account state", (
 
 
 test("guest sessions never receive comment deletion controls", () => {
-  assert.match(app, /const canDelete = !isGuest && \\(developerPreview \\|\\| comment\\.can_delete === true\\);/);
+  assert.match(app, /const canDelete = !isGuest && \(developerPreview \|\| comment\.can_delete === true\);/);
 });
 
 test("guest sessions never receive reply controls or a comment submission form", () => {
