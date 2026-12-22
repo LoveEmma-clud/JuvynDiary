@@ -734,7 +734,7 @@ import { createClient } from "@supabase/supabase-js";
         reply.addEventListener("click", () => onReply(comment));
         actions.append(reply);
       }
-      const canDelete = developerPreview || comment.can_delete === true;
+      const canDelete = !isGuest && (developerPreview || comment.can_delete === true);
       if (canDelete) {
         const remove = document.createElement("button");
         remove.type = "button";
