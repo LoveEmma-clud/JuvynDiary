@@ -483,3 +483,13 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - Artifact `17335805185` is available until 2027-01-18 and contains a 2,503,675-byte APK. The APK archive was downloaded and inspected; `assets/web/index.html` and all four local seasonal WebP assets (spring, summer, autumn, winter) are present.
 - APK SHA-256: `18ad641d185e5a351a37412dd4d34ed8b851572be1d77cf978aeb57ea2286ebb`.
 - This confirms CI, packaging, and archive contents only. It does not confirm installation or interactive behavior on a physical Android device. No production migration, Edge Function deployment, secret update, or service purchase was performed.
+
+
+## 2026-12-22 — guest comment/reply visibility regression coverage
+
+- Added source-contract tests ensuring guest sessions do not receive reply controls or comment forms, and deleted comments hide their descendant replies.
+- Commit: `4568710cc0d864a70f4d04e9b374870a290b16b1`.
+- PWA workflow [#485](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/50989518110) passed: 133/133 tests, production PWA build, packaged server-secret scan, and artifact upload.
+- Android developer APK workflow [#402](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/50989518121) passed: access-control tests, PWA assets, server-secret scan, WebView lifecycle/back-navigation contract, Android debug build, and APK upload.
+- Artifact `17518307559` was downloaded and inspected. APK SHA-256: `a2cb12a757d7e5a6f75f007720d3e731ebee2e807f3875c2499c82eb5dbdb294`. All four bundled seasonal WebP assets are present.
+- These are automated/source and packaging checks only. No physical Android/iPhone installation, live Supabase/RLS integration, or production deployment was performed.
