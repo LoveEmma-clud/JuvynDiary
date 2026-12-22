@@ -502,3 +502,10 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - PWA workflow [#489](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/51194074660) completed successfully: access-control tests, production PWA build, production bundle secret scan, and PWA artifact upload all passed. Artifact `17605795011`, 293,123 bytes, SHA-256 `43cf896b138223eacd6e18a7b5cedd0aeb9d84418c8a94850ddc5a7c7b5d4082`.
 - Android developer APK workflow [#407](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/51194074796) passed web tests, PWA asset build, secret scan, and WebView lifecycle contract; Android debug APK build was still in progress at this update. Do not claim a new APK until artifact upload is confirmed.
 - No Supabase migration, Edge Function deployment, production secret change, or physical-device test was performed.
+
+
+## 2026-12-23 — developer APK completion for preview isolation tests
+
+- Android developer-test workflow [#407](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/51194074796) completed successfully on test commit `7d923bdc11d8472b30e853cfaabcba822036ba44`. Web access-control tests, PWA asset build, server-secret scan, WebView lifecycle contract, Android debug APK build, and artifact upload all passed.
+- Artifact `17603553288` (`JuvynDiary-Android-Developer-Test-APK`) is available; size 2,418,223 bytes; archive digest SHA-256 `8545882ee72b5f813a76e5faabb38adf235cf5ab6ccbfeea5df628aea67ce78c`.
+- PWA artifact remains `17605795011` (293,123 bytes) from workflow #489. Neither artifact implies physical-device validation.
