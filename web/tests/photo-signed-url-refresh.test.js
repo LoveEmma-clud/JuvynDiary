@@ -39,3 +39,23 @@ test("signed URL refresh only replaces the failed image after an explicit succes
   assert.match(handler, /if \(!error && data\?\.signedUrl\) img\.src = data\.signedUrl;/);
   assert.doesNotMatch(handler, /console\.(log|error).*signedUrl/i);
 });
+
+
+test("signed photo URL refresh only accepts HTTPS URLs from the configured Supabase origin", () => {
+  const start = app.indexOf('img.addEventListener("error"');
+  const end = app.indexOf("photos.append(img)", start);
+  const handler = app.slice(start, end);
+  assert.match(handler, /typeof data\?\.signedUrl === "string"/);
+  assert.match(handler, /refreshedUrl\.protocol === "https:"/);
+  assert.match(handler, /refreshedUrl\.origin === configuredOrigin/);
+});
+
+test("photo refresh exposes a non-sensitive accessible failure state", () => {
+  const start = app.indexOf('img.addEventListener("error"');
+  const end = app.indexOf("photos.append(img)", start);
+  const handler = app.slice(start, end);
+  assert.match(handler, /img\.setAttribute\("aria-busy", "true"\)/);
+  assert.match(handler, /img\.removeAttribute\("aria-busy"\)/);
+  assert.match(handler, /照片暂时无法加载，请重新打开日记重试/);
+  assert.match(handler, /img\.setAttribute\("aria-label", img\.alt\)/);
+});
