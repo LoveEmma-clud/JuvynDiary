@@ -36,7 +36,8 @@ test("signed URL refresh only replaces the failed image after an explicit succes
   const start = app.indexOf('img.addEventListener("error"');
   const end = app.indexOf("photos.append(img)", start);
   const handler = app.slice(start, end);
-  assert.match(handler, /if \(!error && data\?\.signedUrl\) img\.src = data\.signedUrl;/);
+  assert.match(handler, /if \(!error && typeof data\?\.signedUrl === "string"\)/);
+  assert.match(handler, /img\.src = refreshedUrl\.href;/);
   assert.doesNotMatch(handler, /console\.(log|error).*signedUrl/i);
 });
 
