@@ -1,6 +1,6 @@
 # JuvynDiary development status
 
-Updated: 2026-12-22 (JST)
+Updated: 2026-12-24 (JST)
 
 ## 2026-12-22 — developer-preview isolation regression guard
 
@@ -509,3 +509,12 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - Android developer-test workflow [#407](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/51194074796) completed successfully on test commit `7d923bdc11d8472b30e853cfaabcba822036ba44`. Web access-control tests, PWA asset build, server-secret scan, WebView lifecycle contract, Android debug APK build, and artifact upload all passed.
 - Artifact `17603553288` (`JuvynDiary-Android-Developer-Test-APK`) is available; size 2,418,223 bytes; archive digest SHA-256 `8545882ee72b5f813a76e5faabb38adf235cf5ab6ccbfeea5df628aea67ce78c`.
 - PWA artifact remains `17605795011` (293,123 bytes) from workflow #489. Neither artifact implies physical-device validation.
+
+
+## 2026-12-24 — bounded photo URL refresh regression and fresh Android/PWA artifacts
+
+- Added `web/tests/photo-signed-url-refresh.test.js` on `feature/android-developer-test-apk` (commit `62572dcc70edea1645fdb989db1ab9c45259f3c4`). The four source-contract tests guard one-shot signed-photo URL refresh, mark-before-await behavior, no cloud refresh in local developer preview, no retry loop after failure, and replacing the image only after an explicit successful response.
+- PWA workflow [#490](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/51524347007) completed successfully: privacy/access-control tests, production PWA build, server-secret scan, and artifact upload passed. Artifact `17742304579` (293,123 bytes; archive digest `5865bfb18be239b131692d0593c24795b339d12ca29bd091f62a7c0ce814af6b`).
+- Android developer APK workflow [#410](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/51524346982) completed successfully: web tests, PWA asset build, secret scan, WebView lifecycle contract, Android debug build, and artifact upload passed. Artifact `17743107258` (2,418,226 bytes; artifact digest `af0afcf9bbdf49bcc9fb19e590c32a1c08b2996b4c8911e36923f27fe9152fb4`).
+- Downloaded APK archive and verified it contains `assets/web/index.html` and all four local seasonal WebP assets (spring, summer, autumn, winter). Extracted APK SHA-256: `d488b0e65553a672439108dd7814bf1686329e9c68d2ec85180bf38c572fcd97`.
+- These are source-contract, CI, build, and archive-content checks only. No physical-device installation, camera/gallery permission interaction, live Supabase/RLS test, or production deployment was performed.
