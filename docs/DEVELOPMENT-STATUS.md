@@ -2,6 +2,20 @@
 
 Updated: 2026-12-24 (JST)
 
+## 2026-12-24 — validate refreshed private-photo URLs and accessible error recovery
+
+- Updated the one-shot signed-photo URL refresh in web/app.js: a refreshed URL is accepted only when it is an absolute HTTPS URL on the configured Supabase origin. Malformed, non-HTTPS, or cross-origin values are rejected rather than assigned to the image element.
+- Added an aria-busy state during refresh and a non-sensitive accessible fallback label when refresh fails. The one-shot retry guard and developer-preview no-cloud behavior remain intact.
+- Code commit: 486f400f0c4d5628c5328fd726e5ec8219e13154. Regression-test updates: 7a507d43542b39ddc769208b5c39084cd70cb17f and 0d347613c40e0300586b80891957fed35d01f242 on feature/android-developer-test-apk.
+- Initial CI attempts exposed two stale source-contract assertions that still expected the old direct URL assignment. Updated both the focused photo test and security-contract test to require same-origin HTTPS validation; no production code was rolled back.
+- PWA workflow [51568084848](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/51568084848) completed successfully: all 141 privacy/access-control tests passed, production PWA build and server-secret scan passed, and artifact upload passed. Artifact 17760523805, 293,211 bytes; archive SHA-256 7cc3b35366c1e84009ce0af6f5a1893511ab97c676b7e05eb2404239a072cb11.
+- Android developer APK workflow [51568081550](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/51568081550) completed successfully: web tests, PWA asset build, secret scan, WebView lifecycle/back-navigation contract, Android debug APK build, and artifact upload all passed. Artifact 17761285137, 2,418,225 bytes; archive SHA-256 4fc34e04ced0a90b0ae96f466f6170497b4fde565a633f5a08fba3d598d2fb79.
+- This verifies automated tests, CI, and artifact upload only. No physical-device install/interaction or live Supabase RLS/Storage integration test was performed. Do not apply migrations, deploy functions, configure secrets, or enable paid providers without explicit owner approval.
+
+# JuvynDiary development status
+
+Updated: 2026-12-24 (JST)
+
 ## 2026-12-22 — developer-preview isolation regression guard
 
 - Added `web/tests/developer-preview-isolation.test.js` to guard the Android developer-preview boundary: preview mode must not instantiate a Supabase client, and its diary persistence must remain in the explicitly namespaced local-only storage key.
