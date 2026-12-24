@@ -1034,7 +1034,9 @@ import { createClient } from "@supabase/supabase-js";
             if (!error && typeof data?.signedUrl === "string") {
               const refreshedUrl = new URL(data.signedUrl);
               const configuredOrigin = new URL(config.url).origin;
-              if (refreshedUrl.protocol === "https:" && refreshedUrl.origin === configuredOrigin) {
+              if (refreshedUrl.protocol === "https:" && refreshedUrl.origin === configuredOrigin &&
+                !refreshedUrl.username && !refreshedUrl.password && !refreshedUrl.hash &&
+                refreshedUrl.pathname.startsWith("/storage/v1/object/sign/diary-photos/")) {
                 img.src = refreshedUrl.href;
                 img.removeAttribute("aria-busy");
                 return;
