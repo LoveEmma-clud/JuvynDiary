@@ -532,3 +532,12 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - Android developer APK workflow [#410](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/51524346982) completed successfully: web tests, PWA asset build, secret scan, WebView lifecycle contract, Android debug build, and artifact upload passed. Artifact `17743107258` (2,418,226 bytes; artifact digest `af0afcf9bbdf49bcc9fb19e590c32a1c08b2996b4c8911e36923f27fe9152fb4`).
 - Downloaded APK archive and verified it contains `assets/web/index.html` and all four local seasonal WebP assets (spring, summer, autumn, winter). Extracted APK SHA-256: `d488b0e65553a672439108dd7814bf1686329e9c68d2ec85180bf38c572fcd97`.
 - These are source-contract, CI, build, and archive-content checks only. No physical-device installation, camera/gallery permission interaction, live Supabase/RLS test, or production deployment was performed.
+
+
+## 2026-12-25 — constrain refreshed private-photo URL destinations
+
+- Hardened the one-shot signed-photo refresh: accepted URLs must use HTTPS, match the configured Supabase origin, contain no URL username/password or fragment, and remain under the `storage/v1/object/sign/diary-photos/` route. This reduces the chance that a malformed same-origin response is used as an image destination.
+- Added a focused source-contract regression test for userinfo, fragments, and non-storage paths.
+- Code commits: `359ca2ca1abaace02b70d74067f3b11f484ffdae` (runtime guard) and `ea7f8c73f8f26c2d6052509c5bed044e19462d50` (regression test).
+- PWA workflow [51686479905](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/51686479905) completed successfully; artifact `17808502772` (293,262 bytes; SHA-256 `6ff6182406add557145798c16a015c29e6cfdd5a5d47ed190bc14011ade38e07`). Android developer APK workflow [51686479875](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/51686479875) was still running at the time of this status update.
+- Automated PWA test/build and artifact upload only; no physical-device or live Supabase Storage/RLS test was performed.
