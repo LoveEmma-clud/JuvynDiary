@@ -60,3 +60,13 @@ test("photo refresh exposes a non-sensitive accessible failure state", () => {
   assert.match(handler, /照片暂时无法加载，请重新打开日记重试/);
   assert.match(handler, /img\.setAttribute\("aria-label", img\.alt\)/);
 });
+
+test("signed photo URL refresh rejects userinfo, fragments, and non-storage paths", () => {
+  const start = app.indexOf('img.addEventListener("error"');
+  const end = app.indexOf("photos.append(img)", start);
+  const handler = app.slice(start, end);
+  assert.match(handler, /!refreshedUrl\.username/);
+  assert.match(handler, /!refreshedUrl\.password/);
+  assert.match(handler, /!refreshedUrl\.hash/);
+  assert.match(handler, /refreshedUrl\.pathname\.startsWith\("\/storage\/v1\/object\/sign\/diary-photos\/"\)/);
+});
