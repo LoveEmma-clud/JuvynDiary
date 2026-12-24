@@ -1027,13 +1027,25 @@ import { createClient } from "@supabase/supabase-js";
           const path = entry.photo_paths?.[index];
           if (developerPreview || !client || !path || img.dataset.urlRefreshAttempted === "true") return;
           img.dataset.urlRefreshAttempted = "true";
+          img.setAttribute("aria-busy", "true");
           try {
             const { data, error } = await client.storage.from("diary-photos")
               .createSignedUrl(path, PHOTO_SIGNED_URL_TTL_SECONDS);
-            if (!error && data?.signedUrl) img.src = data.signedUrl;
+            if (!error && typeof data?.signedUrl === "string") {
+              const refreshedUrl = new URL(data.signedUrl);
+              const configuredOrigin = new URL(config.url).origin;
+              if (refreshedUrl.protocol === "https:" && refreshedUrl.origin === configuredOrigin) {
+                img.src = refreshedUrl.href;
+                img.removeAttribute("aria-busy");
+                return;
+              }
+            }
           } catch {
             // Do not loop: leave the failed image visible if refresh is unavailable.
           }
+          img.removeAttribute("aria-busy");
+          img.alt = "照片暂时无法加载，请重新打开日记重试";
+          img.setAttribute("aria-label", img.alt);
         }, { once: true });
         photos.append(img);
       });
