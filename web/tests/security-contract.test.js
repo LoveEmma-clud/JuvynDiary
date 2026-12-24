@@ -571,7 +571,8 @@ test("expired signed photo URLs refresh once using the matching private object p
   assert.match(app, /entry\.photo_urls\.forEach\(\(url, index\) => \{/);
   assert.match(app, /const path = entry\.photo_paths\?\.\[index\]/);
   assert.match(app, /img\.dataset\.urlRefreshAttempted === "true"/);
-  assert.match(app, /createSignedUrl\(path, PHOTO_SIGNED_URL_TTL_SECONDS\)[\s\S]*?img\.src = data\.signedUrl/);
+  assert.match(app, /createSignedUrl\(path, PHOTO_SIGNED_URL_TTL_SECONDS\)[\s\S]*?refreshedUrl\.origin === configuredOrigin[\s\S]*?img\.src = refreshedUrl\.href/);
+  assert.match(app, /refreshedUrl\.protocol === "https:"/);
   assert.match(app, /\}, \{ once: true \}\)/);
   assert.match(app, /if \(developerPreview \|\| !client \|\| !path/);
 });
