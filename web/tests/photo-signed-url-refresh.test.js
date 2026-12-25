@@ -68,5 +68,7 @@ test("signed photo URL refresh rejects userinfo, fragments, and non-storage path
   assert.match(handler, /!refreshedUrl\.username/);
   assert.match(handler, /!refreshedUrl\.password/);
   assert.match(handler, /!refreshedUrl\.hash/);
-  assert.match(handler, /refreshedUrl\.pathname\.startsWith\("\/storage\/v1\/object\/sign\/diary-photos\/"\)/);
+  assert.match(handler, /expectedPhotoPath/);
+  assert.match(handler, /decodeURIComponent\(refreshedUrl\.pathname\) === expectedPhotoPath/);
+  assert.doesNotMatch(handler, /refreshedUrl\.pathname\.startsWith/);
 });
