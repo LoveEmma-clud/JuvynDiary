@@ -1,3 +1,12 @@
+## 2026-12-25 — private-photo path binding and report retry state
+
+- Hardened signed-photo URL refresh in `web/app.js`: a refreshed URL must match HTTPS, the configured Supabase origin, have no embedded credentials or fragment, and decode to the exact requested object path in the `diary-photos` bucket. This prevents accepting a different signed object URL from the same bucket.
+- Hardened public-content reporting: duplicate submissions are blocked while pending; the button exposes an accessible busy state, catches network failures, and always restores the retry control in `finally`.
+- Added/updated source-contract regression checks in `web/tests/photo-signed-url-refresh.test.js` and `web/tests/security-contract.test.js` for exact object-path binding and report busy/error recovery.
+- Final validation at branch head `5aa6a729ba644199780475126f86656dd00b4df3`: PWA workflow [#504](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/51773853254) and Android workflow [#430](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/51773853234) both succeeded. `npm test`: 144/144; production PWA build and server-secret scan passed; Android WebView lifecycle contract and Gradle debug APK build passed.
+- PWA artifact [17844156999](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/51773853254/artifacts/17844156999), 293,338 bytes. Android developer APK artifact [17844037959](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/51773853234/artifacts/17844037959), 2,418,223 bytes.
+- Automated CI/build/artifact verification only. No physical Android/iPhone installation, interaction, camera/QR, or live Supabase RLS/Storage integration test was performed. No migrations, secrets, production deployment, or paid provider were enabled.
+
 ## 2026-12-25 — private-photo URL refresh regression guard
 
 - Added a source-contract regression test in `web/tests/security-contract.test.js` to ensure a refreshed private-photo URL is accepted only for HTTPS, the configured Supabase origin, the expected signed-photo bucket path, and without embedded credentials or fragments. It also guards the accessible busy and fallback states.
