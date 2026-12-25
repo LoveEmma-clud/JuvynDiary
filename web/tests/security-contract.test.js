@@ -49,6 +49,19 @@ test("feedback requires an authenticated user and fails closed when moderation i
   assert.match(schema, /grant execute on function public\.reserve_feedback_submission\(uuid, text, text, text\) to service_role/);
 });
 
+
+test("private photo URL refresh rejects cross-origin, insecure, credentialed, and wrong-bucket URLs", () => {
+  const refreshHandler = app.slice(app.indexOf('img.addEventListener("error"'), app.indexOf('photos.append(img)'));
+  assert.match(refreshHandler, /refreshedUrl\.protocol === "https:"/);
+  assert.match(refreshHandler, /refreshedUrl\.origin === configuredOrigin/);
+  assert.match(refreshHandler, /!refreshedUrl\.username && !refreshedUrl\.password/);
+  assert.match(refreshHandler, /!refreshedUrl\.hash/);
+  assert.match(refreshHandler, /refreshedUrl\.pathname\.startsWith\("\/storage\/v1\/object\/sign\/diary-photos\/"\)/);
+  assert.match(refreshHandler, /setAttribute\("aria-busy", "true"\)/);
+  assert.match(refreshHandler, /removeAttribute\("aria-busy"\)/);
+  assert.match(refreshHandler, /照片暂时无法加载，请重新打开日记重试/);
+});
+
 test("browser bundle never contains the Supabase service-role secret", () => {
   assert.doesNotMatch(app, /SUPABASE_SERVICE_ROLE_KEY|service_role/i);
   assert.match(app, /VITE_SUPABASE_ANON_KEY/);
