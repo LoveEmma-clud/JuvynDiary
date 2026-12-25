@@ -1,3 +1,11 @@
+## 2026-12-25 — private-photo URL refresh regression guard
+
+- Added a source-contract regression test in `web/tests/security-contract.test.js` to ensure a refreshed private-photo URL is accepted only for HTTPS, the configured Supabase origin, the expected signed-photo bucket path, and without embedded credentials or fragments. It also guards the accessible busy and fallback states.
+- Test commit: `b556a6b594aec752c84ad709f1324e8c4a26174a` on `feature/android-developer-test-apk`.
+- PWA workflow [#497](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/51740545330) completed successfully: `npm test` passed 143/143, production PWA build passed, and production-bundle server-secret scan passed. PWA artifact [17831326063](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/51740545330/artifacts/17831326063), 293,262 bytes.
+- Android developer APK workflow [#422](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/51740545252) completed successfully: all 143 web tests passed, PWA assets and secret scan passed, WebView lifecycle/back-navigation contract passed, Android debug APK built, and artifact upload succeeded. Artifact [17830747535](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/51740545252/artifacts/17830747535), 2,418,226 bytes; archive SHA-256 `e296ec0c53354369beaf9ac44200e0e37c7bcc61a0e8c9dd1e2700641b4576c6`.
+- CI/artifact verification only: no physical-device installation/interaction or live Supabase RLS/Storage integration test was performed. No migration, production deployment, or paid provider was enabled.
+
 # JuvynDiary development status
 
 Updated: 2026-12-24 (JST)
