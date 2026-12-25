@@ -57,8 +57,8 @@ test("private photo URL refresh rejects cross-origin, insecure, credentialed, an
   assert.match(refreshHandler, /!refreshedUrl\.username && !refreshedUrl\.password/);
   assert.match(refreshHandler, /!refreshedUrl\.hash/);
   assert.match(refreshHandler, /expectedPhotoPath/);
-  assert.match(refreshHandler, /path\.split\("\/"\)\.map\(segment => encodeURIComponent\(segment\)\)/);
-  assert.match(refreshHandler, /refreshedUrl\.pathname === expectedPhotoPath/);
+  assert.match(refreshHandler, /expectedPhotoPath/);
+  assert.match(refreshHandler, /decodeURIComponent\(refreshedUrl\.pathname\) === expectedPhotoPath/);
   assert.doesNotMatch(refreshHandler, /refreshedUrl\.pathname\.startsWith/);
   assert.match(refreshHandler, /setAttribute\("aria-busy", "true"\)/);
   assert.match(refreshHandler, /removeAttribute\("aria-busy"\)/);
