@@ -20,7 +20,7 @@ test("seasonal particle renderer creates a bounded, viewport-distributed particl
 
 test("particle density updates both visibility and display for every generated particle", () => {
   const start = app.indexOf("function applySeasonalParticleDensity()");
-  const end = app.indexOf("function paintSeasonalParticles()", start);
+  const end = app.indexOf("function paintSeasonalParticles(", start);
   assert.ok(start >= 0 && end > start, "particle density routine must exist");
   const density = app.slice(start, end);
   assert.match(density, /const counts = \{\s*none:\s*0,\s*few:\s*8,\s*moderate:\s*18,\s*many:\s*34\s*\}/);
