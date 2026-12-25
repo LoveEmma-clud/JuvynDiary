@@ -1061,12 +1061,25 @@ import { createClient } from "@supabase/supabase-js";
       report.className = "text-button";
       report.textContent = "举报";
       report.addEventListener("click", async () => {
+        if (report.disabled) return;
         const reason = prompt("请简要说明举报原因（最多 1000 字）：");
         if (!reason?.trim()) return;
-        const { error } = await client.from("content_reports").insert({
-          reporter_id: currentUser.id, diary_id: entry.id, reason: reason.trim().slice(0, 1000)
-        });
-        announce("#square-message", error ? "举报提交失败，请稍后重试。" : "举报已提交，感谢你帮助维护社区环境。");
+        report.disabled = true;
+        report.setAttribute("aria-busy", "true");
+        report.textContent = "正在提交…";
+        try {
+          const { error } = await client.from("content_reports").insert({
+            reporter_id: currentUser.id, diary_id: entry.id, reason: reason.trim().slice(0, 1000)
+          });
+          if (error) throw error;
+          announce("#square-message", "举报已提交，感谢你帮助维护社区环境。");
+        } catch {
+          announce("#square-message", "举报提交失败，请检查网络后重试。");
+        } finally {
+          report.disabled = false;
+          report.removeAttribute("aria-busy");
+          report.textContent = "举报";
+        }
       });
       const actions = document.createElement("div");
       actions.className = "entry-tags";
