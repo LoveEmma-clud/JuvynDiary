@@ -1,3 +1,10 @@
+## 2026-12-26 — seasonal particle rendering regression guard
+
+- Added `web/tests/seasonal-particle-rendering.test.js` to guard viewport particle creation, density visibility, CSS-drawn seasonal forms, and reduced-motion behavior. This is regression coverage for the four-season floating-effect implementation; it does not claim a physical-device visual acceptance test.
+- Test commit: `9532e3751888efddfe211cb88097fa4250b94a2f`. The first CI attempt exposed an incorrect test boundary marker (the source function has parameters); corrected the marker in `ebb23f264033609e3bc275b57f1a2c89253dc916`.
+- PWA workflow [#51867211009](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/51867211009) and Android developer APK workflow [#51867211305](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/51867211305) were still running at the time of this status update. Do not treat this change as validated until both workflows complete successfully.
+- No live backend changes, migrations, secrets, production deployment, paid services, or physical-device tests were performed.
+
 ## 2026-12-25 — private-photo path binding and report retry state
 
 - Hardened signed-photo URL refresh in `web/app.js`: a refreshed URL must match HTTPS, the configured Supabase origin, have no embedded credentials or fragment, and decode to the exact requested object path in the `diary-photos` bucket. This prevents accepting a different signed object URL from the same bucket.
