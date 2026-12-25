@@ -1,3 +1,9 @@
+## 2026-12-26 — seasonal particle Android build verification
+
+- Android developer APK workflow [#51867211305](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/51867211305) completed successfully after the PWA workflow: 148/148 tests, production PWA asset build, packaged server-secret scan, WebView lifecycle/back-navigation contract, Gradle debug APK build, and artifact upload all passed.
+- Android developer test APK artifact [17880222030](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/51867211305/artifacts/17880222030), 2,418,224 bytes.
+- Automated CI/build/artifact evidence only. No physical Android/iPhone install, visual inspection, QR/camera interaction, or live Supabase RLS/Storage integration test was performed.
+
 ## 2026-12-26 — seasonal particle PWA regression verification
 
 - PWA workflow [#51867211009](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/51867211009) completed successfully: 148/148 tests passed, production PWA build passed, production bundle secret scan passed, and artifact upload succeeded.
