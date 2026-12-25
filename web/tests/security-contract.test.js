@@ -963,3 +963,18 @@ test("navigation drag defers seasonal DOM work until the selected page is commit
   assert.ok(block.includes("if (!options.deferData)"));
   assert.ok(app.includes('const indicator = nav.querySelector(".nav-indicator")'));
 });
+
+test("public-content reports expose a busy state and always recover for retry", () => {
+  const start = app.indexOf('report.addEventListener("click"');
+  const end = app.indexOf('actions.append(report)', start);
+  assert.ok(start >= 0 && end > start, "report action handler must exist");
+  const handler = app.slice(start, end);
+  assert.match(handler, /if \(report\.disabled\) return/);
+  assert.match(handler, /report\.disabled = true/);
+  assert.match(handler, /setAttribute\("aria-busy", "true"\)/);
+  assert.match(handler, /catch/);
+  assert.match(handler, /finally/);
+  assert.match(handler, /report\.disabled = false/);
+  assert.match(handler, /removeAttribute\("aria-busy"\)/);
+  assert.match(handler, /举报提交失败，请检查网络后重试/);
+});
