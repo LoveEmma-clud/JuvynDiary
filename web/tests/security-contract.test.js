@@ -56,7 +56,10 @@ test("private photo URL refresh rejects cross-origin, insecure, credentialed, an
   assert.match(refreshHandler, /refreshedUrl\.origin === configuredOrigin/);
   assert.match(refreshHandler, /!refreshedUrl\.username && !refreshedUrl\.password/);
   assert.match(refreshHandler, /!refreshedUrl\.hash/);
-  assert.match(refreshHandler, /refreshedUrl\.pathname\.startsWith\("\/storage\/v1\/object\/sign\/diary-photos\/"\)/);
+  assert.match(refreshHandler, /expectedPhotoPath/);
+  assert.match(refreshHandler, /path\.split\("\/"\)\.map\(segment => encodeURIComponent\(segment\)\)/);
+  assert.match(refreshHandler, /refreshedUrl\.pathname === expectedPhotoPath/);
+  assert.doesNotMatch(refreshHandler, /refreshedUrl\.pathname\.startsWith/);
   assert.match(refreshHandler, /setAttribute\("aria-busy", "true"\)/);
   assert.match(refreshHandler, /removeAttribute\("aria-busy"\)/);
   assert.match(refreshHandler, /照片暂时无法加载，请重新打开日记重试/);
