@@ -1,3 +1,10 @@
+## 2026-12-26 — seasonal particle PWA regression verification
+
+- PWA workflow [#51867211009](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/51867211009) completed successfully: 148/148 tests passed, production PWA build passed, production bundle secret scan passed, and artifact upload succeeded.
+- PWA artifact [17879674289](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/51867211009/artifacts/17879674289), 293,338 bytes.
+- Android developer APK workflow [#51867211305](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/51867211305) had passed the same web test/build/secret-scan checks and WebView lifecycle contract; Gradle APK build was still running at this update. APK generation is not yet confirmed for this commit.
+- The PWA result is automated CI evidence only, not physical-device visual acceptance.
+
 ## 2026-12-26 — seasonal particle rendering regression guard
 
 - Added `web/tests/seasonal-particle-rendering.test.js` to guard viewport particle creation, density visibility, CSS-drawn seasonal forms, and reduced-motion behavior. This is regression coverage for the four-season floating-effect implementation; it does not claim a physical-device visual acceptance test.
