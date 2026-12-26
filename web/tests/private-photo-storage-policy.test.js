@@ -18,11 +18,11 @@ function policyBody(source, policyName) {
 }
 
 test("diary photo storage bucket is private and does not allow public bucket access", () => {
-  assert.match(schema, /values\\s*\\('diary-photos',\\s*'diary-photos',\\s*false/i);
-  assert.match(schema, /on conflict \\(id\\) do update set public = false/i);
+  assert.match(schema, /values\s*\('diary-photos',\s*'diary-photos',\s*false/i);
+  assert.match(schema, /on conflict \(id\) do update set public = false/i);
   for (const migration of migrationText) {
     assert.match(migration, /diary-photos/);
-    assert.doesNotMatch(migration, /update storage\\.buckets[\\s\\S]{0,160}public\\s*=\\s*true/i);
+    assert.doesNotMatch(migration, /update storage\.buckets[\s\S]{0,160}public\s*=\s*true/i);
   }
 });
 
@@ -30,9 +30,9 @@ test("private diary photos are readable only by their owner unless linked to a p
   const body = policyBody(schema, "owners and public diary readers view photos");
   assert.match(body, /for select to anon, authenticated using/i);
   assert.match(body, /bucket_id = 'diary-photos'/);
-  assert.match(body, /storage\\.foldername\\(name\\)\\)\\[1\\] = auth\\.uid\\(\\)::text/);
-  assert.match(body, /exists\\s*\\([\\s\\S]*?from public\\.public_diaries d[\\s\\S]*?name = any\\(d\\.photo_paths\\)/);
-  assert.doesNotMatch(body, /from public\\.diaries\\s+d/i);
+  assert.match(body, /storage\.foldername\(name\)\)\[1\] = auth\.uid\(\)::text/);
+  assert.match(body, /exists\s*\([\s\S]*?from public\.public_diaries d[\s\S]*?name = any\(d\.photo_paths\)/);
+  assert.doesNotMatch(body, /from public\.diaries\s+d/i);
 });
 
 test("public-photo access policy is rebuilt from the safe public diary view, not the private base table", () => {
@@ -40,12 +40,12 @@ test("public-photo access policy is rebuilt from the safe public diary view, not
     const start = migration.indexOf('create policy "owners and public diary readers view photos"');
     if (start < 0) continue;
     const body = migration.slice(start, migration.indexOf(";", start) + 1);
-    assert.match(body, /public\\.public_diaries/);
-    assert.doesNotMatch(body, /public\\.diaries\\s+d/i);
+    assert.match(body, /public\.public_diaries/);
+    assert.doesNotMatch(body, /public\.diaries\s+d/i);
   }
 });
 
 test("authenticated diary row policy restricts private diary reads to the owning account", () => {
-  assert.match(schema, /create policy "diary owner reads own diaries" on public\\.diaries\\s+for select to authenticated using \\(user_id = auth\\.uid\\(\\)\\)/i);
-  assert.match(schema, /revoke all on public\\.diaries from public, anon/i);
+  assert.match(schema, /create policy "diary owner reads own diaries" on public\.diaries\s+for select to authenticated using \(user_id = auth\.uid\(\)\)/i);
+  assert.match(schema, /revoke all on public\.diaries from public, anon/i);
 });
