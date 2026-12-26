@@ -1,3 +1,12 @@
+## 2026-12-26 — cross-tab preference clear recovery
+
+- Updated the settings storage listener so a browser `storage` event with `key === null` (the cross-tab `localStorage.clear()` case) reloads preferences through the existing validator and restores the safe defaults. Ordinary unrelated storage-key events remain ignored.
+- Added regression coverage in `web/tests/settings-persistence.test.js` and updated the existing cross-tab settings assertion in `web/tests/navigation-motion-accessibility.test.js` to include the clear-event case.
+- Initial CI attempts exposed two test-only issues: the first new assertion was over-escaped and then two existing assertions still expected the previous key-only condition. Corrected those assertions without changing runtime behavior beyond the intended storage-clear recovery.
+- PWA workflow [#51933289468](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/51933289468) passed on commit `419d879a0faced23ce0dbeab93f93c9a7c0df278`: 150/150 tests, production PWA build, production bundle secret scan, and artifact upload all passed. PWA artifact [17906228460](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/51933289468/artifacts/17906228460), 293,345 bytes.
+- Android developer-test workflow [#51933289521](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/51933289521) passed all 150 web tests, production PWA asset build, packaged-secret scan, and WebView lifecycle/back-navigation contract; Gradle debug APK build and artifact upload were still running at this status update. Do not claim a new APK until the run completes and the artifact is confirmed.
+- Automated test/build evidence only; no physical Android/iPhone installation or live Supabase RLS/Storage integration test was performed. No production migration, secret update, deployment, or paid service was used.
+
 ## 2026-12-26 — seasonal particle Android build verification
 
 - Android developer APK workflow [#51867211305](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/51867211305) completed successfully after the PWA workflow: 148/148 tests, production PWA asset build, packaged server-secret scan, WebView lifecycle/back-navigation contract, Gradle debug APK build, and artifact upload all passed.
