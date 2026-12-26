@@ -2,7 +2,7 @@
 
 - Added `web/tests/private-photo-storage-policy.test.js` to guard the private `diary-photos` bucket, owner-folder access, public-photo access through the safe `public_diaries` view, and authenticated owner-only diary-row reads.
 - The first attempt failed because the newly-authored static matchers were over-escaped; corrected the test source and reran the workflows. The PWA workflow [#514](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/52023975197) completed successfully, including privacy/access-control tests, production PWA build, and server-secret scan. Artifact [17941607681](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/52023975197/artifacts/17941607681), 293,345 bytes.
-- Android developer-test workflow [#?](https://github.com/LoveEmma-clud/JuvynDiary/actions) is still running for commit `dd6e2e3f5fe0f8c4b84658819888a7e0b733dcea`; its access-control tests, PWA build, secret scan, and WebView lifecycle checks have passed so far. APK build/upload is not yet confirmed.
+- Android developer-test workflow [#447](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/52023975256) is still running for commit `dd6e2e3f5fe0f8c4b84658819888a7e0b733dcea`; its access-control tests, PWA build, secret scan, and WebView lifecycle checks have passed so far. APK build/upload is not yet confirmed.
 - These are source-contract and automated build checks. They do not replace a real two-account Supabase RLS/storage test or physical-device validation.
 
 ## 2026-12-26 — cross-tab preference clear recovery
