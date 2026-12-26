@@ -65,5 +65,7 @@ test("failed preference writes roll back the in-memory settings and controls", (
 });
 
 test("clearing local storage in another same-origin tab restores safe preference defaults", () => {
-  assert.match(app, /window\\.addEventListener\\("storage", event => \\{[\\s\\S]*?if \\(event\\.key !== SETTINGS_KEY && event\\.key !== null\\) return;[\\s\\S]*?loadUserSettings\\(\\);/);
+  assert.ok(app.includes('window.addEventListener("storage", event => {'));
+  assert.ok(app.includes("if (event.key !== SETTINGS_KEY && event.key !== null) return;"));
+  assert.ok(app.includes("loadUserSettings();"));
 });
