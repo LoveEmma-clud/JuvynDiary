@@ -44,7 +44,7 @@ test("invalid or partially corrupted preferences fall back to safe defaults", ()
 });
 
 test("preference changes in another same-origin tab are restored without reload", () => {
-  assert.match(app, /window\.addEventListener\("storage", event => \{[\s\S]*?if \(event\.key !== SETTINGS_KEY\) return;\s*loadUserSettings\(\);\s*\}\);/);
+  assert.match(app, /window\.addEventListener\("storage", event => \{[\s\S]*?if \(event\.key !== SETTINGS_KEY && event\.key !== null\) return;\s*loadUserSettings\(\);\s*\}\);/);
 });
 
 test("saving preferences reports storage failure instead of claiming success", () => {
