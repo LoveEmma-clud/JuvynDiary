@@ -63,3 +63,7 @@ test("failed preference writes roll back the in-memory settings and controls", (
   assert.match(saver, /const previousSettings = userSettings;/);
   assert.match(saver, /catch\s*\{\s*userSettings = previousSettings;\s*applyUserSettings\(\);/);
 });
+
+test("clearing local storage in another same-origin tab restores safe preference defaults", () => {
+  assert.match(app, /window\\.addEventListener\\("storage", event => \\{[\\s\\S]*?if \\(event\\.key !== SETTINGS_KEY && event\\.key !== null\\) return;[\\s\\S]*?loadUserSettings\\(\\);/);
+});
