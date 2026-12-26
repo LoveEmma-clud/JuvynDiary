@@ -268,7 +268,7 @@ import { createClient } from "@supabase/supabase-js";
   // The browser fires this event only in other same-origin documents, so the
   // current tab's immediate-save path remains the single source of its own update.
   window.addEventListener("storage", event => {
-    if (event.key !== SETTINGS_KEY) return;
+    if (event.key !== SETTINGS_KEY && event.key !== null) return;
     loadUserSettings();
   });
 
