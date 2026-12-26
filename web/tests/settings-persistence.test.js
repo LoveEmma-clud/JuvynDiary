@@ -13,6 +13,21 @@ test("device preferences are restored from local storage during application star
   assert.match(app, /loadUserSettings\(\);[\s\S]{0,120}function initialize|loadUserSettings\(\);/);
 });
 
+test("fresh installs use the approved Sakura-friendly display defaults", () => {
+  const start = app.indexOf("const DEFAULT_SETTINGS =");
+  const end = app.indexOf(";", start);
+  assert.ok(start >= 0 && end > start, "default settings must be declared");
+  const defaults = app.slice(start, end);
+  for (const expected of [
+    'fontSize: "normal"',
+    'defaultVisibility: "private"',
+    'reduceMotion: false',
+    'frameRate: "60"',
+    'particleDensity: "moderate"',
+    'language: "zh-CN"'
+  ]) assert.ok(defaults.includes(expected), "missing approved default: " + expected);
+});
+
 test("invalid or partially corrupted preferences fall back to safe defaults", () => {
   const loadStart = app.indexOf("function loadUserSettings()");
   const loadEnd = app.indexOf("// Keep open tabs", loadStart);
