@@ -19,6 +19,6 @@ test("OS reduced-motion changes cancel an in-flight navigation indicator animati
 
 test("settings saved in another same-origin tab are reloaded without a page refresh", async () => {
   const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
-  assert.match(app, /window\.addEventListener\("storage", event => \{\s*if \(event\.key !== SETTINGS_KEY\) return;\s*loadUserSettings\(\);\s*\}\);/);
+  assert.match(app, /window\.addEventListener\("storage", event => \{\s*if \(event\.key !== SETTINGS_KEY && event\.key !== null\) return;\s*loadUserSettings\(\);\s*\}\);/);
   assert.match(app, /function loadUserSettings\(\)[\s\S]*?applyUserSettings\(\);/);
 });
