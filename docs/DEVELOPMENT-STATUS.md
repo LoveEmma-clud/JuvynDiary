@@ -1,3 +1,12 @@
+## 2026-12-27 — sign-out failure recovery and guest-write coverage
+
+- Hardened the account logout flow: a Supabase sign-out error is now surfaced in an accessible status message on both the profile and settings entry points; local account state is retained when sign-out fails instead of falsely presenting the user as logged out.
+- Added `web/tests/logout-error-recovery.test.js` to cover state retention and accessible error reporting, alongside the previously added `web/tests/guest-write-access.test.js` guest write guards.
+- Runtime/UI/test commits: `9f8ee7232ae0723253ff2065720bfb8b967669c5`, `df7cd020a19530701eafd88e2f2af41966832261`, `bc817e5cea2fd6c689035c9a4258de300addf943`; follow-up security-contract matcher corrections: `5f36dcffdf663b79a4fb688cd44b0ab23d36c280`, `1012abaed24292f8bc495a92f025b99710f21870`, and `9e255dab4b995a53bd5ef4b40d854d7eab73e9bf`.
+- The first CI attempt correctly exposed a stale source-contract assertion that expected the old one-line sign-out call. The test matcher was updated to validate the guarded try/catch behavior; a duplicate over-escaped matcher was removed. The final PWA workflow [#521](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/52071728353) passed access-control tests, production PWA build, server-secret scan, and artifact upload.
+- Android developer-test workflow [#458](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/52071728346) had passed the web test, PWA asset build, packaged-secret scan, and WebView lifecycle checks; Gradle APK compilation was still running at this documentation update. Do not infer an APK artifact until the workflow and artifact upload complete.
+- Automated tests/build only; no physical-device installation, live Supabase sign-out integration, two-account RLS/Storage test, production migration, deployment, or paid service was performed.
+
 ## 2026-12-27 — guest write-access regression coverage
 
 - Added `web/tests/guest-write-access.test.js` with four source-contract regressions: guest sessions do not receive comment/reply forms, do not reach cloud diary/photo writes, cannot submit feedback, and do not receive public-content report controls.
