@@ -1,3 +1,11 @@
+## 2026-12-27 — guest write-access regression coverage
+
+- Added `web/tests/guest-write-access.test.js` with four source-contract regressions: guest sessions do not receive comment/reply forms, do not reach cloud diary/photo writes, cannot submit feedback, and do not receive public-content report controls.
+- Test commit: `9663d923c2621884180bf9418790719d56abf847` on `feature/android-developer-test-apk`.
+- PWA workflow [#515](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/52071341094) completed successfully: privacy/access-control tests, production PWA build, packaged server-secret scan, and artifact upload passed. PWA artifact [17959509858](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/52071341094/artifacts/17959509858), 293,345 bytes.
+- Android developer-test workflow [#451](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/52071341111) completed successfully: web access-control tests, PWA asset build, packaged-secret scan, WebView lifecycle/back-navigation contract, Gradle debug APK build, and artifact upload passed. APK artifact [17959893736](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/52071341111/artifacts/17959893736), 2,418,239 bytes.
+- Automated source-contract/CI/build evidence only. No physical-device installation, visual inspection, live Supabase two-account RLS/Storage test, production migration, deployment, or paid service was performed.
+
 ## 2026-12-27 — private photo storage policy regression checks
 
 - Added `web/tests/private-photo-storage-policy.test.js` to guard the private `diary-photos` bucket, owner-folder access, public-photo access through the safe `public_diaries` view, and authenticated owner-only diary-row reads.
