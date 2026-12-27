@@ -1815,7 +1815,20 @@ import { createClient } from "@supabase/supabase-js";
   });
 
   $("#logout-button").addEventListener("click", async () => {
-    if (client && !developerPreview) await client.auth.signOut();
+    if (client && !developerPreview) {
+      try {
+        const { error } = await client.auth.signOut();
+        if (error) throw error;
+      } catch (error) {
+        const message = "退出登录失败，请检查网络后重试。";
+        announce("#logout-message", message);
+        announce("#settings-message", message);
+        console.warn("退出登录失败：", error);
+        return;
+      }
+    }
+    announce("#logout-message", "");
+    announce("#settings-message", "");
     currentUser = null;
     profile = null;
     isGuest = false;
