@@ -1067,6 +1067,11 @@ import { createClient } from "@supabase/supabase-js";
       report.textContent = "举报";
       report.addEventListener("click", async () => {
         if (report.disabled) return;
+        // Re-check authorization because a rendered report button may outlive its session.
+        if (!client || !currentUser || isGuest || developerPreview) {
+          announce("#square-message", "请登录后再举报公开日记。");
+          return;
+        }
         const reason = prompt("请简要说明举报原因（最多 1000 字）：");
         if (!reason?.trim()) return;
         report.disabled = true;
