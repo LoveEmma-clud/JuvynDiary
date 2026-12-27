@@ -334,7 +334,8 @@ test("developer preview never initializes or calls the production Supabase clien
   assert.match(app, /const developerPreview = import\.meta\.env\.VITE_DEVELOPER_PREVIEW === "true";[\s\S]*?const client = configured && !developerPreview/);
   assert.match(app, /async function loadAdminPanel\(\)\s*\{\s*if \(developerPreview\)/);
   assert.match(app, /if \(!mine && currentUser && !isGuest && !developerPreview\)/);
-  assert.match(app, /if \\(client && !developerPreview\\) \\{\\s*try \\{\\s*const \\{ error \\} = await client\\.auth\\.signOut\\(\\);\\s*if \\(error\\) throw error;/);
+  assert.match(app, /if \(client && !developerPreview\) \{\s*try \{\s*const \{ error \} = await client\.auth\.signOut\(\);\s*if \(error\) throw error;/);
+  assert.match(app, /catch \(error\) \{\s*const message = "退出登录失败，请检查网络后重试。";[\s\S]*?return;/);
   assert.match(app, /catch \\(error\\) \\{\\s*const message = "退出登录失败，请检查网络后重试。";[\\s\\S]*?return;/);
 });
 
