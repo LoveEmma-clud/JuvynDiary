@@ -829,6 +829,12 @@ import { createClient } from "@supabase/supabase-js";
     form.append(input, submit);
     form.addEventListener("submit", async event => {
       event.preventDefault();
+      // Re-check authorization at submit time: a previously rendered form may outlive a session change.
+      if (!currentUser || isGuest) {
+        submit.disabled = false;
+        status.textContent = "请登录后再发表评论。";
+        return;
+      }
       const content = input.value.trim();
       if (!content || content.length > 1000 || submit.disabled) return;
       submit.disabled = true;
