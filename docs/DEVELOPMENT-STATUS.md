@@ -639,3 +639,8 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - Added `web/tests/service-worker-cache-isolation.test.js` to assert cache namespacing and the existing no-cache rule for writes, API requests, and cross-origin responses.
 - The first CI attempt on `c0718a9607fefe03620c2f3e28c504f1b61cafa1` exposed an existing cache-version assertion still expecting v12. Updated that assertion in `web/tests/seasonal-assets.test.js`; the follow-up APK workflow on `dc0d43f16a9b45beb46a8e2f9c46eee8bca86c1b` has passed all web access-control tests, the PWA build, packaged-secret scan, and Android WebView lifecycle contract so far. Gradle/APK upload was still running at the time of this note.
 - No production deployment, database migration, or production-secret changes were performed. Device installation/interaction remains unverified.
+
+## 2026-12-28 follow-up — PWA regression suite green
+
+- Follow-up run [52237428129](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/52237428129) on `dc0d43f16a9b45beb46a8e2f9c46eee8bca86c1b` passed all 168 web tests, built the PWA, and uploaded artifact [18027325700](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/52237428129) (`JuvynDiary-PWA`, 293,501 bytes).
+- The matching Android workflow [52237428117](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/52237428117) also passed all 168 web tests, the PWA build, packaged-secret scan, and Android WebView lifecycle contract; its Gradle APK step was still running at the time of this update.
