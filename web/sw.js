@@ -1,4 +1,4 @@
-const CACHE = "juvyndiary-shell-v12";
+const CACHE = "juvyndiary-shell-v13";
 const SHELL = ["./", "./index.html", "./palette.css", "./assets/seasonal/spring.webp", "./assets/seasonal/summer.webp", "./assets/seasonal/autumn.webp", "./assets/seasonal/winter.webp"];
 const STATIC_DESTINATIONS = new Set(["document", "script", "style", "image", "font"]);
 
@@ -10,7 +10,7 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys().then(keys =>
-      Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key)))
+      Promise.all(keys.filter(key => key.startsWith("juvyndiary-shell-") && key !== CACHE).map(key => caches.delete(key)))
     )
   );
   self.clients.claim();
