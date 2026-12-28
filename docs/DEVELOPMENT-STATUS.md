@@ -644,3 +644,5 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 
 - Follow-up run [52237428129](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/52237428129) on `dc0d43f16a9b45beb46a8e2f9c46eee8bca86c1b` passed all 168 web tests, built the PWA, and uploaded artifact [18027325700](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/52237428129) (`JuvynDiary-PWA`, 293,501 bytes).
 - The matching Android workflow [52237428117](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/52237428117) also passed all 168 web tests, the PWA build, packaged-secret scan, and Android WebView lifecycle contract; its Gradle APK step was still running at the time of this update.
+
+- Final Android result: workflow [52237428117](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/52237428117) completed successfully, including Gradle debug APK build and artifact upload [18026412152](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/52237428117) (`JuvynDiary-Android-Developer-Test-APK`, 2,418,297 bytes). This is a CI-generated developer APK; installation and on-device interaction have not been verified.
