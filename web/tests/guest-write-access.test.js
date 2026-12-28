@@ -64,7 +64,7 @@ test("guest entry cannot persist account or diary identity through helper calls"
 });
 
 test("guest navigation remains restricted after the app shell is initialized", () => {
-  assert.match(app, /if \\(isGuest && name !== "square"\\) return;/);
-  assert.match(app, /button\\.classList\\.toggle\\("hidden", guest && restricted\\)/);
-  assert.match(app, /const restricted = \\["messages", "write", "feedback", "me"\\]\\.includes\\(button\\.dataset\\.view\\)/);
+  assert.ok(app.includes('if (isGuest && name !== "square") return;'));
+  assert.ok(app.includes('button.classList.toggle("hidden", guest && restricted)'));
+  assert.ok(app.includes('const restricted = ["messages", "write", "feedback", "me"].includes(button.dataset.view)'));
 });
