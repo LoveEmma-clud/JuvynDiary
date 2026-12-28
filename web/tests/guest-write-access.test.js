@@ -35,3 +35,16 @@ test("guest sessions do not receive public-content report controls", () => {
   const reportButton = app.indexOf('const report = document.createElement("button")', reportGate);
   assert.ok(reportGate >= 0 && reportButton > reportGate, "report controls must be created only inside the signed-in non-guest branch");
 });
+
+
+test("guest entry remains an in-memory read-only mode without account identity setup", () => {
+  const start = app.indexOf("function openApp(guest)");
+  const end = app.indexOf("let navIndicatorAnimation", start);
+  assert.ok(start >= 0 && end > start, "guest entry handler must exist");
+  const entry = app.slice(start, end);
+  assert.match(entry, /isGuest = guest;/);
+  assert.match(entry, /if \(guest\) \{[\s\S]*?游客浏览 · 仅可查看公开日记[\s\S]*?\} else \{/);
+  const guestBranch = entry.slice(entry.indexOf("if (guest)"), entry.indexOf("} else {"));
+  assert.doesNotMatch(guestBranch, /localStorage|user_code|profile\?\./);
+  assert.match(entry, /if \(!guest\) loadMyDiaries\(\);/);
+});
