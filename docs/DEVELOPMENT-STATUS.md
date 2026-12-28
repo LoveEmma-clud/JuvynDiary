@@ -1,3 +1,11 @@
+## 2026-12-28 — guest identity regression and cross-platform build verification
+
+- Added a regression to `web/tests/guest-write-access.test.js` asserting guest entry remains an ephemeral, read-only mode: the guest branch does not initialize profile/user-code identity or local persistence, and guest sessions do not load personal diaries.
+- Commit: `e61c435756faa5adee43a9d61effca40ce372905` on `feature/android-developer-test-apk`.
+- PWA workflow [#529](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/52274567006) passed: 169/169 tests, production PWA build, server-secret scan, and artifact upload. Artifact [18040932782](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/52274567006/artifacts/18040932782), 293,501 bytes; digest `sha256:0c1b16f325f955a6d90a33c79180ee41116687c7edf1c4cec7c1684609bd3e24`.
+- Android developer APK workflow [#473](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/52274566971) passed: 169/169 tests, production PWA asset build, packaged-secret scan, WebView lifecycle/back-navigation checks, Gradle debug APK build, and artifact upload. APK artifact [18042700004](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/52274566971/artifacts/18042700004), 2,418,298 bytes; digest `sha256:a147358139ca07be3ccb3dec0d0bf0c787398c812d75ef63d4fac04955ed6ba1`.
+- CI/build/artifact verification only. No Android/iPhone physical installation, live Supabase two-account RLS/Storage validation, production migration, or deployment was performed.
+
 ## 2026-12-27 — sign-out failure recovery and guest-write coverage
 
 - Hardened the account logout flow: a Supabase sign-out error is now surfaced in an accessible status message on both the profile and settings entry points; local account state is retained when sign-out fails instead of falsely presenting the user as logged out.
