@@ -48,3 +48,23 @@ test("guest entry remains an in-memory read-only mode without account identity s
   assert.doesNotMatch(guestBranch, /localStorage|user_code|profile\?\./);
   assert.match(entry, /if \(!guest\) loadMyDiaries\(\);/);
 });
+
+
+test("guest entry cannot persist account or diary identity through helper calls", () => {
+  const start = app.indexOf("function openApp(guest)");
+  const end = app.indexOf("let navIndicatorAnimation", start);
+  assert.ok(start >= 0 && end > start, "guest entry function must exist");
+  const entry = app.slice(start, end);
+  const guestStart = entry.indexOf("if (guest)");
+  const guestEnd = entry.indexOf("} else {", guestStart);
+  assert.ok(guestStart >= 0 && guestEnd > guestStart, "guest branch must be explicit");
+  const guestBranch = entry.slice(guestStart, guestEnd);
+  assert.doesNotMatch(guestBranch, /localStorage|saveLocalDiaries|localDiaries|currentUser\\s*=|profile\\s*=|user_code/i);
+  assert.doesNotMatch(guestBranch, /client\\.(from|functions)|auth\\.(signIn|signUp|getSession)/);
+});
+
+test("guest navigation remains restricted after the app shell is initialized", () => {
+  assert.match(app, /if \\(isGuest && name !== "square"\\) return;/);
+  assert.match(app, /button\\.classList\\.toggle\\("hidden", guest && restricted\\)/);
+  assert.match(app, /const restricted = \\["messages", "write", "feedback", "me"\\]\\.includes\\(button\\.dataset\\.view\\)/);
+});
