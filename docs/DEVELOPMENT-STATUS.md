@@ -664,3 +664,12 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - Initial attempt `b601da89718042e8fe9e781e8823d4fe6c8d09ac` exposed a regression-test locator issue (the account snapshot had been inserted at the wrong matching guard outside the diary handler); that test failure was inspected from Actions logs, the guard was moved into the diary handler, and a corrected follow-up commit was pushed.
 - Corrected PWA/Android workflow run [#477](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/52466046756) was still running at the time of this status update. Do not claim test/build/APK success until the run and artifact upload are confirmed.
 - No Supabase migration, Edge Function deployment, production secret change, production deployment, or physical-device test was performed.
+
+
+## 2026-12-29 follow-up — diary account-switch regression test and PWA confirmation
+
+- Corrected the regression test to assert the full post-upload account guard directly rather than slicing away the beginning of the guard or relying on an over-escaped regular expression.
+- Final runtime/test commit: `87caed0cf94d199264c75f97f4cb5d22a7e027f3` on `feature/android-developer-test-apk`.
+- PWA workflow [#534](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/52466438959) completed successfully on that commit: privacy/access-control tests, production PWA build, packaged server-secret scan, and upload all passed. Artifact [18121583565](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/52466438959/artifacts/18121583565), 293,543 bytes; digest `sha256:e8226609f71ba2b5763515d29aef3d8ab4c6b35909b691489dcf559550a6b9c8`.
+- Matching Android developer-test workflow [#?](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/52466439133) was still running; do not claim a new APK until its completion and artifact upload are confirmed.
+- No physical-device installation, live Supabase/RLS test, production migration, Edge Function deployment, production secret update, or deployment was performed.
