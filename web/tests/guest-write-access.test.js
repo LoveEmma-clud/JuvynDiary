@@ -84,5 +84,5 @@ test("diary submit revalidates the account after asynchronous photo uploads", ()
   assert.ok(photoUpload > accountSnapshot, "photo upload must follow the account snapshot");
   assert.ok(revalidation > photoUpload, "account must be revalidated after photo upload");
   assert.ok(diaryWrite > revalidation && diaryUpdate > revalidation, "no diary write may run before account revalidation");
-  assert.match(handler.slice(revalidation, diaryWrite), /isGuest \|\| !currentUser/);
+  assert.match(handler.slice(photoUpload, diaryWrite), /if \\(isGuest \\|\\| !currentUser \\|\\| currentUser\\.id !== submittingUserId\\)/);
 });
