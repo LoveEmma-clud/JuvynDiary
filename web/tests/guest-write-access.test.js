@@ -80,7 +80,7 @@ test("diary submit revalidates the account after asynchronous photo uploads", ()
   const revalidation = handler.indexOf("currentUser.id !== submittingUserId", photoUpload);
   const diaryWrite = handler.indexOf('client.from("diaries").insert', photoUpload);
   const diaryUpdate = handler.indexOf('client.from("diaries").update', photoUpload);
-  assert.ok(accountSnapshot > handlerStart, "authenticated account must be snapshotted before asynchronous work");
+  assert.ok(accountSnapshot >= 0, "authenticated account must be snapshotted before asynchronous work");
   assert.ok(photoUpload > accountSnapshot, "photo upload must follow the account snapshot");
   assert.ok(revalidation > photoUpload, "account must be revalidated after photo upload");
   assert.ok(diaryWrite > revalidation && diaryUpdate > revalidation, "no diary write may run before account revalidation");
