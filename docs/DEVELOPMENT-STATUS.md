@@ -654,3 +654,13 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 - The matching Android workflow [52237428117](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/52237428117) also passed all 168 web tests, the PWA build, packaged-secret scan, and Android WebView lifecycle contract; its Gradle APK step was still running at the time of this update.
 
 - Final Android result: workflow [52237428117](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/52237428117) completed successfully, including Gradle debug APK build and artifact upload [18026412152](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/52237428117) (`JuvynDiary-Android-Developer-Test-APK`, 2,418,297 bytes). This is a CI-generated developer APK; installation and on-device interaction have not been verified.
+
+
+## 2026-12-29 — account-switch protection during diary photo uploads
+
+- Hardened the authenticated diary submit flow by snapshotting the submitting account ID before photo uploads and revalidating that the same non-guest account is still active before any diary insert/update. If the session changes during the asynchronous upload, the save is aborted and the existing failure cleanup removes newly uploaded photo objects.
+- Added a regression test proving that the account snapshot occurs before upload and that account revalidation occurs before either diary write path.
+- Runtime/test commit: `5c6e1164d9e73bf5493c52e66cd72ca61286995b` on `feature/android-developer-test-apk`.
+- Initial attempt `b601da89718042e8fe9e781e8823d4fe6c8d09ac` exposed a regression-test locator issue (the account snapshot had been inserted at the wrong matching guard outside the diary handler); that test failure was inspected from Actions logs, the guard was moved into the diary handler, and a corrected follow-up commit was pushed.
+- Corrected PWA/Android workflow run [#477](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/52466046756) was still running at the time of this status update. Do not claim test/build/APK success until the run and artifact upload are confirmed.
+- No Supabase migration, Edge Function deployment, production secret change, production deployment, or physical-device test was performed.
