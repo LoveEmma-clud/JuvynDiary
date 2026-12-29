@@ -1,3 +1,12 @@
+## 2026-12-29 — feedback response isolation across account changes
+
+- Hardened the feedback submit handler in `web/app.js`: it snapshots the authenticated user ID before invoking `submit-feedback`, then ignores both successful and failed asynchronous responses if the active session has changed or become a guest session. This prevents an old request from resetting or overwriting the next account's feedback form state.
+- Added `web/tests/feedback-stale-session.test.js` with regressions for identity snapshot ordering, stale success responses, and stale failure responses.
+- Runtime commit: `c96eae17a8f9cf61c05f2561df5858dde25f21e5`; focused regression test commit: `87aa86e686f7ebe7408320c81a388f48f8953600`; catch-path hardening: `4d6c4b77a2cbd091717fab227daeeae29dbdac47`; final test update: `8db9fb74dda4f665eaf388e16025279423252ba7`, all on `feature/android-developer-test-apk`.
+- PWA workflow [#52504673479](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/52504673479) succeeded on 2026-12-29: access-control test step, production PWA build, production-bundle secret scan, and artifact upload passed. PWA artifact [18137756687](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/52504673479/artifacts/18137756687), 293,567 bytes; digest `sha256:66d1108ee0cba3973104707ef132b474f72f4f38fcdbc2e382d51bb038aee424`.
+- Android developer APK workflow [#52504673466](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/52504673466) succeeded on 2026-12-29: web access-control tests, PWA asset build, packaged-secret scan, WebView lifecycle/back-navigation contract, Gradle debug APK build, and artifact upload passed. APK artifact [18136553992](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/52504673466/artifacts/18136553992), 2,418,296 bytes; digest `sha256:e09b19a242444cb7cb20a0714ad374ae37c6d6510568a229e4e99151a1c54220`.
+- Automated tests/build/artifact verification only. No physical-device install, live Supabase two-account RLS/Storage validation, production migration, secret change, deployment, or paid service was performed.
+
 ## 2026-12-28 — guest identity regression and cross-platform build verification
 
 - Added a regression to `web/tests/guest-write-access.test.js` asserting guest entry remains an ephemeral, read-only mode: the guest branch does not initialize profile/user-code identity or local persistence, and guest sessions do not load personal diaries.
