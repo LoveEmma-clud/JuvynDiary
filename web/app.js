@@ -1810,6 +1810,7 @@ import { createClient } from "@supabase/supabase-js";
       return;
     }
     if (!client || !currentUser || isGuest) return;
+    const submittingUserId = currentUser.id;
     const button = $("#feedback-form button[type=\"submit\"]");
     if (button.disabled) return;
     button.disabled = true;
@@ -1821,6 +1822,8 @@ import { createClient } from "@supabase/supabase-js";
           replyEmail: $("#feedback-email").value.trim() || null
         }
       });
+      // Ignore a response from a session that changed while the request was in flight.
+      if (!currentUser || isGuest || currentUser.id !== submittingUserId) return;
       if (error) throw error;
       announce("#feedback-message", data?.message || "反馈已提交，感谢你的建议。");
       $("#feedback-form").reset();
