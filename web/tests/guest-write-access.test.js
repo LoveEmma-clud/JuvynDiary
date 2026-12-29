@@ -68,3 +68,21 @@ test("guest navigation remains restricted after the app shell is initialized", (
   assert.ok(app.includes('button.classList.toggle("hidden", guest && restricted)'));
   assert.ok(app.includes('const restricted = ["messages", "write", "feedback", "me"].includes(button.dataset.view)'));
 });
+
+
+test("diary submit revalidates the account after asynchronous photo uploads", () => {
+  const handlerStart = app.indexOf('$("#diary-form").addEventListener("submit"');
+  const handlerEnd = app.indexOf('$("#cancel-edit").addEventListener("click"', handlerStart);
+  assert.ok(handlerStart >= 0 && handlerEnd > handlerStart, "diary submit handler must exist");
+  const handler = app.slice(handlerStart, handlerEnd);
+  const accountSnapshot = handler.indexOf("const submittingUserId = currentUser.id;");
+  const photoUpload = handler.indexOf("await uploadPhotos(selectedPhotos, diaryId)");
+  const revalidation = handler.indexOf("currentUser.id !== submittingUserId", photoUpload);
+  const diaryWrite = handler.indexOf('client.from("diaries").insert', photoUpload);
+  const diaryUpdate = handler.indexOf('client.from("diaries").update', photoUpload);
+  assert.ok(accountSnapshot > handlerStart, "authenticated account must be snapshotted before asynchronous work");
+  assert.ok(photoUpload > accountSnapshot, "photo upload must follow the account snapshot");
+  assert.ok(revalidation > photoUpload, "account must be revalidated after photo upload");
+  assert.ok(diaryWrite > revalidation && diaryUpdate > revalidation, "no diary write may run before account revalidation");
+  assert.match(handler.slice(revalidation, diaryWrite), /isGuest \|\| !currentUser/);
+});

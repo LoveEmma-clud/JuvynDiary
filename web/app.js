@@ -1736,6 +1736,7 @@ import { createClient } from "@supabase/supabase-js";
       return;
     }
     if (!client || !currentUser || isGuest) return;
+    const submittingUserId = currentUser.id;
     const title = $("#diary-title").value.trim();
     const body = $("#diary-body").value.trim();
     if (!title && !body && !selectedPhotos.length && !editingDiary) {
@@ -1748,6 +1749,11 @@ import { createClient } from "@supabase/supabase-js";
     let newPhotoPaths = [];
     try {
       newPhotoPaths = await uploadPhotos(selectedPhotos, diaryId);
+      // A session can change while photo uploads are in flight. Never attach an
+      // old form or its uploaded photos to a different account after that change.
+      if (isGuest || !currentUser || currentUser.id !== submittingUserId) {
+        throw new Error("登录状态已变化，请重新确认账号后再保存日记。");
+      }
       const tags = $("#diary-tags").value.split(/[，,]/).map(tag => tag.trim()).filter(Boolean).slice(0, 10);
       const visibility = document.querySelector('input[name="visibility"]:checked').value;
       const payload = {
