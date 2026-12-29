@@ -23,4 +23,8 @@ test("feedback response from a stale or guest session cannot reset the current f
   const reset = handler.indexOf('$("#feedback-form").reset()', invoke);
   assert.ok(guard > invoke && reset > guard, "stale response guard must run before resetting the form");
   assert.match(handler.slice(guard, reset), /return;/, "stale response must exit without changing the new session UI");
+  const catchBlock = handler.slice(handler.indexOf("} catch (error) {"));
+  const catchGuard = catchBlock.indexOf("currentUser.id !== submittingUserId");
+  const errorMessage = catchBlock.indexOf('announce("#feedback-message", "提交失败："');
+  assert.ok(catchGuard >= 0 && errorMessage > catchGuard, "stale failures must not overwrite the new session UI");
 });
