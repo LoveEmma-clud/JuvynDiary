@@ -1828,6 +1828,7 @@ import { createClient } from "@supabase/supabase-js";
       announce("#feedback-message", data?.message || "反馈已提交，感谢你的建议。");
       $("#feedback-form").reset();
     } catch (error) {
+      if (!currentUser || isGuest || currentUser.id !== submittingUserId) return;
       announce("#feedback-message", "提交失败：" + (error.message || "请稍后重试。"));
     } finally {
       button.disabled = false;
