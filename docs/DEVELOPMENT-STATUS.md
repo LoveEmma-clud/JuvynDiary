@@ -686,3 +686,14 @@ Read-only inspection on 2026-12-10 found the connected Supabase project healthy 
 
 - Final PWA workflow run 52466438959 passed all 172/172 tests, production PWA build, packaged-secret scan, and artifact upload. Artifact 18121583565 (293,543 bytes; SHA-256 `e8226609f71ba2b5763515d29aef3d8ab4c6b35909b691489dcf559550a6b9c8`).
 - A matching Android run on the immediately preceding test commit `ca992b3d2f70cdba9ac0297cdb6ba219f5469e61` completed successfully and uploaded APK artifact 18121467228 (2,418,297 bytes; SHA-256 `a6e071887e6d10387f6d113e98a3ec1fca4a4a36826ea5a447c232001094b4ef`). Runtime code is unchanged between that commit and `87caed0cf94d199264c75f97f4cb5d22a7e027f3`; the latter corrects the test assertion. The matching Android run for the final test commit was still building at the time of this update.
+
+
+## 2026-12-30 — PWA offline cache namespace isolation
+
+- Hardened `web/sw.js` so offline fallback reads use `caches.open(CACHE).match(...)` rather than global `caches.match(...)`. This prevents a same-origin response stored by another app's cache from being returned for a matching URL.
+- Kept the existing safeguards that bypass caching for non-GET requests, cross-origin requests, and non-static resources.
+- Added regressions in `web/tests/service-worker-cache-isolation.test.js` for app-scoped offline reads and navigation fallback. The first CI attempts exposed a malformed test regex and then an incorrectly escaped static-extension matcher; both were corrected before the passing build.
+- Runtime/test commits: `40d230a8259e69310a6e8eeb3f25564adbff72b3`, `f0fd962d56a7b62523e73e6b8d6274222a013973`, and final matcher correction `8c1d209fbaf02e737c652a24ad4c9bf2ed27b34a`, all on `feature/android-developer-test-apk`.
+- PWA workflow [#543](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/52693607856) passed on 2026-12-30: 175/175 tests, production PWA build, server-secret scan, and artifact upload. Artifact [18217330909](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/52693607856/artifacts/18217330909), 293,647 bytes; digest `sha256:a4e125f3367a0d29716640dfa612910412acb5548230c7f70dfd4905e4458dc1`.
+- Android workflow [#494](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/52693607839) passed the same 175/175 web tests, PWA asset build, packaged-secret scan, and WebView lifecycle/back-navigation checks. At the last check, Gradle debug APK compilation was still running; no new APK artifact is claimed for this run yet.
+- Automated tests/build evidence only; no physical-device installation, live Supabase two-account RLS/Storage validation, production migration, deployment, or paid service was performed.
