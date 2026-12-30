@@ -1,3 +1,11 @@
+## 2026-12-30 — service-worker static fallback matcher regression
+
+- Added coverage to `web/tests/service-worker-cache-isolation.test.js` for the exact static-asset extension matcher used by the service worker: web manifests, icons, images and fonts are recognized, while JSON/API, CSV and JavaScript paths are not classified as fallback static assets.
+- Test commit: `93615c64d660feeac8085104730377e7b2d048f8`. The first PWA and Android CI attempts correctly failed because the new test's matcher was over-escaped (172/173 passed before the test module parse error).
+- Corrected the test matcher in follow-up commits `1e3b3b9313723c3feda5d172da4391cc0cf077a9` and `f7516365fcff45d6f119ae02406e4e28fc0f8841` on `feature/android-developer-test-apk`.
+- **Validation pending:** no GitHub Actions run is currently associated with the corrected head commit. Do not treat the corrected regression as passing, and do not claim a new PWA or APK artifact from these commits.
+- The last confirmed successful PWA and Android artifacts remain those recorded in the 2026-12-30 offline-cache namespace entry below. No physical-device install, live Supabase RLS/Storage validation, production migration, secret change, or deployment was performed.
+
 ## 2026-12-29 — feedback response isolation across account changes
 
 - Hardened the feedback submit handler in `web/app.js`: it snapshots the authenticated user ID before invoking `submit-feedback`, then ignores both successful and failed asynchronous responses if the active session has changed or become a guest session. This prevents an old request from resetting or overwriting the next account's feedback form state.
