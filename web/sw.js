@@ -21,7 +21,7 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   const isStaticAsset = request.destination
     ? STATIC_DESTINATIONS.has(request.destination)
-    : /\\.(?:webmanifest|ico|png|svg|webp|woff2?)$/i.test(url.pathname);
+    : /\.(?:webmanifest|ico|png|svg|webp|woff2?)$/i.test(url.pathname);
 
   // Never cache API calls, POSTs, or cross-origin responses that could contain user data.
   if (request.method !== "GET" || url.origin !== self.location.origin || !isStaticAsset) return;
