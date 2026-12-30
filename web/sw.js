@@ -21,7 +21,7 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   const isStaticAsset = request.destination
     ? STATIC_DESTINATIONS.has(request.destination)
-    : /\.(?:webmanifest|ico|png|svg|webp|woff2?)$/i.test(url.pathname);
+    : /\\.(?:webmanifest|ico|png|svg|webp|woff2?)$/i.test(url.pathname);
 
   // Never cache API calls, POSTs, or cross-origin responses that could contain user data.
   if (request.method !== "GET" || url.origin !== self.location.origin || !isStaticAsset) return;
@@ -34,9 +34,12 @@ self.addEventListener("fetch", event => {
       }
       return response;
     }).catch(async () => {
-      const cached = await caches.match(request);
+      // Keep offline reads inside this app's namespace; global caches.match()
+      // could return another same-origin app's response for an identical URL.
+      const cache = await caches.open(CACHE);
+      const cached = await cache.match(request);
       if (cached) return cached;
-      if (request.mode === "navigate") return caches.match("./index.html");
+      if (request.mode === "navigate") return cache.match("./index.html");
       return Response.error();
     })
   );
