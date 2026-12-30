@@ -24,8 +24,8 @@ test("offline cache reads are restricted to the JuvynDiary cache namespace", () 
 
 
 test("service worker fallback matcher accepts only the documented static asset extensions", () => {
-  assert.ok(worker.includes(String.raw`: /\\.(?:webmanifest|ico|png|svg|webp|woff2?)$/i.test(url.pathname)`));
-  const matcher = /\\.(?:webmanifest|ico|png|svg|webp|woff2?)$/i;
+  assert.ok(worker.includes(": /\\.(?:webmanifest|ico|png|svg|webp|woff2?)$/i.test(url.pathname)"));
+  const matcher = /\.(?:webmanifest|ico|png|svg|webp|woff2?)$/i;
   for (const path of ["/index.webmanifest", "/icons/app.png", "/images/cover.webp", "/fonts/ui.woff2"]) {
     assert.equal(matcher.test(path), true, path + " should be cacheable");
   }
