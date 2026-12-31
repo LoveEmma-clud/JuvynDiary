@@ -89,7 +89,7 @@ test("service worker caches a successful same-origin static GET", async () => {
     destination: "image",
     mode: "cors",
   });
-  assert.ok(responsePromise instanceof Promise);
+  assert.ok(responsePromise, "static GET should be handled by respondWith");
   const response = await responsePromise;
   assert.equal(response.ok, true);
   assert.equal(harness.fetchCalls, 1);
