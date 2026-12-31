@@ -26,7 +26,7 @@ class MainActivity : ComponentActivity() {
     private var pendingCameraRequest: PermissionRequest? = null
 
     private val imagePicker = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
-        fileChooserCallback?.onReceiveValue(uris.toTypedArray())
+        fileChooserCallback?.onReceiveValue(uris.takeIf { it.isNotEmpty() }?.toTypedArray())
         fileChooserCallback = null
     }
 
