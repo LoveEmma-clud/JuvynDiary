@@ -1,3 +1,11 @@
+## 2027-01-01 — service-worker offline and failed-response regressions
+
+- Extended `web/tests/service-worker-fetch-policy.test.js` with runtime service-worker regressions proving that unsuccessful same-origin static responses are not cached and that a previously cached static asset is returned when the network fails.
+- Test commit: `decb949f3b9de5c29ef705688c9521e5c06c7b8c` on `feature/android-developer-test-apk`.
+- PWA workflow [#549](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/53053875806) completed successfully on 2026-12-31: privacy/access-control tests, production PWA build, production bundle secret scan, and PWA artifact upload all passed. PWA artifact [18365499223](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/53053875806/artifacts/18365499223), 293,647 bytes; digest `sha256:13de12baed7681901bedefcfd8525fef297e63705076fcaa923c9efcc1e85813`.
+- Android developer-test workflow [#507](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/53053875803) has passed web tests, production PWA asset build, packaged-secret scan, and WebView lifecycle/back-navigation contract; Gradle debug APK build and artifact upload were still in progress at this status update. Do not claim a new APK until the run completes and its artifact is confirmed.
+- Automated CI/build evidence only. No physical-device installation, live Supabase two-account RLS/Storage test, production migration, secret change, deployment, or paid service was performed.
+
 ## 2026-12-31 — add runtime service-worker fetch-policy tests
 
 - Added `web/tests/service-worker-fetch-policy.test.js` with a Node VM harness that exercises the actual service-worker fetch handler for three cases: API/JSON and JavaScript fallback requests plus POST writes are bypassed; cross-origin assets are not intercepted; successful same-origin static GET assets are cached.
