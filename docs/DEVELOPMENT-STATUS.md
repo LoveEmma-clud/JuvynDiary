@@ -1,3 +1,11 @@
+## 2026-12-31 — confirm corrected service-worker matcher and Android package
+
+- Rechecked the corrected matcher commit `f7516365fcff45d6f119ae02406e4e28fc0f8841` and the branch's Android developer-test workflow run [#500](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/52729664882).
+- GitHub Actions confirms every step succeeded: web access-control tests, production PWA asset build, packaged server-secret scan, Android WebView lifecycle/back-navigation contract, Gradle debug APK build, and artifact upload.
+- Confirmed Android artifact [18231826700](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/52729664882/artifacts/18231826700), 2,418,381 bytes; archive digest `sha256:9ee3a2b9722dc2d818179e3d9b9106b4ccf862627d3575ac3607102cd39ee6f0d`.
+- The workflow's artifact metadata identifies head commit `702f68a883ec710c28a359b5daac2180a3d02cd3` on `feature/android-developer-test-apk`. The earlier pending-validation note is superseded for this Android run.
+- This confirms automated CI, PWA asset build, Android compilation, and artifact upload only. No standalone PWA artifact is claimed from this run; no physical-device install, live Supabase two-account RLS/Storage test, production migration, deployment, or paid service was performed.
+
 ## 2026-12-30 — service-worker static fallback matcher regression
 
 - Added coverage to `web/tests/service-worker-cache-isolation.test.js` for the exact static-asset extension matcher used by the service worker: web manifests, icons, images and fonts are recognized, while JSON/API, CSV and JavaScript paths are not classified as fallback static assets.
