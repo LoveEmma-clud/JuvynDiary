@@ -5,7 +5,7 @@ import { runInNewContext } from "node:vm";
 
 const source = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
 
-function createFetchHarness(fetchImpl = async () => new Response("asset")) {
+function createFetchHarness(fetchImpl = async () => new Response("asset"), cachedResponse = undefined) {
   let fetchHandler;
   let fetchCalls = 0;
   const writes = [];
@@ -14,7 +14,7 @@ function createFetchHarness(fetchImpl = async () => new Response("asset")) {
       writes.push({ request, response });
     },
     async match() {
-      return undefined;
+      return cachedResponse;
     },
   };
   const context = {
@@ -95,4 +95,33 @@ test("service worker caches a successful same-origin static GET", async () => {
   assert.equal(harness.fetchCalls, 1);
   assert.equal(harness.writes.length, 1);
   assert.equal(harness.writes[0].request.url, "https://diary.example/assets/seasonal/spring.webp");
+});
+
+test("service worker does not cache unsuccessful same-origin responses", async () => {
+  const harness = createFetchHarness(async () => new Response("not found", { status: 404 }));
+  const response = await harness.dispatch({
+    url: "https://diary.example/assets/missing.webp",
+    method: "GET",
+    destination: "image",
+    mode: "cors",
+  });
+  assert.equal(response.status, 404);
+  assert.equal(harness.fetchCalls, 1);
+  assert.equal(harness.writes.length, 0);
+});
+
+test("service worker serves a cached static asset when the network is unavailable", async () => {
+  const cachedResponse = new Response("cached seasonal asset");
+  const harness = createFetchHarness(async () => {
+    throw new Error("offline");
+  }, cachedResponse);
+  const response = await harness.dispatch({
+    url: "https://diary.example/assets/seasonal/spring.webp",
+    method: "GET",
+    destination: "image",
+    mode: "cors",
+  });
+  assert.equal(await response.text(), "cached seasonal asset");
+  assert.equal(harness.fetchCalls, 1);
+  assert.equal(harness.writes.length, 0);
 });
