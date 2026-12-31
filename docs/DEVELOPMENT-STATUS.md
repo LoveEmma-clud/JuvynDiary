@@ -1,3 +1,10 @@
+## 2026-12-31 — add runtime service-worker fetch-policy tests
+
+- Added `web/tests/service-worker-fetch-policy.test.js` with a Node VM harness that exercises the actual service-worker fetch handler for three cases: API/JSON and JavaScript fallback requests plus POST writes are bypassed; cross-origin assets are not intercepted; successful same-origin static GET assets are cached.
+- Test commits: `3373cf2a20f0afcbf535b474ea9a162b0b0b8bd4` and `039a3695cbb5f22a1d11e2e3f84439f4257cc798` (cross-realm Promise assertion correction), on `feature/android-developer-test-apk`.
+- No workflow run was returned for the corrected test commit by the GitHub Actions commit-run lookup. Treat this new test as **not yet CI-validated**; the previously confirmed Android run #500 belongs to earlier head `702f68a883ec710c28a359b5daac2180a3d02cd3` and does not validate this new test.
+- No backend, production database, secret, or deployment changes were made.
+
 ## 2026-12-31 — confirm corrected service-worker matcher and Android package
 
 - Rechecked the corrected matcher commit `f7516365fcff45d6f119ae02406e4e28fc0f8841` and the branch's Android developer-test workflow run [#500](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/52729664882).
