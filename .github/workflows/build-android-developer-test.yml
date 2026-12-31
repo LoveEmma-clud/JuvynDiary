@@ -55,6 +55,7 @@ jobs:
               "removeAllViews()",
               "destroy()",
               "activeWebView = null",
+              "uris.takeIf { it.isNotEmpty() }?.toTypedArray()",
           )
           missing = [item for item in required if item not in source]
           if missing:
