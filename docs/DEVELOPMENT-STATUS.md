@@ -1,3 +1,14 @@
+## 2027-01-02 — service-worker cache contract regressions corrected and PWA verified
+
+- Fixed the malformed escaped newline in `web/tests/service-worker-cache-isolation.test.js` that caused the 2027-01-01 CI run to fail during module parsing.
+- Aligned the cache-version assertion with the current `juvyndiary-shell-v14` cache namespace.
+- Updated security-contract tests to match the deliberate network-first navigation policy: navigation documents are not treated as cacheable static assets; only same-origin static GET assets enter the app cache. The service-worker test now checks the separate static-asset guard.
+- Test commits on `feature/android-developer-test-apk`: `a568ccd800409471483bedbacff08a7d6b05578d`, `285be6d0bb60f99f0a3fb86b49f2e0726d5e05ab`, `d1c0d4f583e8911b6a703e1a14b30ed0950abcee`, `376a11ede66c6ea7b426d745b0cc9205c271b083`, and final newline correction `780be58885080fba6091c9801338f66e79abd88f`.
+- PWA workflow [#564](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/53214854772) completed successfully on 2027-01-02: 183/183 tests passed, production PWA build passed, production bundle server-secret scan passed, and artifact upload passed.
+- PWA artifact [18430449674](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/53214854772/artifacts/18430449674), 293,755 bytes; digest `sha256:1dbb76401677d6fa9f7163579171db67e55e3c168e5efec3883b694ab0ec0569`.
+- Android developer-test workflow [#524](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/53214854707) was still running when this entry was written; do not claim a new APK until Gradle build and artifact upload complete.
+- Automated CI/build evidence only. No physical-device install, live Supabase two-account RLS/Storage test, production migration, secret change, deployment, or paid service was performed.
+
 ## 2027-01-01 — offline navigation fallback regression and scoped cache URL
 
 - Added a runtime service-worker regression that exercises an offline document navigation and confirms that the cached app shell is requested using an absolute URL resolved against `self.registration.scope`. This avoids passing a bare relative string to the Cache API.
