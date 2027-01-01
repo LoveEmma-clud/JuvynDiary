@@ -1,3 +1,13 @@
+## 2027-01-01 — offline navigation fallback regression and scoped cache URL
+
+- Added a runtime service-worker regression that exercises an offline document navigation and confirms that the cached app shell is requested using an absolute URL resolved against `self.registration.scope`. This avoids passing a bare relative string to the Cache API.
+- Updated `web/sw.js` to resolve the app-shell fallback against the active service-worker scope, and aligned the cache-isolation source-contract test and VM harness with that behavior.
+- Code/test commits on `feature/android-developer-test-apk`: `ab9f6b9df49ee499cb84442c79723776c5f3e0e2`, `464257e1845723f62d47d94864e4f412dbbff363`, `c370dd77030b3bfa0679dbaa7df99e2048b1768e`, and `3794ab6a1ef40776688e64aaca4722deb061cd4d`.
+- PWA workflow [#552](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/53103335336) completed successfully on 2027-01-01: all privacy/access-control tests, production PWA build, production bundle server-secret scan, and PWA artifact upload passed.
+- PWA artifact [18385954335](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/53103335336/artifacts/18385954335), 293,662 bytes; digest `sha256:5f4994a4bc2d30f0a68f82bfe36fe6a3c9b4c4fb19dd0ba7dad087adca83d6ac`.
+- Android developer-test workflow [#512](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/53103335332) has passed web tests, PWA asset build, packaged-secret scan, and WebView lifecycle/back-navigation checks; Gradle debug APK build and artifact upload were still running when this entry was written. Do not claim a new APK until the run completes and its artifact is confirmed.
+- Automated CI/build evidence only. No physical-device install, live Supabase two-account RLS/Storage test, production migration, secret change, deployment, or paid service was performed.
+
 ## 2027-01-01 — service-worker offline and failed-response regressions
 
 - Extended `web/tests/service-worker-fetch-policy.test.js` with runtime service-worker regressions proving that unsuccessful same-origin static responses are not cached and that a previously cached static asset is returned when the network fails.
