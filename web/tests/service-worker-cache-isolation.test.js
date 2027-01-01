@@ -17,8 +17,8 @@ test("service worker never caches API requests, writes, or cross-origin response
 
 test("offline cache reads are restricted to the JuvynDiary cache namespace", () => {
   assert.ok(worker.includes("const cache = await caches.open(CACHE);"));
-  assert.ok(worker.includes("const cached = await cache.match(request);"));
-  assert.ok(worker.includes('return cache.match(new URL("./index.html", self.registration.scope))'));
+  assert.ok(worker.includes("const cached = await cache.match(request);"));\n  assert.ok(worker.includes('request.mode === "navigate"'));
+  assert.ok(worker.includes('cache.match(new URL("./index.html", self.registration.scope))'));
   assert.ok(!worker.includes("caches.match(request)"));
 });
 
