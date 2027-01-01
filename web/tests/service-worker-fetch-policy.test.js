@@ -134,7 +134,7 @@ test("service worker falls back to the cached app shell for an offline navigatio
   const shell = new Response("cached app shell");
   const harness = createFetchHarness(async () => {
     throw new Error("offline");
-  }, request => request === "./index.html" ? shell : undefined);
+  }, request => request instanceof URL && request.href === "https://diary.example/index.html" ? shell : undefined);
   const response = await harness.dispatch({
     url: "https://diary.example/notes/entry-1",
     method: "GET",
