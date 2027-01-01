@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 const worker = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
 
 test("service worker activation only removes older JuvynDiary caches", () => {
-  assert.ok(worker.includes('const CACHE = "juvyndiary-shell-v13"'));
+  assert.ok(worker.includes('const CACHE = "juvyndiary-shell-v14"'));
   assert.ok(worker.includes('key.startsWith("juvyndiary-shell-") && key !== CACHE'));
   assert.ok(!worker.includes("keys.filter(key => key !== CACHE)"));
 });
