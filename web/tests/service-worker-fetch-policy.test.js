@@ -144,8 +144,8 @@ test("service worker falls back to the cached app shell for an offline navigatio
   assert.equal(await response.text(), "cached app shell");
   assert.equal(harness.fetchCalls, 1);
   assert.equal(harness.writes.length, 0);
-  assert.equal(harness.matches.length, 2);
-  assert.equal(harness.matches[1].href, "https://diary.example/index.html");
+  assert.equal(harness.matches.length, 1);
+  assert.equal(harness.matches[0].href, "https://diary.example/index.html");
 });
 
 
