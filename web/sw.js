@@ -39,7 +39,7 @@ self.addEventListener("fetch", event => {
       const cache = await caches.open(CACHE);
       const cached = await cache.match(request);
       if (cached) return cached;
-      if (request.mode === "navigate") return cache.match("./index.html");
+      if (request.mode === "navigate") return cache.match(new URL("./index.html", self.registration.scope));
       return Response.error();
     })
   );
