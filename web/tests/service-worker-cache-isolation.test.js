@@ -12,7 +12,7 @@ test("service worker activation only removes older JuvynDiary caches", () => {
 
 test("service worker never caches API requests, writes, or cross-origin responses", () => {
   assert.ok(worker.includes('request.method !== "GET" || url.origin !== self.location.origin'));
-  assert.ok(worker.includes("|| !isStaticAsset) return"));
+  assert.ok(worker.includes("if (!isStaticAsset) return;"));
 });
 
 test("offline cache reads are restricted to the JuvynDiary cache namespace", () => {
