@@ -9,12 +9,14 @@ function createFetchHarness(fetchImpl = async () => new Response("asset"), cache
   let fetchHandler;
   let fetchCalls = 0;
   const writes = [];
+  const matches = [];
   const cache = {
     async put(request, response) {
       writes.push({ request, response });
     },
-    async match() {
-      return cachedResponse;
+    async match(request) {
+      matches.push(request);
+      return typeof cachedResponse === "function" ? cachedResponse(request) : cachedResponse;
     },
   };
   const context = {
@@ -40,6 +42,7 @@ function createFetchHarness(fetchImpl = async () => new Response("asset"), cache
   assert.equal(typeof fetchHandler, "function");
   return {
     writes,
+    matches,
     get fetchCalls() { return fetchCalls; },
     async dispatch(request) {
       let responsePromise;
@@ -124,4 +127,22 @@ test("service worker serves a cached static asset when the network is unavailabl
   assert.equal(await response.text(), "cached seasonal asset");
   assert.equal(harness.fetchCalls, 1);
   assert.equal(harness.writes.length, 0);
+});
+
+test("service worker falls back to the cached app shell for an offline navigation", async () => {
+  const shell = new Response("cached app shell");
+  const harness = createFetchHarness(async () => {
+    throw new Error("offline");
+  }, request => request === "./index.html" ? shell : undefined);
+  const response = await harness.dispatch({
+    url: "https://diary.example/notes/entry-1",
+    method: "GET",
+    destination: "document",
+    mode: "navigate",
+  });
+  assert.equal(await response.text(), "cached app shell");
+  assert.equal(harness.fetchCalls, 1);
+  assert.equal(harness.writes.length, 0);
+  assert.equal(harness.matches.length, 2);
+  assert.equal(harness.matches[1], "./index.html");
 });
