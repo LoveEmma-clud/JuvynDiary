@@ -1,6 +1,6 @@
-const CACHE = "juvyndiary-shell-v13";
+const CACHE = "juvyndiary-shell-v14";
 const SHELL = ["./", "./index.html", "./palette.css", "./assets/seasonal/spring.webp", "./assets/seasonal/summer.webp", "./assets/seasonal/autumn.webp", "./assets/seasonal/winter.webp"];
-const STATIC_DESTINATIONS = new Set(["document", "script", "style", "image", "font"]);
+const STATIC_DESTINATIONS = new Set(["script", "style", "image", "font"]);
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)));
@@ -24,7 +24,21 @@ self.addEventListener("fetch", event => {
     : /\.(?:webmanifest|ico|png|svg|webp|woff2?)$/i.test(url.pathname);
 
   // Never cache API calls, POSTs, or cross-origin responses that could contain user data.
-  if (request.method !== "GET" || url.origin !== self.location.origin || !isStaticAsset) return;
+  if (request.method !== "GET" || url.origin !== self.location.origin) return;
+
+  // A same-origin navigation can still contain account-specific HTML. Keep it
+  // network-first and never persist its response in Cache Storage.
+  if (request.mode === "navigate") {
+    event.respondWith(
+      fetch(request).catch(async () => {
+        const cache = await caches.open(CACHE);
+        return (await cache.match(new URL("./index.html", self.registration.scope))) || Response.error();
+      })
+    );
+    return;
+  }
+
+  if (!isStaticAsset) return;
 
   event.respondWith(
     fetch(request).then(async response => {
@@ -39,7 +53,6 @@ self.addEventListener("fetch", event => {
       const cache = await caches.open(CACHE);
       const cached = await cache.match(request);
       if (cached) return cached;
-      if (request.mode === "navigate") return cache.match(new URL("./index.html", self.registration.scope));
       return Response.error();
     })
   );
