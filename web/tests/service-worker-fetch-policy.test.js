@@ -162,3 +162,18 @@ test("service worker never stores successful navigation responses", async () => 
   assert.equal(harness.writes.length, 0);
   assert.equal(harness.matches.length, 0);
 });
+
+
+test("service worker does not cache authorization-bearing static requests", async () => {
+  const harness = createFetchHarness();
+  const response = await harness.dispatch({
+    url: "https://diary.example/assets/account-scoped.webp",
+    method: "GET",
+    destination: "image",
+    mode: "cors",
+    headers: new Headers({ authorization: "Bearer test-only-placeholder" }),
+  });
+  assert.equal(response, undefined);
+  assert.equal(harness.fetchCalls, 0);
+  assert.equal(harness.writes.length, 0);
+});
