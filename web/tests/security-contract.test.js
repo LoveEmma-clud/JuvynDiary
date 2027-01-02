@@ -167,7 +167,7 @@ test("offline cache is limited to static same-origin GET assets", () => {
   assert.match(serviceWorker, /if \(!isStaticAsset\) return/);
   assert.match(serviceWorker, /fetch\(request\)\.then\(async response/);
   assert.match(serviceWorker, /await cache\.put\(request, response\.clone\(\)\)/);
-  assert.match(serviceWorker, /Never cache API calls, POSTs, or cross-origin responses/);
+  assert.match(serviceWorker, /Never cache API calls, POSTs, cross-origin responses, or explicitly authenticated/);
 });
 
 test("photo preview object URLs are revoked when previews are cleared", () => {
