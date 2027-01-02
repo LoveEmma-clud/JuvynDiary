@@ -1,3 +1,13 @@
+## 2027-01-02 — authenticated static requests bypass service-worker cache
+
+- Hardened `web/sw.js`: same-origin GET requests carrying an `Authorization` header are now bypassed before the static-asset cache path, preventing explicitly authenticated responses from entering shared Cache Storage.
+- Added a runtime service-worker regression in `web/tests/service-worker-fetch-policy.test.js` that verifies an authorization-bearing image request is neither fetched nor cached by the service worker.
+- Updated the source-contract assertion to match the stronger cache policy.
+- Commits on `feature/android-developer-test-apk`: `a28a2eb4e379bbe7e2b3d24045e6bfbd0184b919`, `d38ecf2dc83afa8b997383ccd86d7aeaa106b8c4`, and regression-contract correction `1d9e65bd049fb7b5e13a8fac49187b28fe13a2fb`.
+- PWA workflow [#53259163893](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/53259163893) succeeded: 184/184 tests, production PWA build, server-secret scan, and artifact upload passed. PWA artifact [18449771729](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/53259163893/artifacts/18449771729), 293,820 bytes; digest `sha256:a3fbdd6ec35c0c36cfec7e1583ebce77e8b3b98494e70d6e3dd6b5f4f7605d51`.
+- Android developer-test workflow [#53259163908](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/53259163908) succeeded: access-control tests, production PWA asset build, packaged-secret scan, WebView lifecycle/back-navigation contract, Gradle debug APK build, and artifact upload passed. APK artifact [18449118824](https://github.com/LoveEmma-clud/JuvynDiary/actions/runs/53259163908/artifacts/18449118824), 2,418,674 bytes; digest `sha256:2b875ea751215bd25ec6b4e4a0887f31a40cb0cfc963a763939f0fd030128c99`.
+- Automated tests/build/artifact validation only. No physical-device install, live Supabase two-account RLS/Storage test, production migration, secret change, deployment, or paid service was performed.
+
 ## 2027-01-02 — service-worker cache contract regressions corrected and PWA verified
 
 - Fixed the malformed escaped newline in `web/tests/service-worker-cache-isolation.test.js` that caused the 2027-01-01 CI run to fail during module parsing.
