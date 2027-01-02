@@ -21,7 +21,7 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   const isStaticAsset = request.destination
     ? STATIC_DESTINATIONS.has(request.destination)
-    : /\.(?:webmanifest|ico|png|svg|webp|woff2?)$/i.test(url.pathname);
+    : /\\.(?:webmanifest|ico|png|svg|webp|woff2?)$/i.test(url.pathname);
 
   // Never cache API calls, POSTs, cross-origin responses, or explicitly authenticated
   // requests: an image/script URL must not turn an auth-scoped response into shared cache data.
@@ -43,7 +43,14 @@ self.addEventListener("fetch", event => {
 
   event.respondWith(
     fetch(request).then(async response => {
-      if (response.ok && response.type !== "opaque") {
+      const cacheControl = response.headers?.get("cache-control") || "";
+      const vary = response.headers?.get("vary") || "";
+      const isPrivateResponse = /(?:^|,)\\s*(?:private|no-store)\\b/i.test(cacheControl);
+      const variesByCookie = /(?:^|,)\\s*cookie\\s*(?:,|$)/i.test(vary);
+
+      // Cache Storage is shared across sessions. Respect explicit HTTP privacy
+      // directives and cookie-varying responses even when the URL looks static.
+      if (response.ok && response.type !== "opaque" && !isPrivateResponse && !variesByCookie) {
         const cache = await caches.open(CACHE);
         await cache.put(request, response.clone());
       }
