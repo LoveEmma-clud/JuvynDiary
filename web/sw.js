@@ -23,8 +23,9 @@ self.addEventListener("fetch", event => {
     ? STATIC_DESTINATIONS.has(request.destination)
     : /\.(?:webmanifest|ico|png|svg|webp|woff2?)$/i.test(url.pathname);
 
-  // Never cache API calls, POSTs, or cross-origin responses that could contain user data.
-  if (request.method !== "GET" || url.origin !== self.location.origin) return;
+  // Never cache API calls, POSTs, cross-origin responses, or explicitly authenticated
+  // requests: an image/script URL must not turn an auth-scoped response into shared cache data.
+  if (request.method !== "GET" || url.origin !== self.location.origin || request.headers?.has("authorization")) return;
 
   // A same-origin navigation can still contain account-specific HTML. Keep it
   // network-first and never persist its response in Cache Storage.
