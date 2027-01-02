@@ -177,3 +177,34 @@ test("service worker does not cache authorization-bearing static requests", asyn
   assert.equal(harness.fetchCalls, 0);
   assert.equal(harness.writes.length, 0);
 });
+
+
+test("service worker does not cache static responses marked private or no-store", async () => {
+  for (const cacheControl of ["private, max-age=60", "public, no-store"]) {
+    const harness = createFetchHarness(async () => new Response("account-scoped image", {
+      headers: { "cache-control": cacheControl },
+    }));
+    const response = await harness.dispatch({
+      url: "https://diary.example/assets/profile.webp",
+      method: "GET",
+      destination: "image",
+      mode: "cors",
+    });
+    assert.equal(await response.text(), "account-scoped image");
+    assert.equal(harness.writes.length, 0, cacheControl);
+  }
+});
+
+test("service worker does not cache static responses that vary by cookie", async () => {
+  const harness = createFetchHarness(async () => new Response("cookie-scoped image", {
+    headers: { vary: "Accept-Encoding, Cookie" },
+  }));
+  const response = await harness.dispatch({
+    url: "https://diary.example/assets/profile.webp",
+    method: "GET",
+    destination: "image",
+    mode: "cors",
+  });
+  assert.equal(await response.text(), "cookie-scoped image");
+  assert.equal(harness.writes.length, 0);
+});
